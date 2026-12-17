@@ -69,7 +69,7 @@ h1 span{display:block;color:white}h1 span:last-child{margin-left:-.13em}
 .digits{font-size:48px;font-style:italic;letter-spacing:.015em;font-variant-numeric:tabular-nums}
 .small,.key,.tag{font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
 #velocity[hidden]+div#altitude{padding-left:0;border:0}#alt{font-size:19px;font-weight:750}#readout>div:last-child{border-left:1px solid #fff6;padding-left:16px;display:grid;gap:1px}
-#tip,#prompt{position:absolute;bottom:6vh;left:50%;transform:translateX(-50%);text-align:center;padding:13px 17px;font-size:14px;font-weight:600;width:max-content;max-width:48vw}
+#tip,#nearbyActions{position:absolute;bottom:6vh;left:50%;transform:translateX(-50%);text-align:center;padding:13px 17px;font-size:14px;font-weight:600;width:max-content;max-width:48vw}
 #prompt{background:var(--red);font-weight:800;border-radius:9px;box-shadow:0 2px 10px #071f3844}#prompt:hover{background:#f34016}
 #progress{position:absolute;left:50%;top:11%;width:min(340px,65vw);transform:translateX(-50%);display:grid;text-align:center;gap:8px;padding:12px 18px}
 #progress progress{width:100%;accent-color:var(--red);height:7px}
@@ -109,7 +109,7 @@ dd{margin:0}kbd{display:inline-block;padding:4px 7px;background:#ffffff14;border
  #readout{left:var(--touch-x);bottom:calc(var(--touch-bottom) + var(--key-h) + 14px);gap:10px;padding:8px 13px}
  #mini{bottom:calc(var(--touch-bottom) + var(--key-h) + 55px);right:var(--touch-x)}
  #mini canvas{width:107px}
- #tip,#prompt{bottom:calc(var(--touch-bottom) + 236px);max-width:84vw}
+ #tip,#nearbyActions{bottom:calc(var(--touch-bottom) + 236px);max-width:84vw}
  .digits{font-size:34px}#alt{font-size:15px}.small{font-size:10px}#readout>div:last-child{padding-left:10px}#progress{top:18%}}
 @media(max-width:780px){
 #atlas{flex-direction:column-reverse;height:94dvh}#mapPanel{width:auto;height:38%;padding:12px 16px}#mapPanel h2{display:none}#credits{font-size:10px;padding-top:4px}
@@ -128,7 +128,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #home .brand{font-size:11px;gap:9px;top:7px}.brand svg{width:33px}#launch{top:48%;left:var(--pad)}h1{font-size:15vh;margin-left:12px}
 #selection{width:245px}#choose button{font-size:13px;padding:4px}#choose svg{width:19px;height:19px}.start{height:42px;margin:6px 0 2px;font-size:21px}
 #spawn{font-size:12px;padding:5px 1px}#links{bottom:max(4px,var(--safe-bottom))}#links button{font-size:12px}#links svg{width:15px}
-#hud{--key-h:52px}#mini canvas{width:88px}#tip,#prompt{bottom:max(14px,var(--safe-bottom));max-width:42vw}
+#hud{--key-h:52px}#mini canvas{width:88px}#tip,#nearbyActions{bottom:max(14px,var(--safe-bottom));max-width:42vw}
 #touch button{min-width:52px}#progress{top:20%}
 }
 .loading{height:3px;background:#ffffff35;overflow:hidden;margin:15px 0}.loading:before{display:block;content:"";height:3px;width:35%;background:var(--red);animation:load 1.4s ease-in-out infinite alternate}@keyframes load{to{transform:translateX(190%)}}
@@ -432,6 +432,94 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
  #finish .brand{font-size:11px;letter-spacing:.08em}
  #finish .close{top:4px;right:6px}
 }
+#freeRide{height:44px;padding:0 13px;gap:6px;font-size:14px;font-weight:800;white-space:nowrap;
+ background:#812b18ec;border:1px solid #ffc19c;color:#fff}
+#freeRide svg{width:16px;height:16px}#freeRide:hover{background:#ae3718}
+@media(max-width:780px){#freeRide{height:38px;padding:0 10px;font-size:13px}}
+@media(min-width:581px) and (max-width:1060px), (min-width:520px) and (max-height:570px) and (orientation:landscape){
+ #freeRide{position:absolute;left:calc(100% + 7px);top:0}
+ #results:has(#freeRide:not([hidden])) #points{display:none}
+ #lineControls:has(#freeRide:not([hidden])){max-width:calc(100vw - 2 * var(--pad) - 572px)}
+}
+@media(min-width:520px) and (max-width:880px){
+ #lineControls:has(#freeRide:not([hidden])){max-width:calc(100vw - 2 * var(--pad) - 330px)}
+}
+@media(max-width:580px) and (orientation:portrait), (max-width:519px){
+ #lineControls:has(#freeRide:not([hidden])){flex-direction:column;align-items:start}
+ #results:has(#freeRide:not([hidden])){max-width:calc(100vw - 2 * var(--pad));gap:5px}
+ #freeRide{padding:0 8px;gap:4px}
+ #results:has(#freeRide:not([hidden])) #points{padding-inline:7px}
+}
+@media(max-width:370px){
+ #results:has(#freeRide:not([hidden])) #points svg,#freeRide svg{display:none}
+ #race.timed{padding:0 7px}
+}
+/* Freestyle and lift access */
+@media(min-width:761px) and (max-width:1140px) and (pointer:fine){
+ #tip{max-width:calc(100vw - 2 * var(--pad) - 544px);font-size:13px}
+}
+@media(max-width:374px){#hud:has(#grabs:not([hidden])) #altitude{display:none}}
+@media(max-width:350px){#hud:has(#grabs:not([hidden])) #readout{padding-inline:8px}}
+@media(min-width:761px) and (max-height:570px) and (pointer:coarse){
+ #touch #grabs{bottom:calc(100% + 50px)}
+}
+#homeActions{display:grid;grid-template-columns:1.15fr 1fr;gap:8px}
+#homeActions .start{font-size:clamp(19px,2vw,24px);gap:9px}
+#homeActions svg{width:21px}
+#park{background:#0c2943e6;border:1px solid #ffffff7d}
+#park:hover{background:#153754}
+#park svg,#pausePark svg{color:#ff9761}
+#parkMenu{width:min(436px,100%);background:linear-gradient(155deg,#153853,#0a1c2e 77%);padding:28px}
+#parkMenu h2{font:italic 900 41px var(--bold);margin:6px 0 18px;letter-spacing:-.02em}
+#parkMenu .tag{padding:0;font-weight:800;font-size:11px;color:#ffa072;letter-spacing:.19em;margin:0}
+.parkLine{display:grid;grid-template-columns:64px 1fr 17px;width:100%;gap:15px;padding:13px 10px;text-align:left;border-top:1px solid #fff3}
+.parkLine svg{width:64px;height:50px}
+.parkLine span{display:grid;gap:5px}
+.parkLine b{font-size:20px;letter-spacing:-.02em}
+.parkLine small{font-weight:500;font-size:13px;color:#cce5f9}
+.parkLine:after{content:'';width:8px;height:8px;transform:rotate(-45deg);border-bottom:2px solid #fff9;border-right:2px solid #fff9}
+#parkMenu p{font-size:14px;line-height:1.45;margin-top:10px;background:#07182ab3;padding:14px;border-radius:9px}
+#parkMenu p b{color:#ffad73}
+#menu #pauseExit,#exitRace{background:#ffffff12;color:#ffb981}
+#exitRace{width:100%;min-height:40px;border-radius:8px;font-weight:700;margin-top:7px}
+#nearbyActions{display:flex;gap:8px;padding:0;justify-content:center;min-width:min(340px,48vw)}
+#nearbyActions button{font-weight:800;padding:13px 16px;border-radius:9px;white-space:nowrap}
+#enterOutpost{background:#0c304de8;border:1px solid #ffb687}
+#enterOutpost:hover{background:#143954}
+#hud:has(~ #overlay.dining){visibility:hidden}
+#audio{box-shadow:inset 0 0 0 2px rgba(95,224,255,var(--level,0));transition:box-shadow 90ms}
+#hud:has(#stunt:not([hidden])) #tip{display:none}
+#stunt{white-space:normal;width:max-content;max-width:88vw;text-align:center;pointer-events:none}
+#touch #grabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:absolute;bottom:calc(100% + 50px);right:0;padding:5px;background:#0d233bde;border-radius:11px}
+#touch #grabs button{min-width:72px;font-size:13px;height:40px;padding:0 5px;background:#ffffff15;border:1px solid #ffffff3d}
+#touch #grabs button.down,#touch #showGrabs[aria-expanded=true]{background:var(--red)}
+#touch .airKeys button{min-width:44px;height:41px}
+#touch .airKeys #showGrabs{min-width:53px}
+#hud:has(#grabs:not([hidden])) #mini{visibility:hidden}
+#parkMenu .phoneTip{display:none}
+@media (any-pointer:coarse),(pointer:coarse),(max-width:760px){
+ #parkMenu .phoneTip{display:block}#parkMenu .keyTip{display:none}
+ #nearbyActions{flex-direction:column;min-width:0;max-width:90vw}
+ #nearbyActions button{font-size:13px;min-height:42px;padding:9px 13px}
+ #mini{bottom:calc(var(--touch-bottom) + var(--key-h) + 60px)}
+}
+@media(max-width:449px){
+ #readout{bottom:calc(var(--touch-bottom) + var(--key-h) + 60px)}
+ #parkMenu{padding:22px 18px}
+ .parkLine{gap:10px;padding-inline:2px}
+ #touch #grabs button{min-width:65px;font-size:12px}
+}
+@media(max-width:360px){#homeActions .start{font-size:17px;gap:6px}}
+@media(orientation:landscape) and (max-height:570px){
+ #homeActions .start{font-size:16px;gap:5px}
+ #homeActions svg{width:16px}
+ #parkMenu{padding:15px 25px}
+ #parkMenu h2{font-size:28px;margin:2px 0 6px}
+ .parkLine{padding:6px 3px}.parkLine svg{height:38px}
+ #parkMenu p{font-size:13px;padding:9px}
+ #touch #grabs button{height:33px}#touch #grabs{gap:3px}
+ #nearbyActions{max-width:37vw;bottom:max(5px,var(--safe-bottom))}
+}
 </style>
 </head>
 <body>
@@ -459,7 +547,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="homeWeather"></div>
 <div id="homeRider"><div id="riderSize" role="group" aria-label="Rider size"><button class="active" id="adult" aria-pressed="true">Adult</button><button id="youth" aria-pressed="false">Youth</button><button id="child" aria-pressed="false">Child</button><button id="baby" aria-pressed="false">Baby</button></div></div>
 <div id="homeGear"><div id="choose" role="group" aria-label="Equipment"><button class="active" id="ski" aria-pressed="true" data-icon="ski">Skis</button><button id="board" aria-pressed="false" data-icon="board">Snowboard</button></div></div>
-<button id="go" class="start" data-icon="play">Drop in</button>
+<div id="homeActions"><button id="go" class="start" data-icon="play">Drop in</button><button id="park" class="start" data-icon="park">Trick park</button></div>
 <button id="spawn" data-icon="pin" title="Change starting point"><b id="startName">Stoke Summit</b> <span class="elevation" id="startAlt"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button>
 </div></div>
 <nav id="links"><button id="map" data-icon="map">Mountain map</button><button id="controls" data-icon="keys">Controls</button><button id="about" data-icon="info" aria-label="About the terrain"><span><span>About the </span>terrain</span></button>
@@ -472,18 +560,30 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="lineControls">
 <button class="glass" id="badge" title="Open map (M)"><i class="dot" id="rating"></i><span id="loc">Stoke</span></button>
 <div id="results"><button type="button" class="glass" id="points" data-icon="trophy" aria-haspopup="dialog" aria-controls="leaderboard" title="Leaderboard"><span id="pointTotal">0 pts</span></button>
-<button type="button" class="glass" id="race" data-icon="flag" aria-haspopup="dialog" aria-controls="leaderboard" title="Race leaderboard"><span id="raceLabel">Race</span></button></div>
+<button type="button" class="glass" id="race" data-icon="flag" aria-haspopup="dialog" aria-controls="leaderboard" title="Race leaderboard"><span id="raceLabel">Race</span></button>
+<button id="freeRide" class="glass" data-icon="close" hidden>Exit race</button></div>
 </div>
 <button id="mini" title="Mountain map (M)" aria-label="Open map"><canvas width="400" height="400" id="radar"></canvas></button>
 <div class="glass" id="readout"><div id="velocity"><span class="digits" id="speed">0</span> <span class="small">km/h</span></div><div id="altitude"><span id="alt"></span><span class="small">Elevation</span></div></div>
-<div id="tip" class="glass" hidden></div><button id="prompt" hidden></button>
+<div id="tip" class="glass" hidden></div><div id="nearbyActions"><button id="enterOutpost" hidden>Enter Outpost</button><button id="prompt" hidden></button></div>
 <div id="progress" class="glass" hidden><b id="liftName"></b><progress id="bar" value="0" max="1"></progress></div>
 <div id="lap" class="glass" hidden><span id="left"></span><progress id="runbar" max="1" value="0"></progress></div>
 <div id="stunt" role="status" hidden></div>
-<div id="touch"><div class="airKeys"><button data-key="KeyZ" class="glass" aria-label="360 spin">360</button><button data-key="KeyX" class="glass" aria-label="Backflip">Back</button><button data-key="KeyV" class="glass" aria-label="Frontflip">Front</button></div><div><button data-key="ArrowLeft" class="glass" data-icon="left" aria-label="Left"></button><button data-key="ArrowRight" class="glass" data-icon="right" aria-label="Right"></button></div><div><button data-key="ArrowDown" class="glass">Brake</button><button data-key="Space" class="glass" id="jump">Jump</button></div></div>
+<div id="touch"><div class="airKeys"><button data-key="KeyZ" class="glass" aria-label="360 spin">360</button><button data-key="KeyX" class="glass" aria-label="Backflip">Back</button><button data-key="KeyV" class="glass" aria-label="Frontflip">Front</button><button class="glass" id="showGrabs" aria-controls="grabs" aria-expanded="false">Grabs</button></div>
+<div id="grabs" hidden><button id="grabKeyJ" class="glass" data-key="KeyJ"></button><button id="grabKeyK" class="glass" data-key="KeyK"></button><button id="grabKeyL" class="glass" data-key="KeyL"></button><button id="grabKeyU" class="glass" data-key="KeyU"></button><button id="grabKeyI" class="glass" data-key="KeyI"></button><button id="grabKeyO" class="glass" data-key="KeyO"></button></div>
+<div><button data-key="ArrowLeft" class="glass" data-icon="left" aria-label="Left"></button><button data-key="ArrowRight" class="glass" data-icon="right" aria-label="Right"></button></div><div><button data-key="ArrowDown" class="glass">Brake</button><button data-key="Space" class="glass" id="jump">Jump</button></div></div>
 </div>
 <div id="overlay" class="screen" hidden>
-<section class="dialog" id="menu" hidden><h2>Paused</h2><button id="resume" class="start">Resume</button><button class="drive" type="button" role="switch" aria-checked="true" aria-label="Auto Drive" id="pauseDrive">Auto Drive <i aria-hidden="true"></i></button><button id="gear" data-icon="person">Change rider</button><button id="openMap" data-icon="map">Mountain map</button><button id="restart" data-icon="reset">Restart run</button><button id="camera" data-icon="camera">Switch camera</button><button id="how" data-icon="keys">Controls</button><button id="quit" data-icon="home">Main menu</button></section>
+<section id="food" hidden></section>
+<section class="dialog" id="parkMenu" aria-labelledby="parkTitle" hidden>
+<span class="tag">Stoke Chair · 680 m</span><h2 id="parkTitle">Revy Park</h2>
+<button class="parkLine" id="bigAir"><svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#ff7746" d="M0 43Q21 38 31 20L38 43Z"/><path fill="#f2f9ff" d="M38 27L64 43H43Z"/><path fill="none" d="M23 23Q40 -6 58 29" stroke="#ffd6c6" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 5"/><path stroke="#fff" d="M32 7l13 6" stroke-width="3.5" stroke-linecap="round"/></svg><span><b>Big Air</b><small>Six jumps · XL finale</small></span></button>
+<button class="parkLine" id="railLine"><svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#65d9ff" d="M7 35A25 25 0 0 1 57 35L52 35A20 20 0 0 0 12 35Z"/><path stroke="#65d9ff" stroke-width="3" d="M18 18V38M46 18V38M32 12V35"/><path fill="#fff" d="M0 30L64 41V44H0Z"/></svg><span><b>Rails</b><small>Street rails, rainbows &amp; boxes</small></span></button>
+<button class="parkLine" id="gnome"><svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#72dfb5" d="M0 42Q10 41 18 30L24 42Q37 40 48 25L64 42Z"/><path fill="#ff704a" d="M15 24Q22 5 34 3L30 22Z"/><path fill="white" d="M15 23L31 21Q26 36 19 31Z"/><circle cx="24" cy="24" r="3.6" fill="#ffb997"/></svg><span><b>Gnome Zone</b><small>Small jumps &amp; wide boxes</small></span></button>
+<p class="keyTip">Jumps launch you automatically. Tap <b>Z</b> twice for a 720 or three times for a 1080. Add <b>J K L U I O</b> for grabs or <b>X V</b> for flips.</p>
+<p class="phoneTip">Tap <b>360</b> twice for a 720 or three times for a 1080. Open <b>Grabs</b> before takeoff, then pick one in the air.</p>
+</section>
+<section class="dialog" id="menu" hidden><h2>Paused</h2><button id="resume" class="start">Resume</button><button id="pauseExit" hidden data-icon="flag">Exit race · Free ride</button><button class="drive" type="button" role="switch" aria-checked="true" aria-label="Auto Drive" id="pauseDrive">Auto Drive <i aria-hidden="true"></i></button><button id="gear" data-icon="person">Change rider</button><button id="pausePark" data-icon="park">Trick park</button><button id="openMap" data-icon="map">Mountain map</button><button id="restart" data-icon="reset">Restart run</button><button id="camera" data-icon="camera">Switch camera</button><button id="how" data-icon="keys">Controls</button><button id="quit" data-icon="home">Main menu</button></section>
 <section class="dialog" id="outfit" aria-labelledby="outfitTitle" hidden>
 <h2 id="outfitTitle">Change rider</h2>
 <span class="caption">Rider</span><div id="riderSlot"></div>
@@ -501,7 +601,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <section class="dialog" id="leaderboard" role="dialog" aria-modal="true" aria-labelledby="scoreTitle" hidden>
  <header><h2 id="scoreTitle">Leaderboard</h2><p>Personal best · <b id="localBest">0 pts</b></p>
  <div id="raceIntro" hidden><p>From the summit to the 500 m finish. Take any line. Free rides count too. Only summit starts can rank.</p>
- <button type="button" id="startRace" class="start" data-icon="flag">Start race</button></div></header>
+ <button type="button" id="startRace" class="start" data-icon="flag"><span id="startText">Start race</span></button><button id="exitRace" hidden>Exit race · Keep riding</button></div></header>
  <ol id="scoreList" aria-label="Top trick scores" tabindex="0"></ol>
  <form id="shareScore">
   <label for="nickname">Public nickname</label>
@@ -513,7 +613,10 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div><dt>Carve left or right</dt><dd><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></dd></div>
 <div><dt>Tuck or push</dt><dd><kbd>W</kbd> <kbd>↑</kbd></dd></div>
 <div><dt>Brake</dt><dd><kbd>S</kbd> <kbd>↓</kbd></dd></div>
-<div><dt>360 spin</dt><dd><kbd>Z</kbd></dd></div>
+<div><dt>360 · 720 · 1080</dt><dd>Tap <kbd>Z</kbd> 1–3×</dd></div>
+<div><dt>Mute · Indy / Safety · Melon / Japan</dt><dd><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dd></div>
+<div><dt>Stalefish / Philippine · Nose / Tip · Tail</dt><dd><kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd></dd></div>
+<div><dt>Enter Outpost</dt><dd><kbd>F</kbd></dd></div>
 <div><dt>Backflip or frontflip</dt><dd><kbd>X</kbd> <kbd>V</kbd></dd></div>
 <div><dt>Jump</dt><dd><kbd>Space</kbd></dd></div>
 <div><dt>Board or skip lift</dt><dd><kbd>E</kbd></dd></div>
@@ -524,7 +627,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div><dt>Mountain map</dt><dd><kbd>M</kbd></dd></div>
 <div><dt>Restart run</dt><dd><kbd>R</kbd></dd></div>
 <div><dt>Pause or return</dt><dd><kbd>Esc</kbd></dd></div></dl>
-<p id="guide">Press a trick key on the snow to jump and rotate, or use it early in a jump. Land upright to score. Auto Drive follows the trail. Steer to override it briefly. Turn it off in Pause or press T to hold your heading. Tap the trophy for trick scores. Tap Race for summit times or to start on Snow Rodeo. Timing starts with your first movement and stops at the checkered 500 m line. Choose Summit to village on the map for a full descent. On touchscreens hold left or right to turn, or drag on the snow to steer and push. Tap the map to change runs or take a lift.</p></section>
+<p id="guide">Press a trick key on the snow to jump and rotate, or use it early in a jump. Link spins with grabs and double-tap a flip for a double. In Revy Park, ride straight up a ramp to launch or onto a rail to slide. Land upright to score. Auto Drive follows the trail. Steer to override it briefly. Turn it off in Pause or press T to hold your heading. Tap the trophy for trick scores. Tap Race to start on Snow Rodeo. Exit race beside the clock returns to free ride. Timing starts with your first movement and stops at the checkered 500 m line. Choose Summit to village on the map for a full descent. On touchscreens hold left or right to turn, or drag on the snow to steer and push. Step onto the dark moving belt to ride a magic carpet. Tap the map to change runs or take a lift.</p></section>
 <section class="dialog" id="info" hidden><h2>The terrain</h2>
 <p>Explore Mount Mackenzie in British Columbia. This independent game uses mapped winter trails and a scaled mountain landscape.</p>
 <p id="dataText"></p><p id="sourceStatus"></p>
@@ -1369,6 +1472,1344 @@ const FINISH=(()=>{
 
 </script>
 <script>
+// A fictional progression park following the lower Stoke Chair. d is metres
+// downhill from the start, s is signed distance to the rider's right.
+const PARK=(()=>{
+ const {sin,cos,abs,min,max,PI}=Math,angle=Math.atan2(-1782,166),u=sin(angle),v=cos(angle);
+ const span=680,point=(d,s)=>[180+(d-799)*u+s*v,-490-(d-799)*v+s*u];
+ const distance=(x,z)=>799+(x-180)*u-(z+490)*v,side=(x,z)=>(x-180)*v+(z+490)*u;
+ const routes=[['Big Air',-19,'black','Six kickers · XL finale'],['Rails',15,'blue','Boxes, tubes & rainbows'],['Gnome Zone',37,'green','Small jumps & wide boxes']].map(([name,s,difficulty,info])=>({
+   name:name==='Gnome Zone'?name:'Revy Park · '+name,difficulty,info,s,park:true,points:[point(0,s),point(span,s)]
+ }));
+ const features=[];
+ function jump(d,s,w,len,h,pop){features.push({kind:'jump',d,s,w,len,h,pop})}
+ function jib(kind,d,s,w,len,h){features.push({kind,d,s,w,len,h})}
+ // A clear crossing at Last Spike between the upper and lower gardens.
+ jump(62,-19,10,14,3.2,7.8);jump(143,-19,12,17,4.6,8.7);
+ jump(269,-19,12,18,5.2,9.6);jump(373,-19,13,19,5.9,10.1);
+ jump(478,-19,12,20,6.3,10.6);jump(594,-19,15,22,7.5,11.6);
+ jib('box',46,15,2.5,13,1.1);jib('rail',93,15,.45,16,1.2);
+ jib('rainbow',139,15,.54,21,1.05);jib('kink',241,15,.49,21,1.1);
+ jump(302,15,7,11,2.7,6.5);jib('box',363,15,1.7,21,1.35);
+ jib('rainbow',421,15,.42,25,1.2);jib('rail',484,15,.34,23,1.3);
+ jib('kink',551,15,.42,24,1.25);jump(613,15,8,13,3.4,7.3);
+ jump(47,37,7,8,1.1,4.6);jib('box',100,37,3,10,.62);jump(149,37,7,9,1.5,5);
+ jib('box',252,37,2.7,13,.7);jump(312,37,7,9,1.7,5.4);jump(383,37,8,10,2,5.6);
+ jib('box',461,37,2.4,15,.85);jump(530,37,7,10,1.9,5.8);jump(602,37,9,11,2.4,6.4);
+ // Shortcut hits on the outside of the main line reward manual transfers.
+ jump(105,-35,7,11,2.2,6);jib('rainbow',318,-35,.58,21,1.15);
+ jib('box',426,-35,1.9,20,1);jump(542,-35,8,12,3.5,7.8);
+ const bins=Array.from({length:44},()=>[]);
+ for(const f of features){
+   const big=f.kind==='jump';
+   f.rise=big?f.len:4.5;f.run=big?f.len*1.72:2.2;
+   f.flat=big?f.w/2:max(1.1,f.w*.65);
+   f.shoulder=big?max(2.5,f.h*.85):1.3;
+   for(let i=(f.d-f.rise)>>4;i<=((f.d+f.run+1)>>4);i++)bins[i].push(f)
+ }
+ const ease=t=>t*t*(3-2*t);
+ function offset(x,z){
+   if(x<270||x>1010||z> -340||z< -555)return 0;
+   const d=distance(x,z),s=side(x,z);
+   if(d<0||d>=span||s< -45||s>48)return 0;
+   for(const f of bins[d>>4]){
+     const k=d-f.d,b=abs(s-f.s)-f.flat;
+     if(k< -f.rise||k>f.run||b>=f.shoulder)continue;
+     const h=f.kind==='jump'?f.h:f.h-.055,edge=1-ease(max(0,b)/f.shoulder);
+     if(k<=0)return h*edge*(1+k/f.rise)**2;
+     return h*edge*(1-ease(k/f.run))
+   }
+   return 0
+ }
+ function railY(f,t){
+   const a=max(0,min(1,t/f.len));
+   return f.h+(f.kind==='rainbow'?1.85*sin(a*PI):f.kind==='kink'?min(a,.43,1-a)*2.65:0)-offset(...point(f.d+t,f.s))
+ }
+ function ride(p,x,z,dt,action){
+   const d=distance(p.x,p.z);
+   if(p.rail){
+     const f=p.rail,t=d-f.d;
+     if(p.air>0||action.falling||t>=f.len){
+       if(t>=f.len&&!action.falling){
+         const title={kink:'Kink rail',box:'Box slide',rail:'Rail slide',rainbow:'Rainbow rail'};
+         action.grind(title[f.kind],{kink:540,box:300,rail:480,rainbow:600}[f.kind]);
+         p.vy=1.7
+       }
+       p.air+=p.slide;p.slide=0;p.rail=null;
+       return
+     }
+     ;[p.x,p.z]=point(d,f.s);p.angle=angle;p.carve=0;p.slide=railY(f,t);p.speed=max(6,p.speed);
+     return
+   }
+   if(d<0||d>=span||p.speed<3||p.air>.03||action.falling||cos(p.angle-angle)<.74)return;
+   const prev=distance(x,z),s=side(p.x,p.z);
+   for(const f of bins[d>>4]){
+     if(d<f.d||prev>=f.d||abs(s-f.s)>f.flat)continue;
+     if(f.kind==='jump'){
+       p.air=.025;p.vy=f.pop*min(1,.65+p.speed*.025);
+     }else{
+       p.rail=f;p.angle=angle;p.slide=railY(f,d-f.d);p.air=p.vy=0;
+       ;[p.x,p.z]=point(d,f.s)
+     }
+     break
+   }
+ }
+ // Paint in ground coordinates in the snow shader. Every chevron and lip
+ // follows the same heightfield as the ski collision surface at every LOD.
+ function ink(){
+   const c=document.createElement('canvas');c.width=2048;c.height=384;
+   const g=c.getContext('2d');g.scale(c.width/span,c.height/112);g.translate(0,56);
+   g.fillStyle=g.strokeStyle='#138cd2';g.lineWidth=.34;
+   for(const f of features){
+     const {d,s,flat:w,rise:L}=f;
+     g.fillRect(d-.54,s-w,.54,2*w);
+     for(const k of [-1,1]){
+       g.fillRect(d-L,s+k*w-.16,L,.32);
+       if(f.kind==='jump'){
+         const len=f.run;
+         for(let j=0;j<4;j++)g.fillRect(d+len*.45+j*2,s+k*(w+.6+j*.25),1.3,.34);
+       }
+     }
+     for(let i=0;i<2;i++){
+       const a=d-L-2-i*1.7,b=min(2,w);
+       g.beginPath();g.moveTo(a-1,s-b);g.lineTo(a,s);g.lineTo(a-1,s+b);g.stroke()
+     }
+   }
+   const t=new THREE.CanvasTexture(c);t.flipY=false;t.anisotropy=4;
+   return t
+ }
+ const paint=`
+   if(p.x>260. && p.x<1010. && p.y> -560. && p.y< -330.){
+     vec2 localPark=p-vec2(180.,-490.);
+     vec2 uv=vec2((799.+dot(localPark,vec2(${u},${-v})))/680.,.5+dot(localPark,vec2(${v},${u}))/112.);
+     float ink=texture2D(parkInk,uv).a*(1.-smoothstep(90.,260.,d));
+     base=mix(base,vec3(.007,.23,.61),ink*(.94-.23*small));
+   }`;
+ return {angle,span,routes,features,offset,railY,ride,point,distance,side,ink,paint}
+})();
+
+</script>
+<script>
+/* Revy Park • Original hand-drawn park murals, welded rails and ride-on boxes.
+   All steel follows the same longitudinal profile the player slides on. */
+function buildRails(scene,H,PARK){
+ const T=THREE, PI=Math.PI, navy=0x112840, iron=0x1d3d5c;
+ // One shared atlas. Three seamless mural strips, one scratched sliding surface
+ // and a white swatch for the painted steel. Leave gutters between designs.
+ const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=768;
+ const pen=canvas.getContext('2d'),cream='#fff6df',ink='#151d35';
+ pen.fillStyle='#fff';pen.fillRect(0,0,1536,768);
+ function line(c,w,points,fill=false){
+   pen.beginPath();points.forEach(([x,y],i)=>i?pen.lineTo(x,y):pen.moveTo(x,y));
+   if(fill){pen.fillStyle=c;pen.fill()}else{pen.lineWidth=w;pen.strokeStyle=c;pen.stroke()}
+ }
+ const shape=(c,...ps)=>line(c,0,ps,true);
+ function oval(c,x,y,w,h,a=0){
+   pen.fillStyle=c;pen.beginPath();pen.ellipse(x,y,w,h,a,0,PI*2);pen.fill()
+ }
+ function stripe(i,draw){
+   pen.save();pen.translate(0,i*192+6);pen.beginPath();pen.rect(0,-4,1536,188);pen.clip();
+   pen.lineCap='round';pen.lineJoin='round';draw();pen.restore()
+ }
+ function frond(x,y,h,color,lean){
+   pen.save();pen.translate(x,y);pen.rotate(lean);pen.scale(h/100,h/100);
+   line(color,5,[[0,0],[0,-92]]);
+   for(let j=0;j<4;j++)for(const side of [-1,1]){
+     oval(color,side*(14-2*j),-21-j*19,21-2*j,8-j*.6,side*-.8)
+   }
+   oval(color,0,-96,7,17);pen.restore()
+ }
+ // Two curious lynx in the undergrowth, against a ribbon of apricot light.
+ stripe(0,()=>{
+   const pink='#ff6096',red='#fa5332',melon='#ffad74';
+   pen.fillStyle=cream;pen.fillRect(0,-5,1536,190);
+   for(let j=0;j<2;j++){
+     pen.save();pen.translate(768*j,0);
+     const a=j?pink:melon,b=j?melon:pink;
+     oval(a,216,149,193,103,-.45);oval(b,495,20,178,68,.23);
+     for(const s of [1,-1]){
+       frond(381+s*259,186,145,ink,.65*s);
+       frond(385+s*278,198,165,ink,-.19*s);
+       frond(381+s*290,194,124,red,-.77*s);
+       frond(384+s*177,207,129,ink,.29*s);
+       for(let k=0;k<5;k++)oval(ink,381+s*(161+k*12),29+(k%2)*16,4,4);
+     }
+     shape(j?red:ink,[255,192],[266,-6],[328,47],[434,47],[500,-6],[513,192]);
+     for(const s of [1,-1]){
+       const x=384+s*57;
+       shape(a,[x+s*19,41],[x+s*47,17],[x+s*39,58]);
+       oval(cream,x,94,39,23,-s*.28);
+       oval(ink,x-6,94,11,24);oval(cream,x-10,84,4,4);
+       for(let n=0;n<3;n++)line(cream,3,[[384+s*46,148+n*6],[384+s*129,125+n*19]]);
+     }
+     shape(j?ink:pink,[364,129],[404,129],[384,145]);
+     for(let k=-2;k<=2;k++)line(a,6,[[384+k*12,46],[384+k*8,64-4*Math.abs(k)]]);
+     pen.restore()
+   }
+ });
+ // A stepped, screen-printed Selkirk skyline and a river of switchbacks.
+ stripe(1,()=>{
+   pen.fillStyle='#ff795b';pen.fillRect(0,-5,1536,190);
+   for(let j=0;j<3;j++){
+     const start=j*512;
+     pen.save();pen.translate(start,0);
+     oval('#ffd757',355,75,69,69);
+     for(let k=0;k<7;k++)line('#ff795b',1+k,[[279,72+k*10],[432,72+k*10]]);
+     shape('#93517a',[0,186],[0,110],[88,33],[208,90],[300,51],[512,110],[512,186]);
+     shape('#27596c',[0,186],[0,144],[176,12],[352,141],[440,62],[512,144],[512,186]);
+     shape(cream,[98,71],[176,12],[269,81],[215,57],[227,80],[170,42],[140,80],[142,55]);
+     for(let i=0;i<12;i++){
+       const x=i*44,h=32+40*(.5+.5*Math.cos(i*.7));
+       for(let k=0;k<3;k++)shape(ink,[x,166-h+k*14],[x-18-k*4,161-h*.5+k*17],[x+18+k*4,161-h*.5+k*17])
+     }
+     for(let i=0;i<3;i++){
+       const wave=[];for(let k=0;k<=64;k++)wave.push([k*8,144+i*17+12*Math.sin(k*PI/16+i*.45)]);
+       line(['#34d4bc',cream,ink][i],16,wave)
+     }
+     pen.restore()
+   }
+ });
+ stripe(2,()=>{
+   pen.fillStyle=ink;pen.fillRect(0,-5,1536,190);
+   for(let i=0;i<6;i++){
+     pen.save();pen.translate(256*i,0);
+     const c=i%2?'#56f1cf':'#ff748f';
+     for(let j=0;j<3;j++){
+       const x=16+j*31;line(j===1?cream:c,16,[[x,15],[x+58,90],[x,165]])
+     }
+     for(let j=0;j<8;j++){
+       const a=j*PI/4;line(c,6,[[196,90],[196+Math.sin(a)*49,90+Math.cos(a)*49]])
+     }
+     oval(cream,196,90,23,23);oval(ink,196,90,11,11);
+     pen.restore()
+   }
+ });
+ stripe(3,()=>{
+   pen.fillStyle='#e5fcff';pen.fillRect(0,-5,1536,190);
+   for(const y of [6,174])line(ink,13,[[0,y],[1536,y]]);
+   for(const x of [72,780]){
+     for(let j=0;j<3;j++){
+       const p=x+j*43;line(j===0?cream:ink,23,[[p,34],[p+43,90],[p,146]])
+     }
+   }
+   for(let k=0;k<470;k++){
+     const x=(k*131)%1536,y=15+(k*337)%150;
+     line(k%3?'#ffffff66':'#2342624d',.5+k%3*.35,[[x,y],[x+33+k%95,y+2*Math.sin(k)]])
+   }
+   pen.fillStyle='#fff';pen.fillRect(1472,58,64,64)
+ });
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const material=new T.MeshPhongMaterial({map,vertexColors:true,specular:0x435e6b,shininess:32});
+ // Emit closed cross-sections into distance bands for frustum and shadow culling.
+ const batches=new Map(),color=new T.Color();
+ for(const f of PARK.features){
+   if(f.kind==='jump')continue;
+   const {len,w,s,d,kind}=f,box=kind==='box',tube=!box,r=box?.046:w/2;
+   const kids=s>30,row=kind==='rainbow'?2:kind==='kink'||kids?1:0,bucket=Math.floor(d/185);
+   const accent=kids?0x16cbbb:[0xff5736,0xffc62c,0x18e0b4][row];
+   if(!batches.has(bucket))batches.set(bucket,{v:[],uv:[],c:[],ix:[]});
+   const {v,uv,c,ix}=batches.get(bucket);
+   const base=(t,u=0)=>PARK.point(d+t,s+u);
+   // Local profile is in rider-right, elevation below the slide, distance downhill.
+   const height=t=>H(...base(t))+PARK.railY(f,t);
+   function point(t,u,y){
+     const [x,z]=base(t,u);return [x,y,z]
+   }
+   function face(paint,a,b,c1,e,strip=-1,u=0,v1=1){
+     const start=v.length/3,C=color.setHex(paint);
+     for(const p of [a,b,c1,e]){v.push(...p);c.push(C.r,C.g,C.b)}
+     if(strip<0){for(let i=0;i<4;i++)uv.push(1504/1536,90/768)}
+     else{
+       const top=1-(strip*192+9)/768,bottom=top-162/768;
+       uv.push(u,bottom,u,top,v1,top,v1,bottom)
+     }
+     ix.push(start,start+1,start+2,start,start+2,start+3)
+   }
+   // A closed extruded rectangle. Mounting legs and end caps use this too.
+   function bar(t0,t1,u,width,lo0,hi0,lo1,hi1,paint){
+     const a=u-width/2,b=u+width/2;
+     const l=point(t0,a,lo0),L=point(t0,a,hi0),q=point(t0,b,lo0),Q=point(t0,b,hi0),
+           m=point(t1,a,lo1),M=point(t1,a,hi1),n=point(t1,b,lo1),N=point(t1,b,hi1);
+     face(paint,L,Q,N,M);face(paint,l,m,n,q);face(paint,l,L,M,m);
+     face(paint,Q,q,n,N);face(paint,l,q,Q,L);face(paint,m,M,N,n)
+   }
+   function coping(a,b,u,y0,y1,paint){
+     const ring=(t,y,i)=>point(t,u+r*Math.sin(i*PI/6),y-r+r*Math.cos(i*PI/6));
+     for(let i=0;i<12;i++){
+       const coat=paint===navy?[0x91afbe,0x33658b,iron,navy,navy,navy,navy,navy,navy,iron,0x33658b,0x91afbe][i]:paint;
+       const l=ring(a,y0,i),m=ring(a,y0,i+1),n=ring(b,y1,i+1),o=ring(b,y1,i);
+       face(coat,l,m,n,o);
+       if(i%2===0){
+         if(a===0)face(accent,point(a,u,y0-r),ring(a,y0,i+2),m,l);
+         if(b===len)face(accent,point(b,u,y1-r),o,n,ring(b,y1,i+2))
+       }
+     }
+   }
+   const spans=Math.max(1,Math.round(len/8)),sub=Math.max(8,Math.ceil(len/spans*2)),n=spans*sub;
+   // Preserve both corners of the flat section of a kink, even when
+   // the nearest uniformly spaced ring would otherwise round them off.
+   const at=i=>len*(kind==='kink'&&i===Math.round(n*.43)?.43:
+                    kind==='kink'&&i===Math.round(n*.57)?.57:i/n);
+   const side=box?w/2-r:Math.min(.085,w*.3),lip=box?.07:r*1.5;
+   const depth=Math.max(.28,Math.min(.85,f.h-lip-.045));
+   for(let i=0;i<n;i++){
+     const a=at(i),b=at(i+1),y=height(a),Y=height(b);
+     const u=i%sub/sub,U=u+1/sub,paint=i===0||i===n-1?accent:navy;
+     if(tube)coping(a,b,0,y,Y,paint);
+     else{
+       for(const sign of [-1,1])coping(a,b,sign*side,y,Y,paint);
+       // Viewed from above, the chevrons point down the line.
+       face(kids?0x39efcb:0x5acbff,point(a,-side,y),point(a,side,y),point(b,side,Y),point(b,-side,Y),3,u*.94,U*.94)
+     }
+     const high=y-lip,high1=Y-lip,low=high-depth,low1=high1-depth;
+     // Wrap the artwork separately on both sides, with the same outward normals.
+     for(const sign of [-1,1]){
+       const x=side*sign;
+       const l=point(a,x,low),L=point(a,x,high),m=point(b,x,low1),M=point(b,x,high1);
+       if(sign===-1)face(0xffffff,l,L,M,m,row,u,U);
+       else face(0xffffff,m,M,L,l,row,U,u)
+     }
+     face(iron,point(a,-side,low),point(b,-side,low1),point(b,side,low1),point(a,side,low));
+     if(i===0||i===n-1){
+       const t=i===0?a:b,h=i===0?y:Y;
+       bar(t-.008,t+.008,0,side*2,h-lip-depth,h-.005,h-lip-depth,h-.005,accent)
+     }
+   }
+   const posts=Math.max(2,Math.ceil(len/2.8)+1);
+   for(let j=0;j<posts;j++){
+     const t=.18+(len-.36)*j/(posts-1),y=height(t),lo=H(...base(t))-.28;
+     const x=side+.012;
+     // Full-height seams keep the panels split into plausible transportable bays.
+     bar(t-.034,t+.034,0,2*x,y-lip-depth-.02,y-lip+.017,y-lip-depth-.02,y-lip+.017,iron);
+     bar(t-.08,t+.08,0,box?w*.62:.135,lo,y-lip-depth+.02,lo,y-lip-depth+.02,navy)
+   }
+ }
+ for(const batch of batches.values()){
+   const g=new T.BufferGeometry();
+   for(const [name,values,size] of [['position',batch.v,3],['uv',batch.uv,2],['color',batch.c,3]])
+     g.setAttribute(name,new T.Float32BufferAttribute(values,size));
+   g.setIndex(batch.ix);g.computeVertexNormals();g.computeBoundingSphere();
+   const mesh=new T.Mesh(g,material);mesh.name='Revy Park • Painted rails';
+   mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
+ }
+}
+
+</script>
+<script>
+// Original art for the two parks under the Stoke. Coordinates run right, up,
+// uphill. One print sheet and two indexed meshes per section of the hill.
+function buildParkArt(scene,H,PARK,obstacles=[]){
+ const T=THREE,{cos,sin,PI,max,min}=Math;
+ const ink=0x172534,snow=0xf4fcff,orange=0xff5321,aqua=0x16cbbb,
+       wood=0x9f592f,bark=0x613c28,red=0xe12f29;
+ const dark='#142332',white='#fffaf1',flame='#ff5522',mint='#22dec7';
+ const lanes=[[-19,'BIG AIR',orange,flame],[15,'RAILS',0x48bff5,'#65d9ff'],[37,'GNOME ZONE',aqua,mint]];
+ const sheet=document.createElement('canvas');
+ sheet.width=2048;sheet.height=1024;
+ const ctx=sheet.getContext('2d');
+ function rect(c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+ function poly(c,...p){
+   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(p[0],p[1]);
+   for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);
+   ctx.closePath();ctx.fill()
+ }
+ function type(t,x,y,size,w,c){
+   ctx.fillStyle=ctx.strokeStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font='italic 900 '+size+'px "Arial Black", Arial, sans-serif';
+   ctx.lineWidth=size*.032;ctx.lineJoin='round';
+   ctx.strokeText(t,x,y,w);ctx.fillText(t,x,y,w)
+ }
+ function checks(x,y,n,m,r,c){
+   for(let i=0;i<n;i++)for(let j=0;j<m;j++)if((i+j)%2===0)rect(c,x+i*r,y+j*r,r,r)
+ }
+ function peak(x,y,s,c){
+   const shape=(...p)=>poly(c,...p.map((v,i)=>v*s+(i%2?y:x)));
+   shape(0,100,75,0,98,40,84,61,73,42,34,100);
+   shape(53,100,114,18,160,100,129,100,111,64,84,100)
+ }
+ lanes.forEach(([,label,,tint],i)=>{
+   const y=i*224;
+   ctx.save();ctx.translate(0,y);
+   rect(dark,0,0,2048,220);
+   poly(tint,0,0,380,0,295,220,0,220);
+   peak(61,39,1.35,dark);
+   // The name and line fit the central 60% even when portrait view crops the ends.
+   type('REVY PARK',815,118,171,768,white);
+   poly(tint,1289,0,1737,0,1652,220,1204,220);
+   type(label,1467,117,i===2?89:117,354,dark);
+   checks(1777,0,6,5,44,white);
+   ctx.restore()
+ });
+ // Left to right on the sheet, bottom to top on the feather flags.
+ for(let i=0;i<2;i++){
+   const y=680+i*166,tint=i?mint:flame;
+   rect(tint,0,y,768,156);rect(dark,0,y,113,156);
+   checks(7,y+12,3,4,33,white);
+   type('REVY',337,y+85,125,372,dark);peak(553,y+24,1.06,dark)
+ }
+ rect(white,785,680,575,329);checks(785,680,7,4,82,dark);
+ // Small openings in the snow fence. The printed top and bottom tapes
+ // stay visible once the fine mesh itself disappears in the distance.
+ rect(flame,1376,680,666,10);rect(flame,1376,831,666,8);
+ for(let i=0;i<=48;i++)rect(flame,1376+i*13.8,688,2,144);
+ for(let j=0;j<10;j++)rect(flame,1376,692+j*15,666,2);
+ // Low directional boards used on the outside of the course.
+ rect(dark,1376,854,666,156);peak(1394,879,1,white);
+ rect(flame,1573,875,8,111);type('REVELSTOKE',1813,940,78,399,white);
+ const texture=new T.CanvasTexture(sheet);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+ const solid=new T.MeshLambertMaterial({vertexColors:true}),
+   print=new T.MeshBasicMaterial({map:texture,alphaTest:.46,side:T.DoubleSide});
+ const sections=[];
+ const cube=new T.BoxGeometry(),round=new T.SphereGeometry(1,9,6),cap=new T.ConeGeometry(1,1,10),
+       drum=new T.CylinderGeometry(1,1,1,10),coat=new T.CylinderGeometry(.7,1,1,10);
+ const color=new T.Color(),v=new T.Vector3(),n=new T.Vector3(),rotation=new T.Euler(),
+       mat=new T.Matrix4(),norm=new T.Matrix3(),quat=new T.Quaternion(),scale=new T.Vector3();
+ const batch=()=>({pos:[],idx:[],rgb:[],normal:[],uv:[]});
+ let pieces=batch(),cloth=batch();
+ const ground=(d,s)=>H(...PARK.point(d,s));
+ function shape(g,x,y,z,w,h,b,c,roll=0,yaw=0,pitch=0){
+   const a=g.attributes,off=pieces.pos.length/3;
+   quat.setFromEuler(rotation.set(pitch,yaw,roll,'YXZ'));
+   mat.compose(v.set(x,y,z),quat,scale.set(w,h,b));norm.getNormalMatrix(mat);
+   color.setHex(c);
+   for(let i=0;i<a.position.count;i++){
+     v.fromBufferAttribute(a.position,i).applyMatrix4(mat);
+     n.fromBufferAttribute(a.normal,i).applyMatrix3(norm).normalize();
+     pieces.pos.push(v.x,v.y,v.z);pieces.normal.push(n.x,n.y,n.z);
+     pieces.rgb.push(color.r,color.g,color.b)
+   }
+   for(const j of g.index.array)pieces.idx.push(off+j)
+ }
+ const box=(...a)=>shape(cube,...a);
+ // Corners in reading order, bottom left first. Atlas rectangles inset to
+ // keep neighbouring colours out of distant mip levels.
+ function patch([x,y,w,h],a,b,c,d){
+   const k=cloth.pos.length/3;
+   cloth.pos.push(...a,...b,...c,...d);
+   const l=(x+2)/2048,r=(x+w-2)/2048,t=1-(y+2)/1024,u=1-(y+h-2)/1024;
+   cloth.uv.push(l,u,r,u,r,t,l,t);cloth.idx.push(k,k+1,k+2,k,k+2,k+3)
+ }
+ function mount(data,material){
+   const g=new T.BufferGeometry();
+   for(const [name,a,k] of [['position',data.pos,3],['normal',data.normal,3],['color',data.rgb,3],['uv',data.uv,2]])
+     if(a.length)g.setAttribute(name,new T.Float32BufferAttribute(a,k));
+   g.setIndex(data.idx);
+   const mesh=new T.Mesh(g,material);
+   mesh.castShadow=mesh.receiveShadow=material===solid;
+   return mesh
+ }
+ function finishSection(from,to){
+   const group=new T.Group();
+   group.name='Revy Park • '+Math.round(from)+' m';
+   group.position.set(PARK.point(0,0)[0],0,PARK.point(0,0)[1]);group.rotation.y=-PARK.angle;
+   group.add(mount(pieces,solid),mount(cloth,print));pieces=batch();cloth=batch();
+   group.visible=false;scene.add(group);sections.push([group,...PARK.point((from+to)/2,8)])
+ }
+ function arch([s,,tint],i){
+   const z=-17,top=max(ground(17,s)+5.78,ground(17,s-8.15)+4.83,ground(17,s+8.15)+4.83);
+   for(const side of [-1,1]){
+     const x=s+8.15*side,y=ground(17,x);
+     const [wx,wz]=PARK.point(17,x);
+     obstacles.push({kind:'arch',x:wx,z:wz,height:top-y,radius:.5});
+     // Two banded cedar posts with a padded skirt and a short knee brace.
+     const h=top+1.16-y;
+     box(x,y+h/2-.2,z,.59,h+.4,.65,bark);
+     box(x,y+h/2,z+.327,.46,h,.025,wood);
+     box(x,y+.87,z,.94,2.04,.95,tint);
+     box(x,y+1.76,z,.99,.25,.99,ink);
+     box(x,y+1.51,z,.96,.115,.97,snow);
+     box(x,top+1.18,z,.82,.16,.82,ink);
+     box(x,top+1.29,z,.85,.085,.84,snow);
+     box(x-side*.88,top-1.56,z,.29,2.43,.34,wood,side*.79);
+     for(const off of [-1.98,-1.74,.96])box(x,top+off,z,.644,.13,.71,ink)
+   }
+   box(s,top,z,17.88,1.97,.79,ink);
+   box(s,top+.98,z,18.08,.14,.98,bark);
+   box(s,top+1.091,z,18.13,.105,1.03,snow);
+   box(s,top-.991,z,17.89,.116,.91,tint);
+   const l=s-8.85,r=s+8.85,u=top+.91,b=top-.91,a=z+.405;
+   patch([0,i*224,2048,220],[l,b,a],[r,b,a],[r,u,a],[l,u,a])
+ }
+ function blade({d,s:center},s,side){
+   const kids=center===37,y=ground(d,s),z=-d,h=kids?3.75:5.35,w=h*.198;
+   // The down-slope pole reaches above the lip, even on a crossfall.
+   const rise=max(0,ground(d,center)-y-1.14);
+   box(s,y+.48*h+rise/2,z,.085,h*1.08+rise,.095,ink);
+   box(s,y+.58,z,.17,1.27,.17,kids?aqua:orange);
+   // Bent sail with a rounded tip and a shallow fold across the print.
+   const tip=[1,1,.99,.98,.96,.92,.79,.51,.10];
+   for(let i=0;i<8;i++){
+     const at=(j,b)=>[s+side*w*(b?tip[j]:0),y+rise+h*(.23+.78*j/8),z+.19*sin(.83*j)*(b?1:.1)-.34*b];
+     patch([96*i,kids?846:680,96,156],at(i,side>0),at(i+1,side>0),at(i+1,side<0),at(i,side<0))
+   }
+ }
+ function checkered(d,s,side,tint){
+   const y=ground(d,s),z=-d;
+   box(s,y+2.31,z,.135,5.1,.135,ink);
+   box(s,y+.69,z,.36,1.6,.36,tint);box(s,y+1.28,z,.38,.13,.38,snow);
+   for(let j=0;j<7;j++){
+     const at=(i,h)=>[s+i*.38*side,y+4.8-.027*i+.064*sin(i*1.57)-h,z+.24*sin(i*1.23)-i*.165];
+     patch([785+j*82,680,82,328],at(j,1.52),at(j+1,1.52),at(j+1,0),at(j,0))
+   }
+ }
+ // Riders entering at the Last Spike crossing can see the line names too.
+ function marker([s,,tint],i){
+   const k=i?1:-1,x=s+k*9.8,y=ground(224,x),z=-224;
+   box(x,y+1.37,z,.23,3,.26,wood);
+   box(x,y+.46,z,.35,1.18,.37,tint);
+   box(x,y+2.43,z,4.44,1.29,.32,ink);
+   box(x,y+3.11,z,4.53,.085,.41,snow);
+   const face=z+.173;
+   patch([1267,i*224+36,400,148],[x-1.62,y+1.88,face],[x+1.62,y+1.88,face],
+     [x+1.62,y+2.98,face],[x-1.62,y+2.98,face]);
+   for(const a of [-1,1])box(x-k*1.91,y+2.43+.159*a,face,.115,.544,.08,snow,-k*a*.67)
+ }
+ function fence(start,stop,side){
+   const s=side===1?52:-36,count=Math.ceil((stop-start)/5.5),dist=(stop-start)/count;
+   for(let i=0;i<=count;i++){
+     const d=start+dist*i,y=ground(d,s);
+     box(s,y+.61,-d,.079,1.59,.079,orange);
+     box(s,y+1.32,-d,.094,.14,.094,ink);
+     if(i===count)break;
+     const next=ground(d+dist,s);
+     const at=(f,h)=>[s+.015*side,y+(next-y)*f+h-.12*sin(PI*f),-d-dist*f];
+     for(let j=0;j<3;j++){
+       const a=j/3,b=(j+1)/3;
+       patch([1376+222*j,680,222,159],at(a,.21),at(b,.21),at(b,1.26),at(a,1.26))
+     }
+     if(i===2||i===count-3){
+       const atBoard=(f,h)=>[s-.064*side,y+(next-y)*f+h,-d-dist*f];
+       const a=.5-side*.45,b=.5+side*.45;
+       patch([1376,854,666,156],atBoard(a,.18),atBoard(b,.18),atBoard(b,1.25),atBoard(a,1.25))
+     }
+   }
+ }
+ // Faceted cedar carvings. Every sentry has a different hat, raised
+ // mitten and pair of mirrored ski goggles. The ruler nods to the snow cam.
+ function gnome(d,s,size,index){
+   const dir=s>37?-1:1,theta=dir*.36,y=ground(d,s);
+   const hat=[red,orange,0x078881][index%3],jacket=[0x077e77,0x155a8c,0xb8322a][index%3];
+   const skin=0xf0a368,glint=0x9efff7;
+   function part(g,a,b,c,w,h,r,col,tilt=0){
+     shape(g,s+size*(a*cos(theta)+c*sin(theta)),y+size*b,-d+size*(-a*sin(theta)+c*cos(theta)),w*size,h*size,r*size,col,tilt,theta)
+   }
+   const bulb=(...a)=>part(round,...a);
+   part(drum,0,.14,0,.86,.59,.86,bark);
+   part(drum,0,.43,0,.88,.1,.88,snow);
+   part(coat,0,1.1,0,.68,1.02,.56,jacket);
+   part(drum,0,.91,0,.65,.14,.54,ink);
+   part(cube,0,.91,.54,.24,.17,.062,0xffbb37);
+   part(cube,0,.91,.578,.15,.079,.01,ink);
+   for(const k of [-1,1]){
+     bulb(k*.32,.554,.26,.323,.22,.41,ink);
+     const arm=k===dir;
+     part(drum,k*.72,arm?1.68:1.35,0,.185,.78,.18,jacket,k*(arm?-.76:1.04));
+     bulb(k*1.03,arm?1.99:1.11,.01,.231,.26,.23,hat);
+     bulb(k*.89,arm?2.1:1.24,.15,.119,.123,.114,hat)
+   }
+   bulb(0,1.99,0,.632,.58,.53,skin);
+   bulb(0,1.59,.31,.61,.49,.36,snow);
+   for(let i=-1;i<=1;i++){
+     part(cap,i*.281,1.395+.19*Math.abs(i),.514,.265,.785,.196,i?0xcfe4ee:snow,PI+i*.11);
+     if(i)bulb(i*.26,1.739,.645,.302,.144,.13,snow,-i*.23)
+   }
+   bulb(0,1.89,.675,.193,.17,.182,skin);
+   bulb(0,2.121,.366,.689,.268,.28,ink);
+   for(const k of [-1,1]){
+     bulb(k*.278,2.113,.546,.263,.183,.135,0x159ec5,k*.12);
+     part(cube,k*.278-.051,2.15,.679,.045,.138,.021,glint,-.62)
+   }
+   part(drum,0,2.357,0,.69,.176,.575,hat);
+   part(drum,0,2.295,0,.705,.055,.586,0xffc241);
+   part(cap,-dir*.139,2.991,0,.664,1.27,.536,hat,dir*.23);
+   bulb(-dir*.269,3.586,0,.135,.166,.129,snow);
+   if(!index){
+     part(cube,-dir*1.12,1.64,0,.255,3.69,.12,wood);
+     for(let i=0;i<17;i++)part(cube,-dir*1.12,.21+i*.19,.068,i%4?.118:.248,.044,.019,i%4?snow:orange);
+     part(cube,-dir*1.12,3.42,0,.31,.092,.175,snow)
+   }
+ }
+ function mushroom(d,s,size){
+   const y=ground(d,s);
+   shape(coat,s,y+.32*size,-d,.23*size,.79*size,.23*size,0xffe6b3);
+   shape(round,s,y+.784*size,-d,.637*size,.438*size,.621*size,red);
+   for(let i=0;i<5;i++){
+     const a=i*2*PI/5;
+     shape(round,s+.481*size*sin(a),y+1.04*size,-d+.478*size*cos(a),.105*size,.093*size,.102*size,snow)
+   }
+   shape(round,s,y+1.193*size,-d,.294*size,.086*size,.284*size,snow)
+ }
+ lanes.forEach(arch);
+ const sentries=[[13,47.5,1.34],[75,26,.9],[143,48,1.06],[275,47,.95],[355,26,1.13],[434,47,1.1],[531,26,1.05],[657,47,1.29]];
+ const boundaries=[0,168,342,512,PARK.span];
+ for(let i=1;i<boundaries.length;i++){
+   const lo=boundaries[i-1],hi=boundaries[i],here=d=>d>=lo&&d<hi;
+   // Gaps leave the Last Spike crossing and the four outside hits clear.
+   for(const [start,stop] of [[7,77],[132,156],[235,301],[354,408],[457,514],[575,663]])
+     if(here(start))fence(start,stop,-1);
+   if(lo===0)fence(7,165,1);
+   else fence(max(lo,235),min(hi-4,663),1);
+   if(here(224))lanes.forEach(marker);
+   for(const f of PARK.features){
+     if(!here(f.d)||f.kind!=='jump')continue;
+     const off=max(f.w*.5+.47,f.s<-30?4.5:7.15);
+     for(const k of [-1,1])blade(f,f.s+k*off,k)
+   }
+   sentries.forEach(([d,s,size],j)=>{
+     if(!here(d))return;
+     gnome(d,s,size,j);
+     mushroom(d-1.24,s+1.52*size,1.04*size);
+     mushroom(d-1.57,s+.937*size,.589*size)
+   });
+   if(here(668))for(const [s,,tint] of lanes)for(const k of [-1,1])checkered(668,s+k*8.08,k,tint);
+   finishSection(lo,hi)
+ }
+ return function update(x,z){
+   for(const [group,u,v] of sections)group.visible=(x-u)**2+(z-v)**2<490**2
+ }
+}
+
+</script>
+<script>
+/* A little cedar counter inside Mackenzie Outpost. Every dish is a separate
+   assembly so it can be served without moving the rest of the room. */
+function makeOutpost(){
+  const T=THREE, scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.018,30);
+  const {sin,cos,PI,min,max,sqrt}=Math, tau=2*PI;
+  let seed=5407,time=0,order=null,servedAt=0;
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  scene.background=new T.Color(0x533324);
+  const room=new T.Group(),meals={},brass=0xc68641,iron=0x19262d,timber=0x75442d,
+    cream=0xfff1d7,slate=0x143843,red=0xdb3421,oak=0x995932;
+  scene.add(room);
+  // Bake static coloured primitives together once per moving assembly.
+  const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.7});
+  const unit=new T.BoxGeometry(),ball=new T.SphereGeometry(1,14,9);
+  let parent=room,vertices=[],normals=[],colors=[],indices=[];
+  const pos=new T.Vector3(),norm=new T.Vector3(),angles=new T.Euler(),rot=new T.Quaternion(),ink=new T.Color();
+  function shape(g,x,y,z,color,sx=1,sy=1,sz=1,ax=0,ay=0,az=0){
+    const a=g.attributes.position,b=g.attributes.normal,i0=vertices.length/3;
+    rot.setFromEuler(angles.set(ax,ay,az,'YXZ'));
+    if(typeof color!=='function')ink.set(color);
+    for(let i=0;i<a.count;i++){
+      pos.fromBufferAttribute(a,i);norm.fromBufferAttribute(b,i);
+      if(typeof color==='function')color(ink,pos,i);
+      pos.set(pos.x*sx,pos.y*sy,pos.z*sz).applyQuaternion(rot);
+      norm.set(norm.x/sx,norm.y/sy,norm.z/sz).normalize().applyQuaternion(rot);
+      vertices.push(pos.x+x,pos.y+y,pos.z+z);normals.push(norm.x,norm.y,norm.z);colors.push(ink.r,ink.g,ink.b)
+    }
+    if(g.index){for(const i of g.index.array)indices.push(i0+i)}
+    else for(let i=0;i<a.count;i++)indices.push(i0+i)
+  }
+  function batch(){
+    const g=new T.BufferGeometry();
+    for(const [name,list] of [['position',vertices],['normal',normals],['color',colors]])
+      g.setAttribute(name,new T.Float32BufferAttribute(list,3));
+    g.setIndex(indices);g.computeBoundingSphere();
+    parent.add(new T.Mesh(g,paint));
+    vertices=[];normals=[];colors=[];indices=[]
+  }
+  const box=(x,y,z,w,h,d,c,ax,ay,az)=>shape(unit,x,y,z,c,w,h,d,ax,ay,az);
+  const oval=(x,y,z,w,h,d,c,ax,ay,az)=>shape(ball,x,y,z,c,w,h,d,ax,ay,az);
+  function cylinder(x,y,z,r,h,c,top=r,sides=20,ax=0,az=0){
+    shape(new T.CylinderGeometry(top,r,h,sides),x,y,z,c,1,1,1,ax,0,az)
+  }
+  function lathe(x,y,z,points,c,n=36){
+    shape(new T.LatheGeometry(points.map(v=>new T.Vector2(...v)),n),x,y,z,c)
+  }
+  function canvas(w,h,draw){
+    const el=document.createElement('canvas');el.width=w;el.height=h;draw(el.getContext('2d'),w,h);
+    const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return map
+  }
+  function plane(x,y,z,w,h,material,ax=0,ay=0,az=0){
+    const p=new T.Mesh(new T.PlaneGeometry(w,h),material);
+    p.position.set(x,y,z);p.rotation.set(ax,ay,az);parent.add(p);return p
+  }
+  function radial(r,g,b){
+    return canvas(128,128,ctx=>{
+      for(let j=64;j>=1;j--){
+        ctx.fillStyle='rgba('+[r,g,b,.09*(1-j/64)].join(',')+')';
+        ctx.beginPath();ctx.arc(64,64,j,0,tau);ctx.fill()
+      }
+    })
+  }
+  const shade=new T.MeshBasicMaterial({map:radial(38,13,2),transparent:true,opacity:.65,depthWrite:false});
+  const shadow=(x,y,z,w,d)=>plane(x,y+.0004,z,w,d,shade,-PI/2);
+  const light=new T.MeshBasicMaterial({color:0xffebb6});
+  const grain=canvas(1024,512,(ctx,w,h)=>{
+    ctx.fillStyle='#ac6636';ctx.fillRect(0,0,w,h);
+    for(let j=0;j<8;j++){
+      ctx.fillStyle=['#be7643','#d48b4d','#bd7143','#bf7844','#da8d54'][j%5];
+      ctx.fillRect(0,j*64,w,62);
+      for(let k=0;k<115;k++){
+        const x=rand()*w-280,y=j*64+rand()*59+1;
+        ctx.beginPath();ctx.moveTo(x,y);
+        ctx.bezierCurveTo(x+85,y+5*rand()-2,x+150,y-4*rand()+3,x+220*rand()+175,y);
+        ctx.lineWidth=.35+rand()*1.45;ctx.strokeStyle=rand()<.6?'#4618062e':'#ffeab135';ctx.stroke()
+      }
+      ctx.fillStyle='#69371f';ctx.fillRect(0,j*64+62,w,2)
+    }
+  });
+  const wood=new T.MeshLambertMaterial({map:grain,color:0xffe0c4});
+  const counter=1.05;
+  // Wide slab and end-grain front. The camera looks toward negative Z.
+  box(0,.48,-.32,8,1,.99,timber);
+  box(0,1.009,-.30,8,.08,1.16,oak);
+  for(let i=-2;i<=2;i++)plane(i*2,counter,-.30,2,1.16,wood,-PI/2);
+  box(0,1.025,.282,8,.048,.01,0xd28445);
+  box(0,.992,.282,8,.009,.01,brass);
+  for(let j=-28;j<=28;j++)box(j*.135,.48,.212,.125,.96,.014,j%3?timber:oak);
+  box(0,.94,.22,8,.065,.08,0x432119);
+  box(0,-.05,0,10,.1,8,0x6e5546);
+  // A tall picture window, capped cedars and successive layers of snow ridges.
+  const view=canvas(1024,640,(ctx,w,h)=>{
+    function polygon(color,pts){
+      ctx.fillStyle=color;ctx.beginPath();
+      for(const pt of pts)ctx.lineTo(...pt);
+      ctx.closePath();ctx.fill()
+    }
+    for(let i=0;i<h;i++){
+      const t=min(1,i/405);
+      ctx.fillStyle='rgb('+[76+152*t,150+90*t,214+41*t].map(Math.floor).join(',')+')';
+      ctx.fillRect(0,i,w,1)
+    }
+    for(let j=0;j<3;j++){
+      const snow=['#effaff','#f8fbff','#dcebf5'][j],stone=['#9ebbd4','#7796b8','#496c8a'][j];
+      for(let i=0;i<8;i++){
+        const x=i*165-70+rand()*148,y=64+112*j+rand()*132;
+        polygon(stone,[[x-330,h],[x-80,y+95],[x,y],[x+70,y+81],[x+312,h]]);
+        polygon(snow,[[x-248,y+390],[x-80,y+95],[x,y],[x+70,y+81],[x+17,y+53],[x+25,y+94],[x-3,y+65],[x-27,y+144],[x-30,y+95],[x-122,y+272],[x-84,y+154]]);
+        for(let a=0;a<15;a++){
+          const b=x+rand()*33-15,c=y+rand()*200+20;
+          polygon('#b3cce3',[[b,c],[b-59,c+101],[b-29,c+63]])
+        }
+      }
+    }
+    for(let i=0;i<104;i++){
+      const x=rand()*w,a=32+rand()**4*335;
+      for(let j=0;j<7;j++){
+        const y=h-a+j*a*.139,r=a*(.041+.019*j);
+        polygon(i%2?'#244559':'#335773',[[x,y],[x-r,y+.23*a],[x+r,y+.23*a]]);
+        polygon('#ecf8ff',[[x,y],[x-r,y+.19*a],[x-r*.42,y+.14*a],[x+.8*r,y+.153*a]])
+      }
+    }
+  });
+  plane(-2.35,1.72,-2.29,3.02,1.91,new T.MeshBasicMaterial({map:view}));
+  for(const x of [-3.86,-2.86,-1.86,-.86])box(x,1.72,-2.23,.054,1.94,.09,iron);
+  for(const y of [.788,2.34,2.669])box(-2.36,y,-2.23,3.02,.066,.09,iron);
+  box(-2.36,.78,-2.22,3.13,.095,.28,oak);
+  for(const x of [-4.8,-.79,1.44,3.72])box(x,1.75,-2.18,.14,3.5,.22,timber);
+  box(1.84,1.69,-2.38,5.27,3.48,.15,0x47291c);
+  for(let i=0;i<15;i++)box(1.84,.124+i*.229,-2.275,5.27,.218,.054,[0xb66c41,oak,0x925433,timber][i%4]);
+  box(-5,1.8,0,.1,3.6,8,timber);box(4.41,1.8,0,.1,3.6,8,timber);
+  box(0,3.5,-1,12,.17,8,timber);
+  for(let j=-3;j<3;j++)box(j*1.42,3.33,-1,.22,.27,7,0x532e21);
+  box(0,2.77,-2.2,10.5,.168,.235,0x482415);
+  // Slatted kitchen tile and a blackened steel griddle.
+  box(.34,.52,-1.975,2.18,1,.58,iron);
+  for(let j=0;j<6;j++)for(let i=0;i<11;i++)box(-.64+i*.195+.065*(j%2),1.053+j*.083,-2.174,.19,.08,.041,(i+j)%4?0x326567:0x294f52);
+  box(.27,1.028,-1.943,2.31,.063,.62,0xbbbbad);
+  box(.34,1.093,-1.81,1.02,.08,.466,iron);
+  box(.34,1.088,-1.568,1.025,.076,.022,0x6f8288);
+  for(let i=0;i<6;i++)cylinder(-.056+i*.156,1.09,-1.543,.018,.043,iron,.021,12,PI/2);
+  for(let j=0;j<3;j++){
+    const x=.02+j*.22;
+    cylinder(x,1.145,-1.776,.076,.032,0x71351f,.07);
+    for(let k=-2;k<=2;k++)box(x+k*.021,1.161,-1.776,.009,.002,.096,0x431e17,0,.32)
+  }
+  // Chalk lettering and hand-drawn ski ridges.
+  const sign=canvas(1024,384,(ctx,w,h)=>{
+    ctx.fillStyle='#122928';ctx.fillRect(0,0,w,h);
+    for(let i=0;i<4800;i++){
+      ctx.fillStyle=i%2?'#ffffff12':'#080c0f20';ctx.fillRect(rand()*w,rand()*h,1+rand()*5,1+rand()*2)
+    }
+    ctx.strokeStyle='#edad68';ctx.lineWidth=4;ctx.strokeRect(17,17,w-34,h-34);
+    ctx.strokeStyle='#c3eadb';ctx.lineWidth=5;ctx.beginPath();
+    for(const p of [[320,104],[407,53],[447,82],[506,34],[554,81],[584,60],[688,104]])ctx.lineTo(...p);
+    ctx.stroke();
+    ctx.textAlign='center';ctx.fillStyle='#fff7de';ctx.font='900 109px Impact, Arial, sans-serif';
+    ctx.fillText('MACKENZIE',512,211,848);
+    ctx.font='900 133px Impact, Arial, sans-serif';ctx.fillStyle='#ffbf6d';ctx.fillText('OUTPOST',512,340,780)
+  });
+  box(.09,1.853,-2.13,1.735,.692,.149,0x472314);
+  box(.09,1.853,-2.043,1.69,.65,.041,brass);
+  plane(.09,1.853,-2.02,1.64,.606,new T.MeshBasicMaterial({map:sign}));
+  box(.25,1.491,-2.025,2.23,.042,.39,iron);
+  plane(.25,1.469,-1.99,2.1,.11,light,PI/2);
+  for(let i=0;i<2;i++){
+    const y=1.68+i*.393;
+    box(1.92,y,-2.02,1.81,.052,.42,timber);
+    for(let j=0;j<7;j++){
+      const x=1.2+j*.21;
+      cylinder(x,y+.126,-1.99,.058,.197,[cream,slate,red,0x63897d][(i+j)%4],.055);
+      cylinder(x,y+.216,-1.99,.056,.026,iron)
+    }
+  }
+  function bottle(x,y,z,c){
+    cylinder(x,y+.091,z,.035,.182,c,.032);
+    cylinder(x,y+.186,z,.032,.022,c,.018);
+    cylinder(x,y+.205,z,.021,.017,cream);
+    cylinder(x,y+.23,z,.013,.038,c,.004);
+    cylinder(x,y+.086,z,.036,.057,cream)
+  }
+  for(const x of [-.56,.98]){
+    for(let j=0;j<3;j++)bottle(x+j*.105,1.06,-1.878,[red,0xf5aa18,0x702c1b][j])
+  }
+  for(let i=0;i<3;i++){
+    const x=-.765+i*.087,y=counter,z=-.353-.076*(i%2);
+    shadow(x,y,z,.21,.16);bottle(x,y,z,[red,0xefaa22,0x6b2c1f][i])
+  }
+  // Pottery and a stand of napkins.
+  shadow(.798,counter,-.419,.39,.32);shadow(.544,counter,-.403,.32,.25);
+  for(let i=0;i<8;i++)cylinder(.798,counter+.013+i*.014,-.419,.105,.023,cream,.126);
+  box(.544,1.12,-.403,.157,.138,.12,slate);
+  for(let i=0;i<9;i++)box(.545,1.201,-.43+i*.007,.134,.119+rand()*.024,.006,cream,-.17+.04*i);
+  // Twin enamel shades with a warm inner lip.
+  for(const x of [-.612,.699,1.95]){
+    const y=1.734,z=-.751;
+    cylinder(x,2.598,z,.007,1.437,iron);
+    cylinder(x,y+.154,z,.039,.092,brass);
+    lathe(x,y,z,[[.162,0],[.16,.027],[.095,.06],[.06,.105],[.049,.142],[.005,.142]],iron);
+    cylinder(x,y+.005,z,.164,.013,brass);
+    const bulb=new T.Mesh(new T.SphereGeometry(.066,16,10),light);bulb.position.set(x,y-.009,z);room.add(bulb);
+    const glow=new T.PointLight(0xffb35f,1.33,2.1,2);glow.position.set(x,y-.102,z);scene.add(glow)
+  }
+  batch();
+  function dish(name,x,z,diameter){
+    parent=new T.Group();parent.name=name;
+    parent.position.set(x,counter,z);
+    meals[name]={body:parent,x,z,slide:0};scene.add(parent);
+    shadow(0,0,0,.394,.318);
+    shadow(0,.011,0,diameter,diameter);
+    lathe(0,0,0,[[.086,.001],[.113,.009],[.119,.017],[.116,.019],[.109,.019],[.091,.011],[0,.011]],cream);
+    lathe(0,0,0,[[.119,.013],[.1195,.016],[.118,.018],[.115,.0195],[.112,.0189]],slate)
+  }
+  dish('burger',-.012,-.094,.23);
+  // Layers of seeded brioche, beef, cheddar, lettuce and sliced tomato.
+  lathe(0,0,0,[[.063,.012],[.078,.018],[.084,.03],[.083,.04],[.076,.046],[0,.046]],0xd78838);
+  cylinder(0,.046,0,.076,.009,0xe04017);
+  for(let i=0;i<17;i++){
+    const a=i*tau/17;
+    oval(.069*cos(a),.05+rand()*.004,.069*sin(a),.027,.009,.026,i%2?0x5ea219:0x97b920,rand()*.54-.27,a)
+  }
+  lathe(0,0,0,[[.071,.055],[.085,.06],[.089,.072],[.084,.086],[.072,.091],[0,.091]],
+    (c,p)=>c.set(0x76331c).multiplyScalar(.64+rand()*.72));
+  for(let j=0;j<2;j++){
+    const slice=new T.BoxGeometry(.144,.008,.144,8,1,8),p=slice.attributes.position;
+    for(let v=0;v<p.count;v++)p.setY(v,p.getY(v)-max(0,Math.hypot(p.getX(v),p.getZ(v))-.08)*.88);
+    slice.computeVertexNormals();shape(slice,0,.092+.004*j,0,j?0xffc321:0xf88c14,1,1,1,0,.57*j+.11)
+  }
+  cylinder(0,.104,0,.079,.014,0xd42c1a);
+  for(let i=0;i<8;i++){
+    const a=i*tau/8;
+    cylinder(.054*cos(a),.117,.054*sin(a),.026,.014,0xacc841)
+  }
+  lathe(0,0,0,[[.073,.115],[.086,.12],[.09,.132],[.085,.148],[.075,.158],[.056,.17],[.031,.176],[.001,.179]],
+    (c,p)=>c.set(0xe99746).multiplyScalar(1.02-(p.y-.148)*5));
+  for(let i=0;i<72;i++){
+    const a=tau*rand(),r=.075*sqrt(rand());
+    const y=r<.031?.179-.10*r:r<.056?.176-(r-.031)*.24:.17-(r-.056)*.632;
+    oval(r*sin(a),y+.0006,r*cos(a),.0037,.0015,.00166,0xffde9f,0,tau*rand(),.16)
+  }
+  batch();
+  dish('fries',.24,-.135,.18);
+  cylinder(0,.057,0,.048,.091,red,.067,8);
+  cylinder(0,.061,0,.057,.021,cream,.061,8);
+  cylinder(0,.103,0,.066,.009,red,.067,8);
+  for(let i=0;i<27;i++){
+    const a=i*2.39996,r=.012*sqrt(i),len=.084+rand()*.065;
+    const x=r*sin(a),z=r*cos(a);
+    box(x,.077+len/2,z,.015,len,.015,i%3?0xffc141:0xf5a218,r*7,a,.04*(rand()-.5));
+  }
+  for(let i=0;i<4;i++)box(.047-.026*i,.021+i*.006,.071,.014,.014,.087,0xffb633,0,1.08+i*.43);
+  batch();
+  dish('cocoa',-.268,-.127,.19);
+  lathe(0,0,0,[[.044,.012],[.059,.026],[.065,.073],[.063,.149],[.062,.156],[.055,.156],[.054,.039]],0x148385);
+  lathe(0,0,0,[[.063,.137],[.064,.151],[.062,.158],[.054,.158],[.053,.139]],cream);
+  shape(new T.TorusGeometry(.038,.009,9,24),-.061,.088,0,0x148385);
+  cylinder(0,.144,0,.054,.008,0x713322);
+  for(let i=0;i<6;i++){
+    const a=i*tau/6;
+    cylinder(.031*sin(a),.152+rand()*.009,.032*cos(a),.013,.022,cream,.013,10,.49,.22)
+  }
+  for(let j=0;j<8;j++)oval(.014*sin(j*.79),.153+rand()*.004,.014*cos(j*.79),.003,.003,.003,0x32170c);
+  batch();
+  const steamMap=radial(255,253,224),wisps=[];
+  for(let i=0;i<9;i++){
+    const vapor=new T.Sprite(new T.SpriteMaterial({map:steamMap,transparent:true,depthWrite:false}));
+    parent.add(vapor);wisps.push(vapor)
+  }
+  scene.add(new T.HemisphereLight(0xfff3e7,0xf4af83,1.32));
+  const sun=new T.DirectionalLight(0xe1f5ff,2.13);sun.position.set(-4,4,1.2);scene.add(sun);
+  const fill=new T.PointLight(0xffe0bb,1.23,2.1,2);fill.position.set(.395,1.76,.42);scene.add(fill);
+  function serve(item){
+    order=Object.hasOwn(meals,item)?item:null;servedAt=time;
+    if(!order)for(const m of Object.values(meals))m.slide=0
+  }
+  function update(dt,aspect,portrait=aspect<=1){
+    time+=min(.1,max(0,dt));const age=time-servedAt;
+    for(const [name,m] of Object.entries(meals)){
+      const target=name===order&&age<2.4?1:0;
+      m.slide+=(target-m.slide)*(1-Math.exp(-8*dt));
+      const t=m.slide;
+      // Pull forward before turning inward to leave both neighbouring plates clear.
+      m.body.position.set(m.x*(1-.31*t**5),counter+.011*sin(t*PI),m.z+(.108-m.z)*t);
+      m.body.rotation.y=(name==='cocoa'?.14:-.13)*t;
+    }
+    wisps.forEach((v,i)=>{
+      const f=(time*.545+i/9)%1;
+      v.material.opacity=.135*sin(f*PI);
+      v.position.set(.021*sin(i*3+f*5)+.022*f,.163+.173*f,.014*cos(i*3));
+      v.scale.set(.04+.058*f,.071+.104*f,1)
+    });
+    // Frame the sign and counter inside the space left by the menu.
+    const panel=innerWidth<=590?min(.48,235/innerWidth):min(.41,355/innerWidth);
+    const visible=portrait?1-min(.5,360/innerHeight+.03):.97-panel;
+    const span=portrait?max(.986/visible,1.136/aspect):max(1.07,.917/(aspect*visible));
+    const x=.026+.013*sin(time*.42),y=1.44+.004*sin(time*.83);
+    camera.position.set(x,y,.769);camera.lookAt(0,1.293,-.118);
+    camera.fov=360/PI*Math.atan(.5*span);
+    camera.setViewOffset(aspect,1,portrait?0:aspect*(.49-.504*visible),portrait?.5-.47*visible:0,aspect,1)
+  }
+  update(0,16/9);
+  return {scene,camera,update,serve}
+}
+
+</script>
+<script>
+// Wallet units are landed trick points. Keep the remainder between runs and
+// never deduct from the rider's competitive score.
+function makeCanteen(room,onBack,onBuy){
+ const el=id=>document.getElementById(id),panel=el('food');
+ const key='rideRevy.outpost.v1',rate=180;
+ let credit=16*rate;
+ try{
+   const value=localStorage.getItem(key);
+   if(value!==null && /^\d+$/.test(value) && Number.isSafeInteger(+value))credit=+value
+ }catch{}
+ function change(points){
+   if(!Number.isSafeInteger(credit+points)||credit+points<0)return;
+   credit+=points;
+   try{localStorage.setItem(key,String(credit))}catch{}
+ }
+
+ const coin='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffcc5d"/><circle cx="12" cy="12" r="8.6" stroke="#ba6924" stroke-width="1" fill="none"/><path d="M6.1 15.5 11.4 7l2.7 4.5 1.5-2.1 3.1 6.1Z" fill="#934819"/></svg>';
+ const dishes=[
+   {id:'Burger',name:'Outpost burger',price:8,art:`
+     <path d="M6 33h36q0 8-8 8H14q-8 0-8-8" fill="#e9963b"/>
+     <path d="M7 28q6-5 10 0t8-1q4-4 8 0t9-1" stroke="#a4c73f" stroke-width="6" fill="none"/>
+     <rect x="5" y="21" width="38" height="8" rx="4" fill="#913b23"/>
+     <path d="M6 20h36l-11 6-13-4-8 2Z" fill="#ffcf4c"/>
+     <path d="M5 19Q6 6 24 6t19 13Z" fill="#ffb357"/>
+     <path d="m16 14 2-1m5-3 2 1m5 4 2-1" stroke="#fff1c7" stroke-width="2.4"/>`},
+   {id:'Fries',name:'Golden fries',price:5,art:`
+     <path d="M12 29 7 10m18 18 9-20M22 31l4-26" stroke="#e99127" stroke-width="5.5"/>
+     <path d="M21 30 16 6m13 24 1-15m3 12 8-13M15 30l-3-13" stroke="#ffcf54" stroke-width="5.5"/>
+     <path d="M6 20q18 9 36 0l-5 22H11Z" fill="#f15833"/>
+     <path d="m16 37 7-10 3 5 2-3 5 8Z" fill="#fff2d5"/>`},
+   {id:'Cocoa',name:'Hot chocolate',price:3,art:`
+     <path d="M32 23c19-8 15 12 0 11" fill="none" stroke="#58c1b6" stroke-width="4"/>
+     <path d="M5 21h31q1 20-10 20H15Q5 41 5 21" fill="#2d9b98"/>
+     <path d="M11 27q1 7 4 8" fill="none" stroke="#74d1c3" stroke-width="2.6"/>
+     <ellipse cx="20.5" cy="21" rx="15.5" ry="4.4" fill="#733b29" stroke="#ffeac7" stroke-width="2"/>
+     <path d="m14 21 2-2m6 3h3" stroke="#fff0ce" stroke-width="4"/>
+     <path d="M13 13c3-4-3-4 0-8m8 7c3-4-3-5 0-9m8 10c3-4-3-4 0-8" stroke="#fff3db" stroke-width="2.2" fill="none"/>`}
+ ];
+ panel.setAttribute('role','dialog');
+ panel.setAttribute('aria-modal','true');
+ panel.setAttribute('aria-label','Mackenzie Outpost food counter');
+ panel.innerHTML=`<style>
+ #overlay.dining{
+   grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+   padding:max(8px,env(safe-area-inset-top,0px)) max(2vw,var(--safe-x)) max(8px,var(--safe-bottom));
+   place-items:center end;backdrop-filter:none;background:linear-gradient(90deg,transparent 48%,#180c0940)
+ }
+ #food{
+   --cream:#fff1d5;--gold:#ffcc73;--pad-food:clamp(14px,2vw,23px);
+   width:min(355px,41vw);max-width:100%;max-height:100%;padding:var(--pad-food);
+   background:linear-gradient(155deg,#163b3c,#0b282d 72%);border:1px solid #e5ce987a;border-radius:17px;
+   box-shadow:0 13px 48px #1a0e094f,inset 0 0 0 4px #fce7bd0a;color:var(--cream);
+   overflow:auto;overscroll-behavior:contain;touch-action:pan-y;font-variant-numeric:tabular-nums
+ }
+ #food header,#food .price,#food .wallet{display:flex;align-items:center;gap:6px}
+ #food header{justify-content:space-between;padding-bottom:13px}
+ #food h2{margin:0;font-size:clamp(24px,3.6vw,36px);letter-spacing:.025em}
+ #food .wallet{background:#03191f8c;border-radius:20px;color:var(--gold);padding:6px 10px;font-size:15px;font-weight:800}
+ #food .coin{width:19px;height:19px}
+ #food .item{border-top:1px solid #fff1d532}
+ #food .item:last-of-type{border-bottom:1px solid #fff1d532}
+ #food button{width:100%;font-weight:750;border-radius:8px;min-height:44px}
+ #food .item button{height:clamp(53px,8dvh,67px);justify-content:flex-start;gap:11px;text-align:left;padding:0 3px;font-size:16px}
+ #food .dish{width:41px;height:41px;filter:drop-shadow(0 2px 1px #10201f88)}
+ #food .price{margin-left:auto;padding:7px 10px;border-radius:8px;background:#ffffff12;gap:5px}
+ #food .item button:enabled:hover,#food .item button.served{background:#ffffff15}
+ #food button.served .price{color:#0d292d;background:var(--gold)}
+ #food .item button:disabled{opacity:.58;background:none;cursor:default}
+ #foodStatus{margin:13px 0;text-align:center;font-size:13px;line-height:1.25;color:#cee1dc;font-weight:600}
+ #foodStatus.receipt{color:var(--gold)}
+ #backToSnow{background:var(--cream);color:#132c30;font-size:16px;height:48px}
+ #backToSnow:hover{background:#ffda9e}
+ #backToSnow svg{height:17px;width:17px}
+ @media (orientation:portrait){
+  #overlay.dining{place-items:end center;background:linear-gradient(transparent 42%,#180c0950);padding-inline:12px}
+  #food{width:min(410px,100%);max-height:min(360px,46dvh,100%);--pad-food:16px}
+  #food h2{font-size:31px}
+  #food .item button{height:55px}
+  #food header{padding-bottom:8px}
+  #foodStatus{margin:11px 0}
+ }
+ @media (orientation:landscape) and (max-height:420px),(orientation:portrait) and (max-height:728px){
+  #food{padding-block:10px}
+  #food header{padding-bottom:5px}
+  #food h2{font-size:25px}
+  #food .wallet{padding:3px 8px}
+  #food .item button{height:clamp(44px,7dvh,49px)}
+  #food .dish{width:35px;height:35px}
+  #foodStatus{margin:7px 0}
+  #backToSnow{height:44px}
+ }
+ @media (orientation:landscape) and (max-width:760px),(max-width:355px){
+  #food{padding-inline:12px}
+  #food .item button{font-size:14px;gap:7px}
+  #food .dish{width:32px;height:32px}
+  #food .price{padding:6px;gap:2px}
+  #foodStatus{font-size:12px}
+ }
+ @media (orientation:landscape) and (max-width:590px){
+  #food{width:min(235px,48vw)}
+  #food .dish{display:none}
+  #food h2{font-size:22px}
+ }
+ </style>
+ <header><h2>Menu</h2><span class="wallet" title="Snow coins">${coin}<span id="snowBalance"></span></span></header>
+ ${dishes.map(d=>`<div class="item"><button type="button" id="buy${d.id}" aria-label="Buy ${d.name} for ${d.price} snow coins">
+   <svg class="dish" aria-hidden="true" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">${d.art}</svg>
+   ${d.name}<span class="price">${coin}${d.price}</span></button></div>`).join('')}
+ <p id="foodStatus" role="status" aria-live="polite"></p>
+ <button id="backToSnow" type="button">Back to snow<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="M2 10h15m-6-6 6 6-6 6"/></svg></button>`;
+
+ const status=el('foodStatus'),balance=el('snowBalance');
+ let lastDish=null,lastTime=0;
+ function refresh(order){
+   const coins=Math.floor(credit/rate);
+   balance.textContent=String(coins);
+   balance.setAttribute('aria-label',coins+' snow coins');
+   for(const d of dishes){
+     const btn=el('buy'+d.id);
+     btn.disabled=coins<d.price;
+     btn.classList.toggle('served',order===d)
+   }
+   status.classList.toggle('receipt',!!order);
+   status.textContent=order ? order.name+' served · −'+order.price+' coins' :
+     'Earn 1 snow coin per '+rate+' trick points'
+ }
+ for(const d of dishes){
+   el('buy'+d.id).onclick=()=>{
+     const now=performance.now();
+     if(panel.hidden||credit<d.price*rate||(lastDish===d&&now-lastTime<500))return;
+     lastDish=d;lastTime=now;
+     room().serve(d.id.toLowerCase());
+     change(-d.price*rate);
+     refresh(d);
+     onBuy?.()
+   }
+ }
+ el('backToSnow').onclick=onBack;
+ return {
+   enter(){lastDish=null;room().serve(null);refresh();panel.scrollTop=0},
+   earn(points){if(points>0&&Number.isSafeInteger(points))change(points)}
+ }
+}
+
+</script>
+<script>
+// The avalanche front follows the slide simulation. Airborne powder, thrown
+// blocks and the rough bed left behind it move in world space independently.
+function makeSlideFX(scene,H){
+  const T=THREE,{sin,cos,min,max,abs,hypot,exp,floor}=Math;
+  const clamp=x=>min(1,max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
+  let seed=18017;
+  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+
+  // Bake four kinds of eddies. A low frequency displacement bends the small
+  // lobes of the cloud. The depth gradient lets the sun light each curl as
+  // it rolls, even when a rider turns the camera through a full rotation.
+  function powder(){
+    const side=96,size=2*side,rgba=new Uint8Array(size*size*4);
+    const field=new Float32Array(256*256);
+    for(let i=0;i<field.length;i++)field[i]=rand()-.5;
+    function noise(x,y){
+      const i=floor(x),j=floor(y),u=smooth(x-i),v=smooth(y-j);
+      const a=i&255,b=(i+1)&255,c=(j&255)*256,d=((j+1)&255)*256;
+      return (field[c+a]*(1-u)+field[c+b]*u)*(1-v)+(field[d+a]*(1-u)+field[d+b]*u)*v
+    }
+    const h=new Float32Array(side*side);
+    for(let tile=0;tile<4;tile++){
+      for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+        let u=(x+.5)/side*2-1,v=(y+.5)/side*2-1;
+        const i=x+y*side,k=((tile%2)*side+x+(floor(tile/2)*side+y)*size)*4;
+        const a=u+tile*38,b=v+tile*21;
+        const w=a+.113*noise(a*8,b*8),z=b+.113*noise(b*9,a*9);
+        const billow=.44*noise(w*4,z*4)+.25*noise(w*9,z*9)+.13*noise(w*19,z*19);
+        const mist=.55*noise(w*33,z*33)+.45*rand()-.225;
+        const r=u*u+v*v;
+        h[i]=Math.sqrt(max(0,.74-r+billow*.95+.055*mist));
+        rgba[k+2]=255*clamp(.5+.37*mist+billow*.41);
+        rgba[k+3]=255*smooth((1-r)*3.2)*smooth((.65-r+billow+.12*mist)*2.3);
+      }
+      for(let y=1;y<side-1;y++)for(let x=1;x<side-1;x++){
+        const i=x+y*side,k=((tile%2)*side+x+(floor(tile/2)*side+y)*size)*4;
+        const du=(h[i-1]-h[i+1])*5+(h[i-1]-h[i+1]+h[i-1-side]+h[i-1+side]-h[i+1-side]-h[i+1+side])*1.7;
+        const dv=(h[i-side]-h[i+side])*5+(h[i-side]-h[i+side]+h[i-1-side]+h[i+1-side]-h[i-1+side]-h[i+1+side])*1.7;
+        const scale=123/Math.sqrt(.8+du*du+dv*dv);
+        rgba[k]=128+du*scale;rgba[k+1]=128+dv*scale
+      }
+    }
+    const map=new T.DataTexture(rgba,size,size);
+    map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
+    map.generateMipmaps=true;map.needsUpdate=true;return map
+  }
+
+  const trail=Array.from({length:96},()=>({life:0})),stones=Array.from({length:108},()=>({life:0}));
+  const puffs=new T.InstancedBufferGeometry();
+  const edge=.415;
+  puffs.setAttribute('position',new T.Float32BufferAttribute([
+    -1,-edge,0,-edge,-1,0,edge,-1,0,1,-edge,0,1,edge,0,edge,1,0,-edge,1,0,-1,edge,0
+  ],3));
+  puffs.setIndex([0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7]);
+  function attribute(name){
+    const a=new T.InstancedBufferAttribute(new Float32Array(160*4),4).setUsage(T.DynamicDrawUsage);
+    puffs.setAttribute(name,a);return a
+  }
+  const loc=attribute('pocket'),params=attribute('shape');
+  const vapor=new T.Mesh(puffs,new T.ShaderMaterial({
+    fog:true,depthWrite:false,transparent:true,
+    uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),foam:{value:powder()}},
+    vertexShader:`
+      attribute vec4 pocket,shape;
+      varying vec2 st,lightDir;
+      varying float opacity,illumination;
+      #include <fog_pars_vertex>
+      void main(){
+        float c=cos(shape.x),s=sin(shape.x);
+        mat2 roll=mat2(c,s,-s,c);
+        vec4 mvPosition=viewMatrix*vec4(pocket.xyz,1.);
+        float z=-mvPosition.z;
+        float safe=max(1.25,pocket.w);
+        opacity=shape.z*smoothstep(.64*safe,1.84*safe,z);
+        mvPosition.xy+=vec2(1.14,1.)*(roll*position.xy)*pocket.w;
+        gl_Position=opacity<.003?vec4(3.,3.,3.,1.):projectionMatrix*mvPosition;
+        vec2 sun=(viewMatrix*vec4(-.38,.63,-.68,0.)).xy;
+        lightDir=normalize(vec2(.85*sun.x,.92+.5*sun.y))*roll;
+        illumination=shape.w+.43*(roll*position.xy).y;
+        st=(position.xy*.5+.5+vec2(mod(shape.y,2.),floor(shape.y*.5)))*.5;
+        #include <fog_vertex>
+      }`,
+    fragmentShader:`
+      uniform sampler2D foam;
+      varying vec2 st,lightDir;
+      varying float opacity,illumination;
+      #include <fog_pars_fragment>
+      void main(){
+        vec4 cloud=texture2D(foam,st);
+        float light=illumination+dot(cloud.rg-.5,lightDir)*.75+(cloud.b-.5)*.56;
+        vec3 snow=mix(vec3(.52,.65,.80),vec3(1.,1.,1.),smoothstep(.04,.96,light));
+        gl_FragColor=vec4(snow,opacity*cloud.a);
+        #include <fog_fragment>
+      }`
+  }));
+  vapor.name='Avalanche · rolling powder';vapor.renderOrder=3;
+  const chunks=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
+    new T.MeshLambertMaterial({color:0xd4e4f5,flatShading:true}),stones.length);
+  chunks.name='Avalanche · broken snow';chunks.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const block=new T.Object3D();
+
+  // A short trail of terrain samples retains the path through bends. Darken
+  // the churned snow most at the toe where the billows block the sky.
+  const cols=21,rows=22,bed=new T.BufferGeometry(),indices=[];
+  const verts=new T.BufferAttribute(new Float32Array(cols*rows*3),3).setUsage(T.DynamicDrawUsage);
+  const shades=new T.BufferAttribute(new Float32Array(cols*rows*4),4).setUsage(T.DynamicDrawUsage);
+  for(let j=1;j<rows;j++)for(let i=1;i<cols;i++){
+    let k=j*cols+i;indices.push(k-cols-1,k-cols,k,k-cols-1,k,k-1)
+  }
+  bed.setIndex(indices);bed.setAttribute('position',verts);bed.setAttribute('color',shades);
+  const scar=new T.Mesh(bed,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,
+    transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
+  scar.name='Avalanche · wake';scar.renderOrder=2;scar.material.forceSinglePass=true;
+  const all=[scar,chunks,vapor];
+  for(const mesh of all){mesh.visible=false;mesh.frustumCulled=false;scene.add(mesh)}
+  let head,chip,drift,spray,oldX,oldZ,stampX,stampZ,lines,velocity,active;
+  function reset(){
+    for(const mesh of all)mesh.visible=false;
+    chunks.count=puffs.instanceCount=0;
+    for(const q of trail)q.life=0;
+    for(const q of stones)q.life=0;
+    head=chip=drift=spray=lines=0;active=false
+  }
+  function start(x,z,dx,dz,width){
+    reset();oldX=stampX=x;oldZ=stampZ=z;velocity=0;active=true;
+    seed=((x*5003+z*487+width*71)|0)>>>0
+  }
+  function update(dt,x,z,dx,dz,width,age,intensity){
+    if(!active)return;
+    let count=0,blocks=0;
+    const distance=hypot(x-oldX,z-oldZ);
+    if(dt>0)velocity+=(min(40,distance/dt)-velocity)*(1-exp(-dt*9));
+    const size=.94+.073*width;
+    // The centre tongue runs faster than the flanks. Small waves travel
+    // along the crest and shed clouds which immediately start to decelerate.
+    const toe=s=>-.15*width*s*s+size*(.23*sin(9*s+age*2)+.13*cos(17*s-age*2.7));
+    if(!lines||hypot(x-stampX,z-stampZ)>1.25){
+      verts.array.copyWithin(cols*3,0,(rows-1)*cols*3);
+      for(let i=0;i<cols;i++){
+        const s=2*i/(cols-1)-1,d=toe(s)+size*.69,l=s*(width*.5+size);
+        const u=x+dx*d-dz*l,v=z+dz*d+dx*l;
+        verts.setXYZ(i,u,H(u,v)+.042,v)
+      }
+      lines=min(rows,lines+1);stampX=x;stampZ=z;
+      for(let j=0;j<lines;j++)for(let i=0;i<cols;i++){
+        const s=2*i/(cols-1)-1;
+        const fade=smooth((1-abs(s))*4)*smooth(j/1.6)*smooth((lines-1-j)/7);
+        const shade=.15+.17*exp(-.081*(j-3)**2)+.088*sin(i*48+j*.49);
+        shades.setXYZW(j*cols+i,.13,.27,.44,shade*fade)
+      }
+      verts.needsUpdate=shades.needsUpdate=true;bed.setDrawRange(0,(lines-1)*(cols-1)*6)
+    }
+    scar.material.opacity=intensity;scar.visible=lines>2&&intensity>0;
+
+    drift+=dt*(9+velocity*1.2);spray+=dt*(16+velocity*3)*intensity;
+    for(let k=0;k<2;k++){
+      const mist=k===0,n=floor(mist?drift:spray);
+      if(mist)drift-=n;else spray-=n;
+      for(let i=0;i<n;i++){
+        const q=mist?trail[head++%trail.length]:stones[chip++%stones.length];
+        const s=rand()*2-1,t=(i+rand())/n,advance=toe(s)+(mist?-1:1)*size*rand()*.6;
+        const reach=s*width*.48,v=velocity*(mist?.42+.42*rand():.86+.33*rand())+rand()*3;
+        const side=(rand()-.5)*5+s*2;
+        q.x=oldX+(x-oldX)*t+dx*advance-dz*reach;q.z=oldZ+(z-oldZ)*t+dz*advance+dx*reach;
+        q.vx=dx*v-dz*side;q.vz=dz*v+dx*side;
+        q.y=H(q.x,q.z)+.24;q.age=0;q.phase=rand()*6.283;
+        if(mist){
+          q.life=1.7+rand()*1.5;q.w=size*(.65+rand()*.8);
+          q.rise=1.3+rand()*4.6;q.tile=floor(rand()*4);q.spin=(rand()-.5)*2.2
+        }else{
+          q.life=1.18+rand()*.71;q.w=.045+rand()**3*.31;
+          q.rise=(H(q.x+q.vx*.1,q.z+q.vz*.1)-q.y+.24)*10+rand()*4.8+1.2;
+          q.spin=rand()*9+3
+        }
+      }
+    }
+    oldX=x;oldZ=z;
+    function puff(u,v,r,h,roll,tile,a,light){
+      loc.setXYZW(count,u,H(u,v)+h,v,r);
+      params.setXYZW(count++,roll,tile,a*intensity,light)
+    }
+    for(let i=0;i<trail.length;i++){
+      const q=trail[(head+i)%trail.length];
+      if(!q.life||(q.age+=dt)>=q.life)continue;
+      const t=q.age,f=t/q.life,travel=(1-exp(-1.7*t))/1.7;
+      const r=q.w*(.67+f*1.7);
+      puff(q.x+q.vx*travel,q.z+q.vz*travel,r,r*.43+q.rise*(1-exp(-t)),
+        q.phase+q.spin*travel,q.tile,.55*smooth(f*6)*(1-f*f),.59+f*.23)
+    }
+    // Billows break over one another. A second, smaller row hugs the snow
+    // so the plume reads as a travelling wave rather than a bank of fog.
+    for(let j=0;j<3;j++){
+      const n=[11,15,23][j];
+      for(let i=0;i<n;i++){
+        const phase=7.17*i+3.85*j+age*(1.38+.37*j);
+        const s=(i+.5+.21*cos(phase*.8))*2/n-1;
+        const reach=width*.49*s;
+        const r=size*(1-.34*abs(s))*(1+.20*sin(phase*1.75))*[1.52,1.08,.58][j];
+        const d=toe(s)+size*(.24*sin(phase)-1.21+.69*j);
+        const lift=r*(.4+.16*cos(phase)+.28*(2-j));
+        puff(x+dx*d-dz*reach,z+dz*d+dx*reach,r,lift,
+          2*i+sin(phase)*.9+age*(i%2?.43:-.43),(i+j)%4,.87,.68-j*.12+.07*sin(phase))
+      }
+    }
+    puffs.instanceCount=count;vapor.visible=intensity>0;
+    loc.needsUpdate=params.needsUpdate=true;
+    for(const q of stones){
+      if(!q.life||(q.age+=dt)>=q.life)continue;
+      const t=q.age;
+      q.x+=q.vx*dt;q.z+=q.vz*dt;q.y+=q.rise*dt-4.905*dt*dt;q.rise-=9.81*dt;
+      if(q.y<H(q.x,q.z)){q.life=0;continue}
+      const size=q.w*smooth((q.life-t)*4)*intensity,angle=q.spin*t+q.phase;
+      block.position.set(q.x,q.y,q.z);block.rotation.set(angle,angle*.71,q.phase);
+      block.scale.set(size,size*.58,size*1.41);block.updateMatrix();
+      chunks.setMatrixAt(blocks++,block.matrix)
+    }
+    chunks.count=blocks;chunks.visible=blocks>0&&intensity>0;chunks.instanceMatrix.needsUpdate=true
+  }
+  return {start,update,reset}
+}
+
+</script>
+<script>
+// Fictional game mechanic, tuned to the smoothed slopes of the game terrain.
+// The rate is per simulated second, independent of display refresh rate.
+function slideRate(degrees,clearance,depth){
+ const steep=Math.min(1,Math.max(0,(degrees-24)/12));
+ const outside=Math.min(1,Math.max(0,clearance/42));
+ return steep*steep*(.000085+.042*outside)*(.78+.82*depth)
+}
+function makeSlides(scene,M,p,action,notify,random=Math.random){
+ const {min,max,hypot,atan,PI}=Math,H=M.height;
+ let fx=null;
+ let flow=null,cool=6,clock=0;
+ function reset(){
+   if(flow)fx.reset();
+   flow=null;p.rumble=0;clock=0;cool=6
+ }
+ function gradient(x,z){
+   const dx=H(x-9,z)-H(x+9,z),dz=H(x,z-9)-H(x,z+9);
+   const l=hypot(dx,dz)||.00001;
+   return {dx:dx/l,dz:dz/l,degrees:atan(l/18)*180/PI}
+ }
+ function tick(dt,depth,protectedArea){
+   if(!flow){
+     if(cool>0){cool-=dt;return}
+     if(protectedArea||p.speed<3||p.y<850||action.falling||p.rail||p.air>.1){clock=0;return}
+     clock+=dt;if(clock<.25)return;
+     const period=clock;clock=0;
+     const {x,z}=p;
+     if(PARK.distance(x,z)>-35&&PARK.distance(x,z)<720&&Math.abs(PARK.side(x,z))<64)return;
+     const {dx,dz,degrees}=gradient(x,z),rate=slideRate(degrees,M.clearance(x,z),depth);
+     if(!rate||random()>=1-Math.exp(-period*rate))return;
+     const flank=(random()<.5?-1:1)*10;
+     const a=x-16*dx+dz*flank,b=z-16*dz-dx*flank;
+     if(H(a,b)<H(x,z)+4)return;
+     flow={x:a,z:b,dx,dz,v:9,age:0,width:14,caught:false};
+     fx??=makeSlideFX(scene,H);fx.start(a,b,dx,dz,14);
+     notify('Avalanche!  ·  Dodge the slide',5)
+   }
+   const f=flow,t=f.age+=dt;
+   const g=gradient(f.x,f.z);
+   f.dx+=(g.dx-f.dx)*dt*1.6;f.dz+=(g.dz-f.dz)*dt*1.6;
+   const len=hypot(f.dx,f.dz)||1;f.dx/=len;f.dz/=len;
+   f.v=max(0,min(27,f.v+(min(5.5,(g.degrees-13)*.39)-f.v*.066)*dt));
+   f.x+=f.dx*f.v*dt;f.z+=f.dz*f.v*dt;
+   f.width=min(49,14+t*4.2);
+   const x=p.x-f.x,z=p.z-f.z,forward=x*f.dx+z*f.dz,side=x*f.dz-z*f.dx;
+   const dist=hypot(x,z),power=max(0,min(1,t,(13-t)/3,f.v/5));
+   p.rumble=power*max(0,1-dist/118);
+   if(!f.caught&&power>.5&&forward<2&&forward> -9&&Math.abs(side)<f.width*.39&&
+      p.air<1.6&&!p.rail&&!protectedArea&&!action.falling){
+     f.caught=true;
+     action.tumble(side<0?-1:1,'Powder slide',.8)
+   }
+   if(t>=13||f.v<.1||dist>245){reset();cool=90;return}
+ }
+ function draw(dt){
+   if(!flow)return;
+   const {x,z,dx,dz,width,age,v}=flow;
+   fx.update(dt,x,z,dx,dz,width,age,max(0,min(1,age,(13-age)/3,v/5)))
+ }
+ return {reset,tick,draw,get active(){return !!flow}}
+}
+
+</script>
+<script>
 /* Shared metric terrain and trail raster. X east, Z south, Y elevation ASL. */
 function makeMountain(scene) {
   const T=THREE, {lifts,runs}=ROUTES, N=1537, S=4, X=-3072, Z=-4096,
@@ -1398,7 +2839,7 @@ function makeMountain(scene) {
       }
     }
   }
-  for(const r of [...runs,...lifts]) {
+  for(const r of [...runs,...lifts,...PARK.routes]) {
     let L=0;
     r.dist=[0];
     for(let i=1;i<r.points.length;i++){
@@ -1410,6 +2851,7 @@ function makeMountain(scene) {
     r.length=L;
     if(r.type){line(r.points[0],r.points[0],33);line(r.points.at(-1),r.points.at(-1),31)}
   }
+  line(PARK.point(-22,6),PARK.point(690,6),52);
   for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){
     const x=X+i*S,z=Z+j*S;
     heights[k]=DEM.height(x,z);
@@ -1475,7 +2917,7 @@ function makeMountain(scene) {
   const clearance=(x,z)=>field(paths,x,z,60),cover=(x,z)=>field(canopy,x,z,0)/255;
   function height(x,z){
     const y=field(heights,x,z,NaN);
-    return Number.isFinite(y)?y:DEM.height(x,z)
+    return Number.isFinite(y)?y+PARK.offset(x,z):DEM.height(x,z)
   }
   // A coarse, fixed sky-visibility map brings out dark gullies, high ridges
   // and shelves. It is sampled from whichever DEM supplied the playable hill.
@@ -1500,7 +2942,9 @@ function makeMountain(scene) {
   noise.wrapS=noise.wrapT=T.RepeatWrapping;noise.magFilter=T.LinearFilter;noise.minFilter=T.LinearMipmapLinearFilter;noise.generateMipmaps=true;noise.needsUpdate=true;
   const atmosphere={cover:{value:0},haze:{value:0},tint:{value:new T.Color()},depth:{value:0},time:{value:0}};
   const snow=new T.MeshLambertMaterial({color:0xffffff,side:T.FrontSide});
+  const ink=PARK.ink();
   snow.onBeforeCompile=shader=>{
+    shader.uniforms.parkInk={value:ink};
     shader.uniforms.stormHaze=atmosphere.haze;shader.uniforms.stormTint=atmosphere.tint;
     shader.uniforms.powderDepth=atmosphere.depth;shader.uniforms.overcast=atmosphere.cover;
     shader.uniforms.slopeLight={value:relief};shader.uniforms.mountainTime=atmosphere.time;
@@ -1509,7 +2953,7 @@ function makeMountain(scene) {
     shader.fragmentShader=`
       varying vec3 vGround;
       varying vec3 vSlope;
-      uniform sampler2D mountainMask;
+      uniform sampler2D mountainMask,parkInk;
       uniform float stormHaze,powderDepth,overcast,mountainTime;
       uniform sampler2D slopeLight;
       uniform vec3 stormTint;
@@ -1565,6 +3009,7 @@ function makeMountain(scene) {
       float ao=mix(1.,clamp(.22+.94*lightMap,.41,1.08),.25+.75*farSnow);
       base*=vec3(ao,ao*.87+.13,ao*.66+.34);
       base+=trail*vec3(.026,.024,.021);
+      ${PARK.paint}
       // Snow paint follows the mesh, avoiding z-fighting and floating
       // decals. The first row of checks starts at the timing altitude.
       if(p.x < -2300. && p.x > -2700. && p.y > -3420. && p.y < 1520.){
@@ -2073,14 +3518,45 @@ function makeMountain(scene) {
     skin.name='Cupcake • translucent gallery';skin.receiveShadow=true;group.add(skin);
   }
 
-  function carpetLine(p,route,i,sign,group,covered) {
-    const n=Math.ceil(route.len/1.6);
+  const beltSpeed=4.25;
+  function carpetLine(p,route,i,sign,group,covered,belts) {
+    // The raised rubber deck is driven in metres, like the standing rider.
+    const n=Math.ceil(route.len/1.6),positions=[],uv=[],indices=[];
+    const canvas=document.createElement('canvas');canvas.width=128;canvas.height=256;
+    const g=canvas.getContext('2d');
+    g.fillStyle='#18242d';g.fillRect(0,0,128,256);
+    for(let j=0;j<256;j+=8){
+      g.fillStyle='#35434a';g.fillRect(0,j,128,2);
+      g.fillStyle='#0d151a';g.fillRect(0,j+2,128,1);
+    }
+    for(const s of [7,113]){
+      g.fillStyle='#e6b748';g.fillRect(s,0,8,19);g.fillRect(s,128,8,19)
+    }
+    g.strokeStyle='#bccad0';g.lineWidth=5;g.lineJoin='round';
+    for(const y of [96,119]){
+      g.beginPath();g.moveTo(40,y);g.lineTo(64,y-18);g.lineTo(88,y);g.stroke()
+    }
+    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapT=T.RepeatWrapping;map.anisotropy=4;
+    const strip=new T.BufferGeometry();
+    for(let j=0;j<=n;j++){
+      const d=j*route.len/n,a=route.flat(d),y=route.cable(d);
+      for(const side of sides){
+        positions.push(a.x+a.dz*.90*side,y,a.z-a.dx*.90*side);
+        uv.push((side+1)*.5,d/3.6)
+      }
+      const k=2*j;if(j)indices.push(k-2,k,k-1,k-1,k,k+1)
+    }
+    strip.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    strip.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    strip.setIndex(indices);strip.computeVertexNormals();
+    const tread=new T.Mesh(strip,new T.MeshLambertMaterial({map,side:T.DoubleSide}));
+    tread.name='Moving carpet · '+i;tread.receiveShadow=true;group.add(tread);
+    belts.push({i,map,route,offset:0});
     for(let j=0;j<n;j++) {
       const d=j*route.len/n, D=(j+1)*route.len/n;
       const a=route.flat(d),b=route.flat(D),y=route.cable(d),h=route.cable(D);
       const v=(f,H,s)=>[f.x+f.dz*s,H,f.z-f.dx*s];
-      p.face(ink,v(a,y,-.91),v(b,h,-.91),v(b,h,.91),v(a,y,.91));
-      p.beam(v(a,y,-.9),v(a,y,.9),.022,steel,4);
+      if(j===0)p.beam(v(a,y,-.9),v(a,y,.9),.022,steel,4);
       for(const s of sides) {
         p.beam(v(a,y,.88*s),v(b,h,.88*s),.112,j%3===0?yellow:red,4);
         if(!covered&&j%4===0)p.beam(v(a,y-.22,s),v(a,y+.79,s),.04,red,5);
@@ -2118,7 +3594,7 @@ function makeMountain(scene) {
     const group=new T.Group();group.name='Revelstoke • lifts';scene.add(group);
     const material=new T.MeshLambertMaterial({vertexColors:true});
     const signs=signMaker(lifts),paths=lifts.map(lift=>profile(lift,height));
-    const templates={}, fleets=[],obstacles=[],matrix=new T.Matrix4(),target=vec();
+    const templates={}, fleets=[],belts=[],obstacles=[],matrix=new T.Matrix4(),target=vec();
     paths.forEach((route,i)=>{
       route.terrain=height;
       const p=new Parts(obstacles);
@@ -2128,7 +3604,7 @@ function makeMountain(scene) {
           const f=b.flat(t);return Math.hypot(a.x-f.x,a.z-f.z)<16;
         }));
       };
-      if(route.carpet)carpetLine(p,route,i,signs.sign,group,lifts[i].name==='Cupcake');
+      if(route.carpet)carpetLine(p,route,i,signs.sign,group,lifts[i].name==='Cupcake',belts);
       else ropeway(p,route,i,signs.sign,shared);
       const mesh=new T.Mesh(p.geometry(),material);
       mesh.name=lifts[i].name;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
@@ -2148,9 +3624,21 @@ function makeMountain(scene) {
     });
     signs.bake(group);
     let riding=-1,progress=0;
-    function ride(i,t=0) {riding=i;progress=clamp(t,1);}
+    let beltPhase=0,lastTime=0;
+    function ride(i,t=0) {
+      if(i!==riding&&paths[i]?.carpet){
+        const belt=belts.find(b=>b.i===i);
+        beltPhase=t*belt.route.len+3.6*belt.map.offset.y
+      }
+      riding=i;progress=clamp(t,1)
+    }
     function position(i,t,out=vec()) {const r=paths[i];r.sample(clamp(t,1)*r.len,out);return out;}
     function update(time,x=0,z=0) {
+      for(const belt of belts){
+        belt.map.offset.y=belt.i===riding?(beltPhase-belt.route.len*progress)/3.6:
+          (belt.map.offset.y-(time-lastTime)*beltSpeed/3.6)%1
+      }
+      lastTime=time;
       for(const fleet of fleets) {
         const {i,route,count,instances,speed}=fleet;
         const step=route.loop/count;
@@ -2172,7 +3660,7 @@ function makeMountain(scene) {
       }
     }
     update(0);
-    return {position,update,ride,obstacles};
+    return {position,update,ride,obstacles,beltSpeed};
   };
 })();
 
@@ -2899,6 +4387,102 @@ function makeMountain(scene) {
     node.quaternion.setFromUnitVectors(up,delta.normalize());
   }
 
+  // Full-body grabs, in the same local frame as the airborne rig. Each
+  // position on a deck is a material point, so hand contact follows its
+  // changing length, rocker, edge angle and orientation through a spin.
+  // grip = hand, ski, edge x, height, lengthwise z. Negative is left/front.
+  // Core and gear rotations use pitch, yaw, roll in YXZ order.
+  const boardGrabs={
+    mute:{grip:[-1,0,.138,.031,-.026],core:[-1.06,-2.42,.45],deck:[.08,.36,-.01,.16,-.46,.23]},
+    indy:{grip:[1,0,.138,.031,.026],core:[-1.06,-.72,-.45],deck:[.10,.36,-.035,-.13,.53,.32]},
+    melon:{grip:[-1,0,-.139,.031,-.052],core:[-.32,-1.05,1.16],deck:[.026,.35,-.05,-.27,.52,-.43]},
+    stalefish:{grip:[1,0,-.139,.031,.052],core:[-.32,-2.09,-1.16],deck:[.026,.35,.05,.27,-.66,-.43]},
+    nose:{grip:[-1,0,0,.097,-.802],core:[-.66,-1.37,.29],deck:[.075,.228,.008,.51,-.19,-.12]},
+    tail:{grip:[1,0,0,.097,.802],core:[-.65,-1.78,-.29],deck:[.085,.231,-.03,-.47,.26,.14]}
+  };
+  const skiGrabs={
+    // Mute crosses the tips, Safety catches the outside of the same boot.
+    mute:{grip:[-1,1,-.054,.035,-.371],core:[-.93,-.56,.48],left:[-.16,.19,.02,.1,-.44,.1],right:[.16,.36,.01,.4,.72,-.14]},
+    indy:{grip:[1,1,.07,.03,-.015],core:[-.57,.25,-1],left:[-.20,.27,-.17,.21,.1,.04],right:[.217,.373,.02,.18,.13,.38]},
+    // Reach behind the heels. Japan catches the opposite ski, Phil the near ski.
+    melon:{grip:[-1,1,-.066,.038,.301],core:[-.22,.80,1.14],left:[-.177,.207,-.2,-.14,.21,.04],right:[.097,.397,.023,-.4,.067,-.43]},
+    stalefish:{grip:[1,1,-.063,.035,.357],core:[-.12,-.45,-1.04],left:[-.167,.168,.06,.29,-.15,.12],right:[.212,.371,.032,-.4,-.08,-.31]},
+    nose:{grip:[-1,-1,0,.103,-.949],core:[-1.019,.06,.12],left:[-.158,.238,.057,.57,.075,.19],right:[.207,.166,.24,-.12,-.24,.01]},
+    tail:{grip:[1,1,.018,.056,.829],core:[-.11,-.87,-.63],left:[-.159,.155,-.126,.26,-.28,.2],right:[.195,.304,.04,-.6,.11,.26]}
+  };
+  function grabRig(board,small,body,head,pelvis,decks,legs,arms){
+    const grip=V(),hip=V(),ankle=V(),knee=V(),shoulder=V(),elbow=V(),wrist=V(),hint=V(),target=V(),v=V();
+    const q=new T.Quaternion(),angle=new T.Euler();
+    // The one-piece suit has no separate pelvis mesh. Keep its hip line
+    // above the bindings as the torso twists into the grab.
+    const hips=pelvis||{position:body.position,quaternion:new T.Quaternion()};
+    const shinLength=small?.211:.395,thighLength=small?.248:.428,forearmLength=small?.20:.294,upperLength=small?.225:.30;
+    const from=(out,x,y,z,node)=>out.set(x,y,z).applyQuaternion(node.quaternion).add(node.position);
+    function turn(node,w,x,y,z){
+      node.quaternion.slerp(q.setFromEuler(angle.set(x,y,z,'YXZ')),w);
+    }
+    return (id,w)=>{
+      const pose=(board?boardGrabs:skiGrabs)[id];
+      if(!pose?.grip||!(w>0))return;
+      w=clamp(w);
+      const [side,ski,x,y,z]=pose.grip,[pitch,yaw,roll]=pose.core;
+      const reachDeck=decks[ski>0?1:0],end=id==='nose'||id==='tail',heel=id==='melon'||id==='stalefish';
+      for(let i=0;i<decks.length;i++){
+        const d=decks[i],[a,b,c,r,t,f]=board?pose.deck:i?pose.right:pose.left;
+        d.position.lerp(target.set(a*(small&&!board?1.38:1),small?.14+b*.53:b,c*(small?.68:1)),w);
+        turn(d,w,r,t,f);
+      }
+      // Shoulder dips into the turn while the free arm balances the reach.
+      target.subVectors(head.position,body.position).applyQuaternion(q.copy(body.quaternion).invert());
+      if(small)hips.quaternion.copy(body.quaternion);
+      body.position.lerp(v.set(board?-.087:0,small?.546:.743,board?0:.061),w);
+      turn(body,w,pitch*(small?.79:1),yaw,roll*(small?.88:1));
+      if(pelvis)pelvis.position.copy(body.position);
+      turn(hips,w,-.18,board?-1.49+.21*pose.deck[4]:yaw*.24,roll*.24);
+      head.position.copy(target).applyQuaternion(body.quaternion).add(body.position);
+      turn(head,w,pitch*.4,board?-.58+side*.37:yaw*.52,roll*.57);
+      for(let i=0;i<2;i++){
+        const s=sign[i],d=decks[board?0:i],l=legs[i],boot=l.boot;
+        from(boot.position,0,0,board?s*(small?.217:.277*d.scale.z):0,d);
+        boot.quaternion.copy(d.quaternion);
+        if(board)boot.quaternion.multiply(q.setFromAxisAngle(up,small?-1.49-.22*s:-1.487-.25*s));
+        from(ankle,0,small?.185:.202,small?-.014:-.028,boot);
+        from(hip,s*(small?.136:.102),small?.013:-.003,small?.019:0,hips);
+        hint.copy(l.thigh.position).sub(l.calf.position).normalize();
+        hint.lerp(target.set(board?1:s*.23,.16,board?s*.82:-1).applyQuaternion(d.quaternion),w);
+        joint(ankle,hip,hint,shinLength,thighLength,knee);
+        bone(l.calf,ankle,knee,shinLength);bone(l.thigh,knee,hip,thighLength);
+      }
+      from(grip,x*reachDeck.scale.x,y,z*reachDeck.scale.z,reachDeck);
+      for(let i=0;i<2;i++){
+        const s=sign[i],a=arms[i],grabbing=s===side;
+        from(shoulder,s*(small?.248:.202),small?.338:.429,0,body);
+        if(grabbing)target.copy(grip);
+        else{
+          target.set(s*.56,heel?.14:end?.29:.23,board?s*.5:heel?-.41:.31);
+          target.setLength(small?.4:.553).add(shoulder);
+        }
+        wrist.copy(a.hand.position).lerp(target,w);
+        const len=wrist.distanceTo(shoulder);
+        // Carry over any sleeve stretch from the toddler's outgoing pose.
+        const stretch=small?Math.max(0,(a.lower.scale.y-1)*forearmLength+(a.upper.scale.y-1)*upperLength):0;
+        const reach=forearmLength+upperLength+stretch*(1-w)-.01*w;
+        if(len>reach)wrist.sub(shoulder).setLength(reach).add(shoulder);
+        hint.set(s*(small?.53:.686),small?-.53:-.25,1);
+        if(grabbing)hint.lerp(target.set(board?heel?-1:1:s,.03,board?end?s:s*.44:heel||id==='tail'?1:-.54),w);
+        joint(wrist,shoulder,hint,forearmLength,upperLength,elbow);
+        bone(a.lower,wrist,elbow,forearmLength);bone(a.upper,elbow,shoulder,upperLength);
+        a.hand.position.copy(wrist);
+        if(a.pole){
+          a.pole.position.copy(wrist);
+          v.set(-s*(grabbing?.62:.86),.12,-1).normalize();
+          a.pole.quaternion.slerp(q.setFromUnitVectors(up,v),w);
+          a.hand.quaternion.copy(a.pole.quaternion);
+        }else a.hand.quaternion.copy(a.lower.quaternion);
+      }
+    }
+  }
+
   // The toddler has a separate skeleton and wardrobe. Local units map to
   // .53 m, with a low pelvis, wide stance and a head about a third of the body.
   function toddler(root,board){
@@ -3005,6 +4589,10 @@ function makeMountain(scene) {
     const hip=V(),ankle=V(),knee=V(),shoulder=V(),elbow=V(),wrist=V(),hint=V(),v=V(),q=new T.Quaternion();
     const {sin,cos,abs}=Math;
     cub.decks=decks;
+    cub.viewLimbs=limbs.map(l=>({...l,hand:l.mitten,calf:l.shin}));
+    cub.grab=grabRig(board,true,suitBody,head,null,decks,
+      limbs.map(l=>({boot:l.shoe,calf:l.shin,thigh:l.thigh})),
+      limbs.map(l=>({hand:l.mitten,upper:l.upper,lower:l.lower})));
     cub.pose=function(turn,tuck,air,time,brake,speed,fall,trick,preview){
       cub.rotation.y=preview?Math.PI-.38+.06*sin(time*1.82):0;
       const down=abs(fall),side=fall<0?-1:1,fold=trick*(1-down),go=clamp(speed/12);
@@ -3064,6 +4652,42 @@ function makeMountain(scene) {
     const legs=sign.map(()=>leg(root,board)), arms=sign.map(s=>arm(root,s,board));
     const originalRig=root.children.slice();
     const cub=toddler(root,board);
+    // A goggle camera sees the articulated hands, legs and equipment.
+    // Keep helmet and jacket outside the camera layer, including on the cub.
+    const inner=[head,torso,pelvis,cub.children[0],cub.children[1]];
+    const adultLimbs=arms.map((a,i)=>({...a,...legs[i]}));
+    const viewLimbs=[adultLimbs,cub.viewLimbs];
+    root.eyeView=on=>{
+      for(const mesh of inner)mesh.layers.set(on?1:0);
+      for(const rig of viewLimbs)for(const l of rig){
+        l.upper.layers.set(0);l.lower.layers.set(0);l.hand.layers.set(0);l.pole?.layers.set(0)
+      }
+    };
+    // Keep the grip and binding points from the full-body rig. Perspective
+    // foreshortening puts elbows near the frame edges and knees below.
+    const anchor=V(),centre=V(),local=new T.Quaternion(),hinge=V();
+    root.viewLimbs=(camera,id)=>{
+      local.copy(root.quaternion).invert();
+      centre.subVectors(camera.position,root.position).applyQuaternion(local).divideScalar(root.scale.x);
+      local.multiply(camera.quaternion);
+      const grabbing=(board?boardGrabs:skiGrabs)[id].grip[0];
+      const rig=viewLimbs[+cub.visible];
+      for(let i=0;i<2;i++){
+        const {upper,lower,hand,pole,thigh,calf}=rig[i],side=sign[i];
+        if(grabbing!==side){
+          upper.layers.set(1);lower.layers.set(1);hand.layers.set(1);pole?.layers.set(1)
+        }else{
+          anchor.set(side*.36,-.42,-.06).applyQuaternion(local).add(centre);
+          hinge.set(side*.48,-.30,-.56).applyQuaternion(local).add(centre).lerp(hand.position,.32);
+          bone(lower,hand.position,hinge,cub.visible?.20:.294);
+          bone(upper,hinge,anchor,cub.visible?.225:.3)
+        }
+        anchor.set(side*.18,-.69,-.22).applyQuaternion(local).add(centre);
+        hinge.set(side*.24,-.58,-.58).applyQuaternion(local).add(centre).lerp(calf.position,.36);
+        bone(calf,calf.position,hinge,cub.visible?.211:.395);
+        bone(thigh,hinge,anchor,cub.visible?.248:.428)
+      }
+    };
     root.decks=decks;
     cub.visible=false;
     const garments=[torso,...arms.flatMap(a=>[a.upper,a.lower,a.hand]),...legs.map(l=>l.calf)];
@@ -3235,6 +4859,8 @@ function makeMountain(scene) {
       }
       return root;
     };
+    const grab=grabRig(board,false,torso,head,pelvis,decks,legs,arms);
+    root.grab=(id,w)=>(cub.visible?cub.grab:grab)(id,w);
     root.pose();
     return root;
   };
@@ -3277,7 +4903,7 @@ function effects(scene,M,A,p){
  }
  function guides(r,d){
    for(const root of signs)root.visible=hypot(root.position.x-p.x,root.position.z-p.z)<220;
-   gates.length=0;posts.count=flags.count=0;if(!r||r.type||r.visit||r.learn)return;
+   gates.length=0;posts.count=flags.count=0;if(!r||r.type||r.visit||r.learn||r.park)return;
    let n=0,step=r.difficulty==='green'?32:43;
    for(let i=max(0,Math.floor((d-45)/step)*step);i<min(r.length-2,d+580);i+=step){
      let [x,z]=A.at(r,i),[u,v]=A.at(r,i+2),a=Math.atan2(u-x,z-v);
@@ -3628,7 +5254,7 @@ function effects(scene,M,A,p){
  }
  function update(dt,board,depth=0,avatar){
    const {x,z,angle:a,carve,speed,air,brake}=p,dx=cos(a),dz=sin(a);
-   const grounded=air<.045,impact=grounded?min(1,apex*.92):0;
+   const grounded=air<.045&&!p.rail,impact=grounded?min(1,apex*.92):0;
    apex=grounded?0:max(apex,air);
    if(grounded&&(speed>.7||impact>0)){
      const distance=last?hypot(x-last.x,z-last.z):0;
@@ -3649,7 +5275,9 @@ function makeAudio(obstacles=[]){
  const {sin,cos,min,max,abs,sqrt,random}=Math;
  let ctx,bus,windL,windR,rush,base,left,right,plume,cable,drive,white,grains;
  let enabled=false,muting,quiet=false,last=-1,apex=0,tower=null,snow=0,deck=false,previous='';
- let patch=0,previousLoad=0;
+ let patch=0,previousLoad=0,grinding=null;
+ let meter,samples,nextRead=0,shown=0;
+ const button=typeof document!=='undefined'&&document.getElementById?.('audio');
  const towers=obstacles.filter(o=>o.kind==='tower');
  const stations=obstacles.filter(o=>o.kind==='station');
  function texture(grit){
@@ -3676,11 +5304,12 @@ function makeAudio(obstacles=[]){
    if(!pan||!ctx.createStereoPanner){g.connect(bus);return}
    const p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(bus)
  }
- function layer(buf,type,hz,q,pan,rate){
+ function layer(buf,type,hz,q,pan,rate,voices){
    const src=ctx.createBufferSource(),f=filter(type,hz,q),g=ctx.createGain();
    src.buffer=buf;src.loop=true;src.playbackRate.value=rate;
    g.gain.value=0;src.connect(f);f.connect(g);output(g,pan);
    src.start(0,random()*buf.duration);
+   if(voices)voices.push(src);
    let level=-1,center=hz,speed=rate;
    return (amp,freq,slew=.06,pitch)=>{
      const now=ctx.currentTime;
@@ -3695,6 +5324,13 @@ function makeAudio(obstacles=[]){
    const hp=filter('highpass',43,-1),lim=ctx.createDynamicsCompressor();
    lim.threshold.value=-12;lim.knee.value=8;lim.ratio.value=6;lim.attack.value=.003;lim.release.value=.16;
    bus.connect(hp);hp.connect(lim);lim.connect(ctx.destination);
+   // Read the actual output after the limiter, independently of speaker volume.
+   if(button&&ctx.createAnalyser){
+     meter=ctx.createAnalyser();meter.fftSize=512;
+     samples=new Float32Array(meter.fftSize);
+     lim.connect(meter);
+     ctx.addEventListener?.('statechange',()=>{if(ctx.state!=='running')level(0)})
+   }
    white=texture(false);grains=texture(true);
    windL=layer(white,'lowpass',510,-2,-.86,.84);
    windR=layer(white,'lowpass',425,-2,.86,.93);
@@ -3706,9 +5342,24 @@ function makeAudio(obstacles=[]){
    cable=layer(grains,'bandpass',470,3,0,.68);
    drive=layer(white,'bandpass',122,15,0,.74);
  }
+ function level(value){
+   if(value!==shown)button.style.setProperty('--level',String(shown=value))
+ }
+ function readMeter(t){
+   if(!meter||t<nextRead)return;
+   nextRead=t+.08;
+   meter.getFloatTimeDomainData(samples);
+   let energy=0;
+   for(const x of samples)energy+=x*x;
+   level(min(1,Math.round(260*sqrt(sqrt(energy/samples.length)))/100))
+ }
  function fade(off){
    quiet=off;
+   if(off)level(0);
    bus.gain.setTargetAtTime(off?0:1,ctx.currentTime,off?.015:.08)
+ }
+ function resume(){
+   if(enabled&&!document.hidden&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().catch(()=>{})
  }
  function toggle(){
    if(!ctx){
@@ -3718,7 +5369,7 @@ function makeAudio(obstacles=[]){
      catch{ctx?.close();ctx=null;return false}
    }
    clearTimeout(muting);enabled=!enabled;
-   if(enabled){ctx.resume().catch(()=>{});last=-1}
+   if(enabled){resume();last=-1}
    else muting=setTimeout(()=>{if(!enabled)ctx.suspend().catch(()=>{})},155);
    fade(!enabled||document.hidden);
    return enabled
@@ -3726,12 +5377,12 @@ function makeAudio(obstacles=[]){
  // Natural impacts combine a short resonating body with a much longer
  // displaced-snow tail. Each strike samples a new section of the source.
  function strike(hz,amp,decay,pan=0,delay=0,kind='noise'){
-   const t=ctx.currentTime+delay,tone=kind==='tone';
+   const t=ctx.currentTime+delay,bell=kind==='bell',tone=kind==='tone'||bell;
    const src=tone?ctx.createOscillator():ctx.createBufferSource(),g=ctx.createGain();
-   hz*=.94+.12*random();
+   if(!bell)hz*=.94+.12*random();
    if(tone){
      src.frequency.setValueAtTime(hz,t);
-     src.frequency.exponentialRampToValueAtTime(hz*(hz<180?.72:.965),t+decay*.55);
+     if(!bell)src.frequency.exponentialRampToValueAtTime(hz*(hz<180?.72:.965),t+decay*.55);
      src.connect(g)
    }else{
      const f=filter('bandpass',hz,kind==='grit'?1.2:.68);
@@ -3746,6 +5397,14 @@ function makeAudio(obstacles=[]){
    output(g,pan);
    if(tone)src.start(t);else src.start(t,random()*(src.buffer.duration-decay-.05));
    src.stop(t+decay+.01)
+ }
+ function serve(){
+   if(!enabled||quiet)return;
+   // Short clapper transient, then the counter bell's three ringing modes.
+   strike(2680,.12,.055,0);
+   strike(1118,.066,1.1,0,0,'bell');
+   strike(1122,.031,.82,0,0,'bell');
+   strike(2820,.018,.37,0,0,'bell')
  }
  function contact(land,strength){
    const a=(land?1:.48)*strength;
@@ -3787,26 +5446,62 @@ function makeAudio(obstacles=[]){
    }
    strike(713,.024*volume,.39,-.19,.175,'tone')
  }
+ // An approaching slab rolls in under a wider, brighter cloud of snow.
+ // Start the extra loops only during a slide, with a short tail at the end.
+ let slideVoices,roll,tumble,dust,crackAt;
+ function avalanche(t,power){
+   if(!power){
+     if(slideVoices){
+       for(const voice of [roll,tumble,dust])voice(0,0,.067);
+       for(const src of slideVoices)src.stop(t+.52);
+       slideVoices=roll=tumble=dust=null
+     }
+     return
+   }
+   if(!slideVoices){
+     slideVoices=[];crackAt=t;
+     roll=layer(white,'lowpass',120,1,0,.53,slideVoices);
+     tumble=layer(grains,'bandpass',340,.88,-.64,.72,slideVoices);
+     dust=layer(white,'lowpass',1420,-2,.71,.92,slideVoices)
+   }
+   const surge=.92+.16*sin(4.8*t)+.12*sin(11.3*t)+.07*cos(22.7*t);
+   roll(1.49*power*surge,99+42*surge,.09);
+   tumble(1.3*power*(1.54-.55*surge),295+162*power,.075,.56+.22*power);
+   dust(.37*power*power,840+1050*power,.11);
+   if(power>.13&&t>=crackAt){
+     const pan=random()*1.66-.83;
+     strike(150+random()*142,.93*power,.46,pan);
+     strike(810+random()*1190,.54*power,.39,pan,.025,'grit');
+     crackAt=t+(.13+.37*random())/(.39+power)
+   }
+ }
  function update(p,mode,depth=0,board=0,lift='',falling=false){
    if(!enabled)return;
    const off=mode==='pause'||document.hidden;
    if(off!==quiet)fade(off);
    if(off)return;
    const t=ctx.currentTime;
-   const skiing=mode==='ski',riding=mode==='lift',cabin=lift==='gondola',belt=lift==='carpet';
+   readMeter(t);
+   const skiing=mode==='ski',riding=mode==='lift',cabin=lift==='gondola',belt=lift==='carpet',inside=mode==='food';
    const air=skiing&&p.air>.035,landing=!air&&apex>0;
-   if(mode===previous&&air===!!apex&&t-last<.025)return;
+   const rail=skiing&&!air&&!falling&&p.rail||null,box=rail?.kind==='box';
+   if(mode===previous&&air===!!apex&&rail===grinding&&t-last<.025)return;
    last=t;snow=depth;deck=board;
+   avalanche(t,skiing||riding?min(1,max(0,p.rumble||0)):0);
    const v=skiing?min(1,p.speed/25):0,turn=p.carve||0,brake=p.brake||0;
    const load=min(1.2,abs(turn)*.82+brake+(falling?.8:0));
-   if(skiing&&previous==='ski'&&!falling){
+   if(rail&&rail!==grinding){
+     strike(box?415:820,.09,.36,0,0,'tone');
+     strike(box?1330:2600,.047,.21,.16,.006,'tone');
+     strike(2500,.49,.13,-.12)
+   }else if(skiing&&previous==='ski'&&!falling&&!grinding&&!rail){
      if(air&&!apex)contact(false,.58+.35*v);
      if(landing)contact(true,min(1,.29+.51*sqrt(apex)+v*.19))
    }
    apex=air?max(p.air,apex):0;
    // Break up a loaded turn with short runs of edge chatter. In softer
    // snow each small ridge gives way with a longer, less brittle crunch.
-   if(skiing&&!air&&v>.08&&!falling&&t>patch){
+   if(skiing&&!air&&!rail&&v>.08&&!falling&&t>patch){
      const power=sqrt(v)*(.33+load*.74+min(.38,max(0,load-previousLoad)*2));
      const side=turn>.1?-.55:turn<-.1?.55:random()-.5;
      const hz=(deck?1760:2390)*(1-.53*depth)*(.7+.61*random());
@@ -3818,14 +5513,14 @@ function makeAudio(obstacles=[]){
    previousLoad=load;
    // Wind around the ears changes with heading, exposure and rider posture.
    const gust=.81+.15*sin(t*1.7+p.angle)+.09*sin(t*.81)+.06*cos(t*4.28);
-   const wind=(.086+depth*.089+v*(air?.53:.39)*(1-.28*p.tuck))*gust*(cabin?.37:1);
+   const wind=(.086+depth*.089+v*(air?.53:.39)*(1-.28*p.tuck))*gust*(inside?.15:cabin?.37:1);
    const cross=sin(p.angle+t*.27)*.15+turn*.23,hz=340+v*560+depth*120;
    windL(wind*(1-cross),hz*(gust+.17),.15);
    windR(wind*(1+cross),hz*(1.12-.11*sin(t*2.51)),.15);
    rush(wind*(.21+.18*v),710+120*gust+v*920,.14);
    // Edge pressure shifts onto the outside ski. A single deck produces a
    // lower, broader rub. Soft snow buries the edge beneath a plume of spray.
-   const slide=air?0:sqrt(v),hard=1-.81*depth,rate=.61+.57*v;
+   const slide=air||rail?0:sqrt(v),hard=1-.81*depth,rate=.61+.57*v;
    const grit=slide*hard*(.29+.42*load),edgeHz=(deck?1380:1770)+v*1390+load*500;
    const pressure=turn*(deck?.22:.65),smooth=air?.014:.043;
    base(slide*(.49+.29*load)*(1-.49*depth), (deck?255:363)+v*365,smooth,rate);
@@ -3833,19 +5528,31 @@ function makeAudio(obstacles=[]){
    right(grit*(1-pressure),edgeHz*1.13,smooth,rate*1.08);
    plume(slide*(.06+.20*load+depth*(.29+.075*load)),1340-645*depth+214*v,air?.07:.105);
    // Give the stations a distant motor hum when skiing underneath.
-   const station=near(stations,p,52);
+   const station=inside?null:near(stations,p,52);
    const proximity=station?1-Math.hypot(station.x-p.x,station.z-p.z)/52:0;
    const support=riding&&!belt?near(towers,p,11):null;
    if(riding&&(previous!=='lift'||(support&&support!==tower))&&!belt)rollers(cabin?.65:.95);
    tower=support;
-   cable((riding?.33:0)+.26*proximity,(belt?280:430)+21*sin(t*1.4),.11);
-   drive((riding?.68:0)+1.38*proximity,117+4*sin(t*.91),.15);
+   // Reuse the two lift resonators for friction and tube resonance on a slide.
+   if(rail){
+     const drag=sqrt(v)*(.87+.09*sin(49*t)+.08*sin(81*t));
+     cable(drag*.82,(box?1340:2350)+v*1320,.012,.66+.7*v);
+     drive(drag*.85,(box?316:650)+55*v+9*sin(35*t),.019)
+   }else{
+     cable((riding?.33:0)+.26*proximity,(belt?280:430)+21*sin(t*1.4),grinding?.025:.11,.68);
+     drive((inside?.16:riding?.68:0)+1.38*proximity,117+4*sin(t*.91),grinding?.038:.15)
+   }
+   grinding=rail;
    previous=mode
  }
- if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{
-   if(enabled&&document.hidden)fade(true)
- });
- return {toggle,update,hit}
+ if(typeof document!=='undefined'&&document.addEventListener){
+   document.addEventListener('visibilitychange',()=>{
+     if(enabled&&document.hidden)fade(true);else resume()
+   });
+   // Mobile browsers may interrupt the context on lock or app switching.
+   for(const name of ['pointerdown','touchend','keydown'])document.addEventListener(name,resume,{passive:true})
+ }
+ return {toggle,update,hit,serve}
 }
 
 </script>
@@ -3898,13 +5605,14 @@ function makeAtlas(M,player,pick){
   }
   // A quick practice start above the timing arch. It cannot rank.
   featured.push({...start(low,'Finish straight',low.length-212),search:'finish line end zone 500 m village base',info:'Practice · 148 m to the finish'});
+  const parks=PARK.routes.map(r=>({...start(r),info:r.info,search:'trick terrain park freestyle jumps rails stoke'}));
   const learners=RESORT.practice.map(r=>({...start(r),search:'bunny hills beginner learning area practice magic carpet kids '+(r.carpet==='Cupcake'?'zone upper gondola':'mid mountain')}));
   const sites=RESORT.buildings.map(b=>{
     const [[x,z],[u,v]]=b.points,length=hypot(u-x,v-z);
     // Only the short approach is skiable. Keep it out of the trail network
     // and anchor the map pin at the building rather than the player's start.
     const approach={...b,visit:true,difficulty:'place',dist:[0,length],length};
-    const info={lodge:'Cafeteria · Mid-mountain',outpost:'Burgers · Upper gondola',school:'Kids Zone · Upper gondola'}[b.kind];
+    const info={lodge:'Cafeteria · Mid-mountain',outpost:'Burgers, fries & hot chocolate',school:'Kids Zone · Upper gondola'}[b.kind];
     return {...start(approach),alt:b.kind==='lodge'?790:1690,info,search:b.search+' '+info+(b.kind==='school'?'':' lodges dining eat')}
   });
   const boarding=lifts.map((r,index)=>{let [x,z]=r.points[0];return {name:r.name,x,z,r,index,alt:M.height(x,z),difficulty:'lift',lift:true}});
@@ -3913,7 +5621,7 @@ function makeAtlas(M,player,pick){
     const group=tracks.filter(b=>b.name===a.name);
     if(group.length>1) a.label=a.name+' · '+(group.indexOf(a)+1);
   }
-  for(const [group,list] of [['Drop points',featured],['Bunny hills',learners],['Lodges & school',sites],['Ride a lift',boarding],['Trails',tracks]]){
+  for(const [group,list] of [['Drop points',featured],['Trick park',parks],['Bunny hills',learners],['Lodges & school',sites],['Ride a lift',boarding],['Trails',tracks]]){
     for(let s of list){s.group=group;places.push(s)}
   }
   function raster(){
@@ -3934,6 +5642,7 @@ function makeAtlas(M,player,pick){
     }
     for(const r of runs)stroke(r,'rgba(255,255,255,.8)',mini?6:3.9);
     for(const r of runs)stroke(r,colors[r.difficulty],mini?4.2:2.15);
+    for(const r of PARK.routes)stroke(r,'#e56a21',mini?4:3);
     g.setLineDash([7/ratio,3/ratio]);
     for(const r of lifts)stroke(r,colors.lift,mini?5:3);
     g.setLineDash([]);
@@ -3968,12 +5677,12 @@ function makeAtlas(M,player,pick){
   function pos(x,z){return [(x-center[0])*scale+W/2,(z-center[1])*scale+H/2-25]}
   function world(x,y){return [(x-W/2)/scale+center[0],(y-H/2+25)/scale+center[1]]}
   const anchor=p=>p.r?.visit?p.r:p;
-  const local=p=>p?.r?.visit||p?.r?.learn||p?.r?.type==='carpet';
+  const local=p=>p?.r?.park||p?.r?.visit||p?.r?.learn||p?.r?.type==='carpet';
   const fitScale=()=>min((W-35)/5650,(H-88)/4720);
   function pins(){
     // Merge the two neighbouring upper buildings in the overview. Zoom in
     // to pick the school and reveal the practice runs beside the carpets.
-    return [...sites.filter(s=>s.r.kind!=='school'||scale>=1||s===selected),...(scale>=.28?learners:[])]
+    return [...(scale>.94?parks:[parks[0]]),...sites.filter(s=>s.r.kind!=='school'||scale>=1||s===selected),...(scale>=.28?learners:[])]
   }
   function marker(p){
     const {x,z}=anchor(p),[u,v]=pos(x,z);
@@ -4035,7 +5744,7 @@ function makeAtlas(M,player,pick){
     if(centerOn&&local(p)){
       W=cv.clientWidth;H=cv.clientHeight;
       const {x,z}=anchor(p);
-      const detail=p.r.visit?max(1.3,min(3,(H-98)/180)):max(.6,min(3,(H-98)/210));
+      const detail=p.r.park?max(.16,min((W-65)/720,(H-120)/170)):p.r.visit?max(1.3,min(3,(H-98)/180)):max(.6,min(3,(H-98)/210));
       zoom=min(64,detail/fitScale());
       center=p.r.visit?[x,z]:at(p.r,p.r.length*.5)
     }else if(centerOn&&local(selected)){
@@ -4073,6 +5782,8 @@ function makeAtlas(M,player,pick){
       if(d<limit){closest=p;limit=d}
     }
     if(closest)return closest;
+    const park=near(u,v,PARK.routes);
+    if(park.dist<min(10,max(5,4/scale))&&park.dist<n.dist)return parks.find(q=>q.r===park.r);
     if(M.height(u,v)<FINISH.alt)return featured[4];
     if(n.dist<max(18,7/scale))return start(n.r,n.r.name||'Connector',min(n.d,max(0,n.r.length-10)));
     if(u< -2460||u>2910||v< -3320||v>1390||n.dist>250)return null;
@@ -4106,7 +5817,7 @@ function makeAtlas(M,player,pick){
   $('plus').onclick=()=>magnify(1.6);$('minus').onclick=()=>magnify(1/1.6);$('fit').onclick=()=>magnify(.001);
   $('filter').oninput=list;$('travel').onclick=()=>pick(selected);
   function open(initial){zoom=1;center=[200,-940];$('filter').value='';hover=null;list();choose(initial,local(initial))}
-  return {stoke,spike:{upper,mid,low,junction,turn:upper.dist[upper.points.indexOf(junction)]},open,mini,near,start,at,draw,boarding,places,raster,tour,summitTour:featured[1],sites,learners}
+  return {stoke,spike:{upper,mid,low,junction,turn:upper.dist[upper.points.indexOf(junction)]},open,mini,near,start,at,draw,boarding,places,raster,tour,summitTour:featured[1],sites,learners,parks}
 }
 
 </script>
@@ -4204,14 +5915,17 @@ function buildWeather(scene, mountain, sun, hemi, renderer) {
 <script>
 /* Local space has +x to the rider's right and -z down the ski. */
 function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
-  const {abs,min,max,sin,cos,hypot,atan2,PI}=Math;
+  const {abs,min,max,hypot,atan2,PI}=Math;
   const clamp=x=>min(1,max(0,x)),ease=x=>x*x*(3-2*x);
   const obstacles=[...lifts.obstacles,...fx.obstacles];
   let trick=null,knock=0,sway=0,fall=0,cooldown=0,score=0,callout=0,slide=0,contacts=0;
-  let scale=1;
+  let scale=1,board=false;
+  const skiGrabs={mute:'Mute',indy:'Safety',melon:'Japan',stalefish:'Philippine',nose:'Tip',tail:'Tail'};
+  const boardGrabs={mute:'Mute',indy:'Indy',melon:'Melon',stalefish:'Stalefish',nose:'Nose',tail:'Tail'};
+  const grabValue={mute:360,indy:300,melon:300,stalefish:480,nose:360,tail:360};
   const text=$('stunt');
   function label(name,amount=0){
-    if(amount){score+=amount;onScore(score)}
+    if(amount){score+=amount;onScore(score,amount)}
     text.textContent=name+(amount?'  +'+amount:'');text.hidden=false;callout=1.55;
   }
   function reset(){
@@ -4227,27 +5941,83 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
       p.speed*=Math.exp(-dt*3.55);
       if(!fall){p.speed=max(2.5,p.speed);slide=0}
     }
-    if(trick){
-      trick.time+=dt;
-      trick.t=clamp(trick.time/trick.duration)
+    if(!trick)return;
+    trick.time+=dt;
+    if(trick.spin)advance(trick.spin,dt);
+    if(trick.flip)advance(trick.flip,dt)
+  }
+  // Re-plan from the current orientation and angular velocity on every tap.
+  // Integrating a ramp, cruise and release keeps the rider moving smoothly
+  // through the second and third turns without adding any extra airtime.
+  const ramp=.18;
+  function rotation(prev,sign,spin,flight){
+    const count=(prev?.count||0)+1,from=prev?.turn||0,delta=count-from;
+    const duration=max(flight-.065,spin ? .46 : .57,delta*(spin ? .25 : .39));
+    const rate=(prev?.velocity||0)*duration,cruise=(delta-.5*ramp*rate)/(1-ramp);
+    return {count,sign,from,turn:from,velocity:rate/duration,rate,cruise,duration,time:0}
+  }
+  function advance(axis,dt){
+    const t=clamp((axis.time+=dt)/axis.duration),{rate,cruise,duration}=axis;
+    if(t<ramp){
+      const v=rate+(cruise-rate)*t/ramp;
+      axis.turn=axis.from+.5*t*(rate+v);axis.velocity=v/duration
+    }else if(t>1-ramp){
+      const v=cruise*(1-t)/ramp;
+      axis.turn=axis.count-.5*v*(1-t);axis.velocity=v/duration
+    }else{
+      axis.turn=axis.from+.5*ramp*rate+(t-.5*ramp)*cruise;axis.velocity=cruise/duration
     }
   }
+  function name(){
+    const {spin,flip,grab}=trick,parts=[];
+    if(spin)parts.push(360*spin.count);
+    if(flip){
+      const side=flip.sign>0?'Back':'Front';
+      parts.push((flip.count===2?'2× ':'')+side+(grab||spin?'':'flip'))
+    }
+    if(grab)parts.push((board?boardGrabs:skiGrabs)[grab]);
+    return parts.join(' · ')
+  }
   function pop(type){
-    if(fall>0||p.speed<1||trick)return;
+    if(fall>0||p.speed<1)return;
+    const spin=type==='spin',flip=type==='front'||type==='back';
+    if(type&&!spin&&!flip&&!Object.hasOwn(grabValue,type))return;
     if(p.air<=.001&&p.vy<=0){
-      p.vy=(type?5.13:4.25)+p.speed*.038;p.air=.008;
+      p.vy=(type?5.7:4.25)+p.speed*.038;p.air=.008;
     }
     if(!type)return;
     const flight=(p.vy+Math.sqrt(p.vy*p.vy+19.62*p.air))/9.81;
-    if(flight<.46){label('Too late to rotate');return}
-    const spin=type==='spin',sign=spin?(p.carve<-.08?1:-1):type==='front'?-1:1;
-    trick={spin,sign,name:spin?'360':type==='front'?'Frontflip':'Backflip',value:spin?180:300,
-           time:0,t:0,duration:Math.max(spin?.59:.72,flight-.075)};
+    if(flight<((spin||flip) ? .30 : .25)){
+      if(!trick)label(spin||flip?'Too late to rotate':'Too late to grab');
+      return
+    }
+    if(!trick)trick={time:0,flight,spin:null,flip:null,grab:null,foldStart:Infinity,tiltStart:Infinity};
+    if(spin){
+      if(trick.spin?.count===3)return;
+      const sign=trick.spin?.sign||(p.carve<-.08?1:-1);
+      trick.spin=rotation(trick.spin,sign,true,flight)
+    }else if(flip){
+      const sign=type==='front'?-1:1;
+      if(trick.flip&&(trick.flip.count===2||trick.flip.sign!==sign))return;
+      trick.flip=rotation(trick.flip,sign,false,flight)
+    }else{
+      if(trick.grab)return;
+      trick.grab=type;trick.reach=trick.time
+    }
+    if(flip||trick.grab)trick.foldStart=min(trick.foldStart,trick.time);
+    if(trick.spin&&trick.flip)trick.tiltStart=min(trick.tiltStart,trick.time);
+    label(name())
   }
   function finish(){
     if(!trick)return;
-    if(trick.t<.94){wipe(trick.sign,'Missed landing',.82)}
-    else label(trick.name+' landed',trick.value)
+    const {spin,flip,grab}=trick;
+    // A late extra rotation can leave the edges misaligned on touchdown.
+    const missed=[spin,flip].find(a=>a&&a.count-a.turn>.06);
+    if(missed){wipe(missed.sign,'Missed landing',.82);return}
+    const spinPoints=[0,180,480,900][spin?.count||0];
+    const flipPoints=[0,300,780][flip?.count||0];
+    const links=Number(!!spin)+Number(!!flip)+Number(!!grab)-1;
+    label(name(),spinPoints+flipPoints+(grabValue[grab]||0)+120*links);
     trick=null
   }
   function wipe(side,name,power,kind='snow'){
@@ -4257,13 +6027,23 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
   }
   function pose(actor,time){
     const f=fall?ease(clamp((1.18-fall)/.25))*ease(clamp(fall/.43)):0;
-    const t=trick?trick.t:0,arc=sin(PI*t);
-    actor.pose(p.carve,p.tuck,clamp(p.air/1.1),time,p.brake,p.speed,sway*f,arc);
+    const t=trick?clamp(trick.time/trick.flight):0;
+    const tuck=ease(clamp(t/.26))*ease(clamp((1-t)/.24));
+    const fold=trick ? .73+.27*ease(clamp((trick.time-trick.foldStart)/.13)) : 0;
+    actor.pose(p.carve,p.tuck,clamp(p.air/1.1),time,p.brake,p.speed,sway*f,tuck*fold);
     if(!trick)return;
-    const a=2*PI*trick.sign*(t-sin(2*PI*t)*.058);
-    if(trick.spin)actor.rotateY(a);
-    else{
-      const pivot=.79*scale;actor.translateY(pivot);actor.rotateX(a);actor.translateY(-pivot)
+    const {spin,flip,grab}=trick;
+    if(grab){
+      const end=trick.flight-.06,reach=min(.235,(end-trick.reach)*.42);
+      const amount=ease(clamp((trick.time-trick.reach)/reach))*ease(clamp((end-trick.time)/reach));
+      if(amount>0)actor.grab(grab,amount)
+    }
+    if(spin)actor.rotateY(2*PI*spin.sign*spin.turn);
+    if(flip){
+      const pivot=.79*scale;
+      actor.translateY(pivot);
+      if(spin)actor.rotateZ(.36*spin.sign*tuck*ease(clamp((trick.time-trick.tiltStart)/.19)));
+      actor.rotateX(2*PI*flip.sign*flip.turn);actor.translateY(-pivot)
     }
   }
   // Resolve the first circle touched by a swept rider, even at low frame rates.
@@ -4306,7 +6086,7 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
     p.angle=atan2(vx,-vz);
     if(cooldown<=0){
       contacts++;
-      if(power>7.8)wipe(side,hit.kind==='tree'?'Tree hit':hit.kind==='sign'?'Sign hit':hit.kind==='lodge'?'Building hit':hit.kind==='arch'?'Finish gate hit':'Lift hit',min(1,power/16+.25),hit.kind);
+      if(power>7.8)wipe(side,hit.kind==='tree'?'Tree hit':hit.kind==='sign'?'Sign hit':hit.kind==='lodge'?'Building hit':hit.kind==='arch'?'Gate hit':'Lift hit',min(1,power/16+.25),hit.kind);
       else{
         p.speed*=max(.32,.93-.49*inward);
         knock=min(.64,.12+power*.07);sway=side;cooldown=.72;sound.hit(knock,hit.kind,side);
@@ -4315,8 +6095,30 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
     }
     return true
   }
-  return {pop,reset,tick,pose,finish,contact,get falling(){return fall>0},get active(){return !!trick},
+  // The first-person view inherits trick rotation without switching cameras.
+  let gogglesEye;
+  function goggles(camera,actor){
+    if(!trick)return;
+    const {spin,flip,grab}=trick;
+    if(spin)camera.rotateY(2*PI*spin.sign*spin.turn);
+    if(flip)camera.rotateX(2*PI*flip.sign*flip.turn);
+    if(grab){
+      const t=clamp((trick.time-trick.reach)/max(.01,trick.flight-trick.reach));
+      const fold=ease(clamp(t/.34))*ease(clamp((1-t)/.36));
+      const size=actor.scale.x;
+      actor.visible=fold>.19;
+      gogglesEye??=actor.position.clone();gogglesEye.set(0,1.48*size,.06*size).applyQuaternion(actor.quaternion).add(actor.position);
+      camera.fov+=10*fold;camera.updateProjectionMatrix();
+      camera.position.lerp(gogglesEye,fold);
+      camera.quaternion.slerp(actor.quaternion,fold);
+      camera.rotateX(-(grab==='nose'?.78:grab==='tail'?1.50:1.12)*fold);
+      camera.rotateZ((['indy','tail','stalefish'].includes(grab)?1:-1)*.17*fold)
+    }
+  }
+  return {goggles,tumble:wipe,grind:label,pop,reset,tick,pose,finish,contact,get falling(){return fall>0},get active(){return !!trick},get grabbing(){return trick?.grab},
     get shake(){return sway*knock},get score(){return score},get contacts(){return contacts},
+    get grabs(){return board?boardGrabs:skiGrabs},
+    setBoard(v){board=!!v;if(trick?.grab)label(name())},
     setScale(v){scale=v}}
 }
 
@@ -4376,7 +6178,7 @@ function makeRunTimer(){
     done=true;
     return {ms:Math.round(elapsed),travel,eligible}
   }
-  return {reset,move,get elapsed(){return elapsed},get racing(){return racing&&!done},get done(){return done},get eligible(){return eligible}}
+  return {exit(){racing=false},reset,move,get elapsed(){return elapsed},get racing(){return racing&&!done},get done(){return done},get eligible(){return eligible}}
 }
 
 </script>
@@ -4529,6 +6331,7 @@ function makeLeaderboard(){
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+  park:'<path d="M2 20h20M2 18q7-1 11-8l3 8M8 8l4-4h6m-2-2 3 2-3 3M20 11v6m-2-6h4"/>',
   flag:'<path d="M4 21V3m0 1c6-4 10 4 17 0v11c-7 4-11-4-17 0"/><path fill="currentColor" stroke="none" d="M4 4q3-1.8 5.6-.8v5.5Q7 7.7 4 9.5Zm5.6 4.7 5.7 1.5v5.5l-5.7-1.5Zm5.7 1.5V4.7Q18 6 21 4v5.5q-3 2-5.7.7Z"/>',
   trophy:'<path d="M6 3h12v5a6 6 0 0 1-12 0Zm0 2H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 14v4m-4 3h8m-7 0 3-3 3 3"/>',
   person:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-1a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v1z"/>',
@@ -4568,10 +6371,27 @@ function launch(){
  const p={x:0,y:0,z:0,speed:0,angle:0,carve:0,air:0,vy:0,tuck:0,brake:0};
  const A=makeAtlas(M,p,select),F=buildForest(scene,H,M.cover,M.clearance),L=buildLifts(scene,ROUTES.lifts,H);
  const resort=RESORT.build(scene,H,L.obstacles),finishZone=FINISH.build(scene,M,L.obstacles);
+ const parkArt=buildParkArt(scene,H,PARK,L.obstacles);buildRails(scene,H,PARK);
  const race=raceStart(A),timer=makeRunTimer();
  const actors=[makeRider(false),makeRider(true)],fx=effects(scene,M,A,p),sound=makeAudio(L.obstacles);
  scene.add(...actors);
- const scores=makeLeaderboard(),action=makeFreestyle(p,F,L,fx,notify,sound,scores.record);
+ let room=null;
+ const canteen=makeCanteen(()=>room,()=>open(),()=>sound.serve());
+ const scores=makeLeaderboard(),action=makeFreestyle(p,F,L,fx,notify,sound,(total,added)=>{
+   scores.record(total);if(added)canteen.earn(added)
+ });
+ const slides=makeSlides(scene,M,p,action,notify);
+ const outpost=A.sites.find(q=>q.r.kind==='outpost').r;
+ const grabKeys={KeyJ:'mute',KeyK:'indy',KeyL:'melon',KeyU:'stalefish',KeyI:'nose',KeyO:'tail'};
+ const atOutpost=()=>mode==='ski'&&!p.air&&!action.falling&&hypot(p.x-outpost.x,p.z-outpost.z)<32;
+ const lapAgain=()=>course?.park&&along>667;
+ $('enterOutpost').onclick=()=>{if(atOutpost())open('food')};
+ $('park').onclick=$('pausePark').onclick=()=>open('parkMenu',modal);
+ ['bigAir','railLine','gnome'].forEach((id,i)=>$(id).onclick=()=>begin(A.parks[i]));
+ function grabMenu(on){
+   $('grabs').hidden=!on;$('showGrabs').setAttribute('aria-expanded',String(on))
+ }
+ $('showGrabs').onclick=()=>grabMenu($('grabs').hidden);
  const sizes=['adult','youth','child','baby'];let size=1;
  function setRider(index){
    for(const rider of actors)size=rider.setAge(index);
@@ -4614,7 +6434,7 @@ function launch(){
  }
  $('pauseDrive').onclick=e=>{e?.currentTarget?.blur();toggleDrive()};
  let activeKeys=new Set(),lowFrames=0,last=0;
- const canvas=$('game'),touch=matchMedia('(any-pointer:coarse), (pointer:coarse)').matches;
+ const canvas=$('game'),touch=matchMedia('(any-pointer:coarse), (pointer:coarse), (max-width:760px)').matches;
  let dpr=min(touch?1.22:1.65,devicePixelRatio,1960/innerWidth);
  const names=['Chase','First person','Wide view'];
  function resize(){
@@ -4644,10 +6464,14 @@ function launch(){
    if(modal&&!id)last=0;
    clearKeys();weather.expand(false);document.activeElement?.blur();modal=id;returnTo=back;
    trackRide();
+   $('overlay').classList.toggle('dining',id==='food');
+   $('exitRace').hidden=$('pauseExit').hidden=mode!=='ski'||!timer.racing;
+   $('startText').textContent=timer.racing&&mode==='ski'?'Restart race':'Start race';
    $('overlay').classList.toggle('finished',id==='finish');
    $('overlay').hidden=!id;$('top').hidden=!!id;
    $('hud').inert=$('home').inert=!!id;
    for(let el of $('overlay').children)el.hidden=id!==el.id;
+   if(id==='food'){room??=makeOutpost();canteen.enter();render(0)}
    if(id==='leaderboard')scores.show(ranking);
    if(id==='atlas')A.open(start);
    if(id==='outfit')previewGear();
@@ -4662,6 +6486,16 @@ function launch(){
  $('points').onclick=$('finishScores').onclick=()=>open('leaderboard',modal);
  $('race').onclick=$('finishTimes').onclick=()=>open('leaderboard',modal,'times');
  $('startRace').onclick=()=>begin(race);
+ $('freeRide').onclick=$('exitRace').onclick=$('pauseExit').onclick=()=>{
+   if(mode!=='ski'||!timer.racing)return;
+   timer.exit();
+   if(course?.race){
+     course=course.legs.filter(l=>l.at<=along).at(-1).trail;
+     along=A.near(p.x,p.z,[course]).d
+   }
+   start=A.start(race.r.legs[0].trail,'Snow Rodeo',race.d);
+   open();hud();notify('Free ride',1.8);updateHUD()
+ };
  $('controls').onclick=()=>open('help');$('how').onclick=()=>open('help','menu');$('about').onclick=()=>open('info');
  for(const id of ['map','spawn','badge','mini','openMap'])$(id).onclick=()=>open('atlas',modal);
  function notify(msg,t=3){$('tip').textContent=msg;tipUntil=gameTime+t}
@@ -4669,7 +6503,8 @@ function launch(){
  $('camera').onclick=()=>{open();cameraSwitch()};
  function equip(v){
    if(board!==v)fx.setScale(size);
-   board=v;
+   board=v;action.setBoard(v);
+   for(const [key,id] of Object.entries(grabKeys))$('grab'+key).textContent=action.grabs[id];
    for(let i=0;i<2;i++){
      let b=$(i?'board':'ski');b.classList.toggle('active',i===v);b.setAttribute('aria-pressed',String(i===v))
    }
@@ -4679,6 +6514,7 @@ function launch(){
    const previous=cam;
    cam=0;render(0);cam=previous
  }
+ equip(0);
  $('ski').onclick=()=>{equip(0);previewGear()};$('board').onclick=()=>{equip(1);previewGear()};
  $('gear').onclick=()=>open('outfit','menu');
  $('switchRider').onclick=()=>open('outfit');
@@ -4689,13 +6525,15 @@ function launch(){
    $('top').classList.toggle('riding',mode!=='home');$('switchRider').hidden=mode==='home';
    $('home').hidden=mode!=='home';$('hud').hidden=$('pause').hidden=mode==='home';$('progress').hidden=mode!=='lift';
    $('results').hidden=$('pauseDrive').hidden=mode!=='ski';
+   $('freeRide').hidden=mode!=='ski'||!timer.racing;
    $('race').classList.toggle('timed',timer.racing);
    $('raceLabel').textContent=timer.racing?'0:00.0':'Race';
-   $('velocity').hidden=mode!=='ski';$('touch').hidden=mode!=='ski';$('lap').hidden=true;$('tip').hidden=$('prompt').hidden=true;
+   $('velocity').hidden=mode!=='ski';$('touch').hidden=mode!=='ski';$('lap').hidden=true;$('tip').hidden=$('prompt').hidden=$('enterOutpost').hidden=true;
  }
  function locate(s){
    const {x,z,angle}=s;
-   Object.assign(p,{x,z,y:H(x,z)+.038,speed:0,angle,carve:0,tuck:0,brake:0,air:0,vy:0});
+   slides.reset();grabMenu(false);
+   Object.assign(p,{rail:null,slide:0,railTurn:0,x,z,y:H(x,z)+.038,speed:0,angle,carve:0,tuck:0,brake:0,air:0,vy:0});
    camAngle=angle;camPitch=0;camYaw=0;overrideTime=0;action.reset();nearLift=-1;tipUntil=0;
    L.ride(-1);fx.reset();F.update(x,z);course=s.r;along=s.d||0;fx.guides(course,along);
    $('startName').textContent=s.name;$('startAlt').textContent='· '+round(s.alt).toLocaleString('en-US')+' m';
@@ -4703,6 +6541,12 @@ function launch(){
  }
  function begin(s=start){
    open();mode='ski';start=s;timer.reset(s,H(s.x,s.z));locate(s);p.speed=4.8;topSpeed=0;edgeTip=0;
+   if(s.r?.park){
+     p.speed=s.r.s===37?7:10;
+     notify(s.r.s===15?'Line up with a rail to slide · Jump to pop off':touch?'Tap 360 three times off the lip · Add a grab':'Tap Z three times off the lip · Add J, K or L to grab',5);
+     return
+   }
+   if(s.r?.learn){notify('Ride onto the moving carpet to go back up',3.5);return}
    if(s.r?.visit){p.speed=3.2;notify(s.info,3);return}
    if(s.name==='Finish straight'){notify('Practice · Cross the checkered line at 500 m',4);return}
    if(timer.racing){notify(touch?'Race to 500 m · Drag up to tuck':'Race to 500 m · Hold W to tuck',4);return}
@@ -4717,10 +6561,26 @@ function launch(){
  $('rideBack').onclick=()=>{open();boardLift(ROUTES.lifts.findIndex(r=>r.type==='gondola'))};
  $('again').onclick=()=>open('atlas','finish');
  $('go').onclick=()=>begin();$('restart').onclick=()=>begin();$('quit').onclick=home;
- function boardLift(i){
+ const belts=A.boarding.filter(q=>q.r.type==='carpet');
+ let steppingOn=false;
+ // Match the physical .91 m half-width, independently of the ride prompt.
+ // A high-speed downhill crossing of Last Spike should pass right through.
+ function standOnBelt(){
+   if(p.air>.015||action.falling||p.rail)return false;
+   for(const {r,index,x,z} of belts){
+     const dx=(r.points[1][0]-x)/r.length,dz=(r.points[1][1]-z)/r.length;
+     const along=(p.x-x)*dx+(p.z-z)*dz;
+     if(along<0||along>=r.length-.15||abs((p.x-x)*dz-(p.z-z)*dx)>.91)continue;
+     const uphill=sin(p.angle)*dx-cos(p.angle)*dz;
+     if(p.speed>3&&uphill<.45&&!(along<3.8&&p.speed<9))continue;
+     boardLift(index,along/r.length);return true
+   }
+   return false
+ }
+ function boardLift(i,fraction=null){
    if(i<0)return;
-   mode='lift';action.reset();ride=i;traveled=0;clearKeys();hud();fx.reset();fx.guides(null,0);tipUntil=0;
-   const r=ROUTES.lifts[i];$('liftName').textContent=r.name+' · Fast ride';
+   mode='lift';slides.reset();p.rail=null;p.slide=p.railTurn=0;action.reset();ride=i;steppingOn=fraction!==null;traveled=fraction??0;clearKeys();hud();fx.reset();fx.guides(null,0);tipUntil=0;
+   const r=ROUTES.lifts[i];$('liftName').textContent=r.name+(steppingOn?' · Magic carpet':' · Fast ride');
    $('loc').textContent=r.name;$('rating').className='dot lift';$('bar').value=0;
    p.angle=atan2(r.points.at(-1)[0]-r.points[0][0],r.points[0][1]-r.points.at(-1)[1]);camYaw=0;
    stepLift(0)
@@ -4743,20 +6603,25 @@ function launch(){
    ride=-1;begin(drop);notify('Off the lift · '+drop.name,3)
  }
  function stepLift(dt){
-   const r=ROUTES.lifts[ride],carpet=r.type==='carpet',period=clamp(r.length/55,8,45);
+   const r=ROUTES.lifts[ride],carpet=r.type==='carpet',period=steppingOn?r.length/L.beltSpeed:clamp(r.length/55,8,45);
    traveled+=dt/period;
    if(traveled>=1){unload();return}
    L.ride(ride,traveled);let v=L.position(ride,traveled,new V());
-   Object.assign(p,{x:v.x,y:v.y,z:v.z,speed:0,air:0,carve:0,brake:0,tuck:0});
+   Object.assign(p,{x:v.x,y:v.y+(carpet?.035:0),z:v.z,speed:0,air:0,vy:0,carve:0,brake:0,tuck:0});
    $('bar').value=traveled;
    $('alt').textContent=round(p.y-(carpet?0:2)).toLocaleString('en-US')+' m';
    $('prompt').hidden=false;$('prompt').textContent=touch?'Skip ride':'E  ·  Skip ride'
  }
- $('prompt').onclick=()=>mode==='lift'?unload():boardLift(nearLift);
+ function interact(){
+   if(mode==='lift')unload();
+   else if(lapAgain())begin(A.parks.find(q=>q.r===course));
+   else boardLift(nearLift)
+ }
+ $('prompt').onclick=interact;
  function jump(type){if(mode==='ski')action.pop(type)}
  function down(k){
    if(k==='Escape'){open(modal?returnTo:mode==='home'?'':'menu');return}
-   if(modal==='leaderboard')return;
+   if(modal==='leaderboard'||modal==='food'||modal==='parkMenu')return;
    if(k==='KeyT'&&mode==='ski'&&(!modal||modal==='menu')){toggleDrive();return}
    if(k==='KeyG'&&mode!=='home'&&(!modal||modal==='menu'||modal==='outfit')){
      if(modal==='outfit')open();else open('outfit',modal);
@@ -4768,7 +6633,9 @@ function launch(){
    if(mode==='home'){if(k==='Enter'||k==='Space'||k==='ArrowUp'||k==='KeyW')begin();return}
    if(k==='KeyC')cameraSwitch();
    if(k==='KeyR')begin();
-   if(k==='KeyE'){if(mode==='lift')unload();else boardLift(nearLift);return}
+   if(k==='KeyE'){interact();return}
+   if(k==='KeyF'&&atOutpost()){open('food');return}
+   if(grabKeys[k])jump(grabKeys[k]);
    if(k==='Space')jump();
    if(k==='KeyZ')jump('spin');
    if(k==='KeyX')jump('back');
@@ -4807,23 +6674,26 @@ function launch(){
      (eligible?'':' · Start at Stoke Summit to rank.');
    $('finishTimes').textContent=best?'Post your time':'Race times';
    course=null;p.speed=0;
-   $('raceLabel').textContent='Race';$('race').classList.remove('timed');$('lap').hidden=true;
+   $('freeRide').hidden=true;$('raceLabel').textContent='Race';$('race').classList.remove('timed');$('lap').hidden=true;
    open('finish')
  }
  function ski(dt,clockStep=dt){
+   if(mode!=='ski')return;
    action.tick(dt);
+   if(standOnBelt())return;
    const turn=action.falling?0:clamp(+pressed('KeyD','ArrowRight')-(+pressed('KeyA','ArrowLeft'))+stick,-1,1);
    const boost=+!!(pressed('KeyW','ArrowUp')||dragBoost),braking=+pressed('KeyS','ArrowDown');
    if(abs(turn)>.06){overrideTime=2.25}else overrideTime=max(0,overrideTime-dt);
    if(course){
-     const n=A.near(p.x,p.z,[course]);along=n.d;
+     const n=A.near(p.x,p.z,course.park?PARK.routes:[course]);along=n.d;
+     if(course.park&&n.dist<10)course=n.r;
      // Preserve the green route across junctions shared with faster trails.
      if(course===A.spike.upper&&along>=A.spike.turn-3&&along<A.spike.turn+3&&n.dist<13){
        course=A.spike.mid;along=A.near(p.x,p.z,[course]).d
      }else if(course===A.spike.mid&&along>course.length-2.4&&n.dist<13){
        course=A.spike.low;along=0
      }
-     const local=course.visit||course.learn;
+     const local=course.visit||course.learn||course.park;
      if(local&&autoDrive&&!boost&&!overrideTime&&n.dist<2&&along>course.length-.4&&!p.air){
        p.speed=p.carve=p.tuck=0;p.brake=1;return
      }
@@ -4857,10 +6727,12 @@ function launch(){
      const powderDrag=weather.depth*(.045*p.speed+.0018*p.speed**2)*(board?.86:1);
      let accel=gravity-.29-drag*p.speed**2-powderDrag+push-braking*12.5;
      if(follow&&!braking){
-       const cruise=course.difficulty==='green'?7.5:8.5;
-       accel=max(accel,(cruise*(1-.19*weather.depth)-p.speed)*.75);
+       const cruise=course.park?(course.s===37?10:16):course.difficulty==='green'?7.5:8.5;
+       accel=max(accel,(cruise*(1-(course.park?.05:.19)*weather.depth)-p.speed)*.75);
        if(abs(correction)>.5)accel-=max(0,p.speed-8)*.95
      }
+     if(follow&&course.park&&along>645&&!boost&&!braking&&!p.air)
+       accel=min(accel,(max(0,course.length-along)*.92-p.speed)*4);
      if(follow&&(course.learn||course.visit)&&!boost&&!braking){
        const goal=min(course.visit?3.2:5.7,max(0,course.length-along)*.92);
        accel=(goal-p.speed)*4
@@ -4880,12 +6752,16 @@ function launch(){
      if(gameTime>=edgeTip){notify('Trail boundary · Follow the valley to 500 m');edgeTip=gameTime+5}
    }
    if(action.contact(p.x,p.z,x-p.x,z-p.z,turn))overrideTime=action.falling?1.43:.67;
+   PARK.ride(p,fromX,fromZ,dt,action);
+   p.railTurn=damp(p.railTurn,p.rail?1:0,dt*13);
+   if(p.air>0)p.air+=PARK.offset(fromX,fromZ)-PARK.offset(p.x,p.z);
    p.air+=p.vy*dt;p.vy-=9.81*dt;
    if(p.air<=0){p.air=0;p.vy=0;action.finish()}
    const ground=H(p.x,p.z);
-   p.y=ground+p.air+.038;
+   p.y=ground+p.air+p.slide+.038;
+   slides.tick(dt,weather.depth,course?.park||course?.learn||course?.visit);
    const result=timer.move(clockStep,hypot(p.x-fromX,p.z-fromZ,ground-h),h,ground);
-   if(result)finishRun(result)
+   if(result)finishRun(result);else standOnBelt()
    
  }
  function updateHUD(){
@@ -4908,29 +6784,41 @@ function launch(){
      nearLift=nearby&&nearby.d<62?nearby.index:-1;
      if(course?.carpet)nearLift=(course.learn||course.visit)&&along>course.length-18?A.boarding.find(q=>q.name===course.carpet).index:-1;
      if(timer.racing||course===A.spike.low&&along>course.length-230||course?.tour&&along>course.length-160)nearLift=-1;
-     $('prompt').hidden=nearLift<0;
+     $('enterOutpost').hidden=!atOutpost();
+     $('enterOutpost').textContent=(touch?'':'F  ·  ')+'Enter Outpost';
+     $('prompt').hidden=nearLift<0&&!lapAgain();
+     if(lapAgain())$('prompt').textContent=(touch?'':'E  ·  ')+'Lap again';
      if(nearLift>=0)$('prompt').textContent=(touch?'':'E  ·  ')+'Ride '+ROUTES.lifts[nearLift].name;
-     $('loc').textContent=r?r.name||'Connector':M.cover(p.x,p.z)>.4?'Glades':'Open terrain';
+     $('loc').textContent=r?.park?r.name.replace('Revy Park · ',''):r?r.name||'Connector':M.cover(p.x,p.z)>.4?'Glades':'Open terrain';
      $('rating').className='dot '+(r?.difficulty||'wild');
      $('alt').textContent=round(p.y).toLocaleString('en-US')+' m';
-     $('tip').hidden=tipUntil<gameTime||nearLift>=0;
+     $('tip').hidden=tipUntil<gameTime||nearLift>=0||atOutpost()||lapAgain();
      fx.guides(course,along)
    }
    A.mini()
  }
  const direction=new V(),normal=new V(),right=new V(),matrix=new T.Matrix4(),eye=new V(),aim=new V();
  function render(dt){
+   if(modal==='food'){
+     room.update(dt,innerWidth/innerHeight,innerHeight>=innerWidth);
+     renderer.render(room.scene,room.camera);return
+   }
    const {x,y,z,angle:a}=p,menu=mode==='home',lifting=mode==='lift',portrait=camera.aspect<=.8;
-   M.update(x,z);F.update(x,z);L.update(gameTime,x,z);resort(x,z);finishZone(x,z);
-   const finishing=modal==='finish',first=!menu&&!finishing&&cam===1&&!action.active&&!action.falling;
-   actors.forEach((r,i)=>{r.visible=i===board&&!first&&(!lifting||ROUTES.lifts[ride].type==='carpet')});
+   M.update(x,z);F.update(x,z);L.update(gameTime,x,z);resort(x,z);finishZone(x,z);parkArt(x,z);slides.draw(dt);
+   const finishing=modal==='finish',first=!menu&&!finishing&&cam===1&&!action.falling;
+   actors.forEach((r,i)=>{
+     r.visible=i===board&&(!first||!!action.grabbing)&&(!lifting||ROUTES.lifts[ride].type==='carpet');
+     if(i===board)r.eyeView(first)
+   });
    const avatar=actors[board];
    const hx=(H(x+1,z)-H(x-1,z))*.5,hz=(H(x,z+1)-H(x,z-1))*.5;
-   normal.set(-hx,1,-hz).normalize();direction.set(sin(a),0,-cos(a));
+   const level=1-clamp(p.air*.58);
+   normal.set(-hx*level,1,-hz*level).normalize();direction.set(sin(a),0,-cos(a));
    right.crossVectors(direction,normal).normalize();direction.crossVectors(normal,right);
    matrix.makeBasis(right,normal,direction.negate());
-   avatar.position.set(x,y-(lifting?0:.105*size*weather.depth*(1-clamp(p.air*3))),z);avatar.quaternion.setFromRotationMatrix(matrix);
+   avatar.position.set(x,y-(lifting?0:.105*size*weather.depth*(p.rail?0:1-clamp(p.air*3))),z);avatar.quaternion.setFromRotationMatrix(matrix);
    avatar.preview=menu;action.pose(avatar,gameTime);
+   if(p.railTurn>.001)avatar.rotateY(p.railTurn*(board?1.34:1.49));
    if(!drag)camYaw=damp(camYaw,0,dt*3);
    let fov=61;
    if(finishing){
@@ -4956,7 +6844,7 @@ function launch(){
      let fall=(H(x+dx*13,z+dz*13)-H(x,z))/13;
      camPitch=damp(camPitch,clamp(fall,-.83,.5),dt*5.5);
      fov=(first?76:cam===2?66:59)+v*.27;
-     eye.set(x-back*dx,y+(first?1.53*size:cam===2?4.55:1.12+.89*size)-min(p.air*.39,.9)-camPitch*back*.85,z-back*dz);
+     eye.set(x-back*dx,y+(first?1.53*size:cam===2?4.55:1.12+.89*size)-(first?0:min(p.air*.39,.9))-camPitch*back*.85,z-back*dz);
      eye.y=max(eye.y,H(eye.x,eye.z)+1.22*size);
      let look=first?14:cam===2?4:2.5;
      aim.set(x+dx*look,y+(first?1.1:.98)*size-min(p.air*.25,.6)+camPitch*look,z+dz*look)
@@ -4965,8 +6853,11 @@ function launch(){
    if(menu&&!portrait)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*.125,-innerHeight*.023,innerWidth,innerHeight);
    else if(finishing)camera.setViewOffset(innerWidth,innerHeight,portrait?0:-innerWidth*.217,portrait?innerHeight*.21:0,innerWidth,innerHeight);
    else camera.updateProjectionMatrix();
-   camera.lookAt(aim);if(!menu&&!lifting)camera.rotateZ(-p.carve*(first?.075:.027)+action.shake*.073*sin(gameTime*49));
-   M.sky.position.copy(eye);
+   camera.lookAt(aim);
+   if(first&&action.active)action.goggles(camera,avatar);
+   if(!menu&&!lifting)camera.rotateZ(-p.carve*(first?.075:.027)+action.shake*.073*sin(gameTime*49));
+   if(first&&avatar.visible)avatar.viewLimbs(camera,action.grabbing);
+   M.sky.position.copy(camera.position);
    sun.target.position.set(x,H(x,z),z);sun.position.copy(sun.target.position).addScaledVector(sunVec,112);
    weather.update(dt);
    if(mode==='ski'&&dt>0)fx.update(dt,board,weather.depth,avatar);
@@ -4982,7 +6873,7 @@ function launch(){
        let sub=Math.max(1,Math.ceil(dt*60-1e-6));
        // Use actual active frame duration even on slower devices. Pauses
        // and background tabs stop the clock, braking and crashes do not.
-       for(let j=0;j<sub&&!modal;j++)ski(dt/sub,max(0,real)/sub);
+       for(let j=0;j<sub&&!modal&&mode==='ski';j++)ski(dt/sub,max(0,real)/sub);
        const speed=String(round(p.speed*3.6));
        if($('speed').textContent!==speed)$('speed').textContent=speed
      }else if(mode==='lift')stepLift(dt);
@@ -4991,12 +6882,13 @@ function launch(){
      if(frame>8&&real>.037)lowFrames+=real>.07?3:1;else lowFrames=max(0,lowFrames-1);
      if(lowFrames>15&&dpr>.77){dpr=max(.75,dpr*.8);resize();lowFrames=0}
    }
-   sound.update(p,modal?'pause':mode,weather.depth,board,mode==='lift'?ROUTES.lifts[ride].type:'',action.falling);
+   if(modal==='food'&&!document.hidden)render(dt);
+   sound.update(p,modal==='food'?'food':modal?'pause':mode,weather.depth,board,mode==='lift'?ROUTES.lifts[ride].type:'',action.falling);
    requestAnimationFrame(step)
  }
  $('quality').textContent=(DEM.modelled?'Modeled slopes':'Terrain tiles')+' · '+(CANOPY.worldCover?'ESA forest cover':'Estimated forest');
  $('sourceStatus').textContent='In use now · '+$('quality').textContent;
- $('dataText').textContent=(DEM.note||'')+' '+(CANOPY.note||'')+' Individual trees, piste widths, gates, buildings and lift equipment are simulated. Lift rides are accelerated.';
+ $('dataText').textContent=(DEM.note||'')+' '+(CANOPY.note||'')+' Individual trees, piste widths, gates, buildings, lift equipment, park features and snow slides are simulated. Lift rides are accelerated.';
  $('dataRefs').innerHTML='Runs from <a href="https://openskidata.org/#license" target="_blank" rel="noopener">OpenSkiData / OpenSkiMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. '+(ROUTES.note||'')+" Additional data from Skimap.org, Who’s On First and © Mapterhorn."+(CANOPY.worldCover?' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">WorldCover license</a>.':'');
  window.addEventListener('resize',resize);resize();
  home();render(.016);$('load').hidden=true;requestAnimationFrame(step);
