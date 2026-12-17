@@ -110,15 +110,15 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #finish #again{padding:12px;width:100%}
 @media(max-width:560px){#lap{top:74px;font-size:12px;padding:8px;min-width:135px}}
 #weather{position:relative;display:flex;align-items:center}
-#weatherButton{display:none;gap:7px;font-size:14px;font-weight:700;padding:0 14px;width:auto;border-radius:30px}
+#weatherButton{display:none;gap:8px;font-size:14px;font-weight:700;padding:0 15px;width:auto;border-radius:30px}
 #weatherGlyph{display:flex;align-items:center;color:#fff}
 #weatherGlyph .wxLabel{display:none}
-#weatherOptions{--amount:0%;background:#0c233ad9;border-radius:13px;width:352px;padding:2px 0 0}
-#weatherLabels{display:grid;grid-template-columns:repeat(4,1fr)}
-#weatherLabels button{padding:9px 0 1px;white-space:nowrap;border-radius:8px;display:flex;flex-direction:column;gap:4px;color:#d7e3f2;font-size:13px;font-weight:600}
-#weatherLabels button[aria-pressed=true]{color:white;font-weight:800}
+#weatherOptions{--amount:0%;background:#0b2139e8;border-radius:16px;width:416px;padding:5px 13px 2px}
+#weatherLabels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#weatherLabels button{padding:7px 0 1px;white-space:nowrap;min-width:0;border-radius:8px;display:flex;flex-direction:column;gap:5px;color:#d7e3f2;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#weatherLabels button[aria-pressed=true]{color:white;font-weight:700}
 #weatherLabels button[aria-pressed=true] svg{color:#ff774c}
-#weatherLabels button:hover{background:none;color:white}
+#weatherLabels button:hover{background:#ffffff0d;color:white}
 .wxLine{height:29px;position:relative;margin:0 12.5%}
 .wxLine:before{position:absolute;content:"";top:13px;left:0;right:0;border-radius:4px;height:3px;background:linear-gradient(to right,var(--red) var(--amount),#93a9bd var(--amount))}
 .wxLine i{position:absolute;left:var(--x);height:7px;width:7px;margin-left:-3.5px;top:11px;border-radius:50%;background:#e6edf6;pointer-events:none}
@@ -127,9 +127,12 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #conditions::-moz-range-thumb{background:var(--red);width:12px;height:12px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px #00153377}
 #conditions::-moz-range-track{background:transparent}
 #top{align-items:flex-start}#progress{top:max(132px,14vh)}
+#top.riding #weatherButton{display:inline-flex}
+#top.riding #weatherOptions{display:none;position:fixed;top:calc(clamp(16px,3vw,40px) + 55px);right:var(--pad);width:min(416px,100vw - var(--pad) * 2)}
+#top.riding #weatherOptions.show{display:block}
 @media(max-width:1010px),(max-height:620px){
  #weatherButton{display:inline-flex}
- #weatherOptions{display:none;position:fixed;top:calc(clamp(16px,3vw,40px) + 52px);right:var(--pad);width:min(352px,100vw - var(--pad) * 2)}
+ #weatherOptions{display:none;position:fixed;top:calc(clamp(16px,3vw,40px) + 55px);right:var(--pad);width:min(416px,100vw - var(--pad) * 2)}
  #weatherOptions.show{display:block}
  #progress{top:23%}
 }
@@ -154,6 +157,56 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 @media(max-height:745px) and (min-width:781px) and (orientation:landscape){h1{font-size:14.2vh}}
 @media(max-height:705px) and (orientation:portrait){#riderSize button{padding:7px 0}#choose button{padding:6px}#selection .start{height:45px}h1{font-size:16vw}}
 @media(max-width:360px){#touch button{min-width:54px}#touch>div{gap:5px}}
+#top.riding .round{background:#0b233bd9;box-shadow:0 2px 12px #00142313}
+#top.riding .round:hover,#weatherButton[aria-expanded=true]{background:#102f4e}
+#switchRider{gap:8px;font-size:14px;font-weight:700;border-radius:24px;padding:0 15px;width:auto}
+#weatherButton::after,#switchRider::after{content:"";border:solid #e5f2ff;border-width:0 2px 2px 0;width:5px;height:5px;transform:translateY(-1px) rotate(45deg);margin-left:3px}
+#weatherButton[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#top.riding #weatherGlyph{color:#ffd2ad}
+#overlay.changing{place-items:center end;padding:var(--pad);backdrop-filter:none;background:linear-gradient(90deg,transparent 51%,#06152638)}
+#outfit{width:min(380px,100%);padding:25px;border:1px solid #ffffff38;background:#0e263ef2;backdrop-filter:blur(16px);box-shadow:0 16px 52px #04101f33}
+#outfit h2{font-size:34px;letter-spacing:.01em}
+#outfit .start{margin:16px 0 0;height:50px;font-size:22px}
+#outfit .caption{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#b3cadf;margin:15px 0 8px;display:block}
+#outfit #choose button{padding:10px 4px;font-size:14px}
+#outfit #choose svg{width:20px;height:20px}
+#outfit #riderSize button{font-size:13px}
+@media(max-width:880px){
+ #top #switchRider,#top.riding #weatherButton{width:40px;padding:0}
+ #switchRider::after,#riderName,#top.riding #weatherButton::after,#top.riding #weatherName{display:none}
+ #overlay.changing{place-items:end center;background:linear-gradient(180deg,transparent 30%,#07172c50);padding:12px}
+ #outfit{padding:18px}
+ #outfit h2{font-size:28px;margin:0 0 8px}
+ #outfit .caption{margin:10px 0 5px}
+ #outfit .close{top:11px;right:12px}
+}
+@media(max-width:780px){
+ #top #switchRider,#top.riding #weatherButton{width:38px}
+ #weatherButton::after{display:none}
+ #weatherOptions{padding-left:10px;padding-right:10px}
+ #badge{max-width:calc(100vw - var(--pad) * 2 - 181px)}
+}
+@media(max-width:420px){
+ #weatherLabels button{font-size:11px}
+ #weatherOptions{padding-left:12px;padding-right:12px}
+ #links{gap:4px}
+ #links button{font-size:12px}
+}
+@media(max-width:360px){
+ #weatherLabels button{font-size:10px}
+ #links button{font-size:11px}
+ #top.riding{gap:4px}
+ #badge{max-width:calc(100vw - var(--pad) * 2 - 170px);padding-inline:8px;gap:6px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #overlay.changing{place-items:center end}
+ #outfit{width:min(48vw,350px);padding:16px}
+ #outfit h2{font-size:26px;margin:2px 0 12px}
+ #outfit .caption{display:none}
+ #outfit #riderSize button{font-size:12px}
+ #outfit #choose button{font-size:13px}
+ #outfit .start{height:40px;margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -167,6 +220,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
   <div class="wxLine"><i style="--x:0%"></i><i style="--x:33.333%"></i><i style="--x:66.667%"></i><i style="--x:100%"></i><input type="range" id="conditions" aria-label="Weather" min="0" max="3" step="1" value="0" aria-valuetext="Sunny"></div>
 </div>
 </div>
+<button id="switchRider" class="round" data-icon="person" aria-label="Change rider" title="Change rider (G)" hidden><span id="riderName">Adult</span></button>
 <button id="pause" class="round" title="Pause (Esc)" aria-label="Pause" data-icon="pause" hidden></button>
 <button id="audio" class="round" title="Turn on sound" aria-label="Turn on sound" data-icon="mute"></button>
 <button id="full" class="round" title="Fullscreen" aria-label="Fullscreen" data-icon="full"></button>
@@ -177,8 +231,8 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="launch">
 <h1><span>First</span> <span>Tracks</span></h1>
 <div id="selection">
-<div id="riderSize" role="group" aria-label="Rider size"><button class="active" id="adult" aria-pressed="true">Adult</button><button id="youth" aria-pressed="false">Youth</button><button id="child" aria-pressed="false">Child</button><button id="baby" aria-pressed="false">Baby</button></div>
-<div id="choose" role="group" aria-label="Equipment"><button class="active" id="ski" aria-pressed="true" data-icon="ski">Skis</button><button id="board" aria-pressed="false" data-icon="board">Snowboard</button></div>
+<div id="homeRider"><div id="riderSize" role="group" aria-label="Rider size"><button class="active" id="adult" aria-pressed="true">Adult</button><button id="youth" aria-pressed="false">Youth</button><button id="child" aria-pressed="false">Child</button><button id="baby" aria-pressed="false">Baby</button></div></div>
+<div id="homeGear"><div id="choose" role="group" aria-label="Equipment"><button class="active" id="ski" aria-pressed="true" data-icon="ski">Skis</button><button id="board" aria-pressed="false" data-icon="board">Snowboard</button></div></div>
 <button id="go" class="start" data-icon="play">Drop in</button>
 <button id="spawn" data-icon="pin" title="Change starting point"><b id="startName">Stoke Summit</b> <span class="elevation" id="startAlt"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button>
 </div></div>
@@ -195,7 +249,13 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="touch"><div class="airKeys"><button data-key="KeyZ" class="glass" aria-label="360 spin">360</button><button data-key="KeyX" class="glass" aria-label="Backflip">Back</button><button data-key="KeyV" class="glass" aria-label="Frontflip">Front</button></div><div><button data-key="ArrowLeft" class="glass" data-icon="left" aria-label="Left"></button><button data-key="ArrowRight" class="glass" data-icon="right" aria-label="Right"></button></div><div><button data-key="ArrowDown" class="glass">Brake</button><button data-key="Space" class="glass" id="jump">Jump</button></div></div>
 </div>
 <div id="overlay" class="screen" hidden>
-<section class="dialog" id="menu" hidden><h2>Paused</h2><button id="resume" class="start">Resume</button><button id="openMap" data-icon="map">Mountain map</button><button id="restart" data-icon="reset">Restart run</button><button id="camera" data-icon="camera">Switch camera</button><button id="how" data-icon="keys">Controls</button><button id="quit" data-icon="home">Main menu</button></section>
+<section class="dialog" id="menu" hidden><h2>Paused</h2><button id="resume" class="start">Resume</button><button id="gear" data-icon="person">Change rider</button><button id="openMap" data-icon="map">Mountain map</button><button id="restart" data-icon="reset">Restart run</button><button id="camera" data-icon="camera">Switch camera</button><button id="how" data-icon="keys">Controls</button><button id="quit" data-icon="home">Main menu</button></section>
+<section class="dialog" id="outfit" aria-labelledby="outfitTitle" hidden>
+<h2 id="outfitTitle">Change rider</h2>
+<span class="caption">Rider</span><div id="riderSlot"></div>
+<span class="caption">Equipment</span><div id="gearSlot"></div>
+<button id="keepRiding" class="start" data-icon="play">Resume</button>
+</section>
 <section class="dialog" id="finish" hidden><div class="brand">The Last Spike</div><h2>Village reached</h2><p id="summary"></p><button class="start" id="rideBack">Ride the gondola</button><button id="again">Another run</button></section>
 <section class="dialog" id="help" hidden><h2>Controls</h2><dl>
 <div><dt>Carve left or right</dt><dd><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></dd></div>
@@ -206,6 +266,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div><dt>Jump</dt><dd><kbd>Space</kbd></dd></div>
 <div><dt>Board or skip lift</dt><dd><kbd>E</kbd></dd></div>
 <div><dt>Weather</dt><dd><kbd>1</kbd> – <kbd>4</kbd></dd></div>
+<div><dt>Change rider and gear</dt><dd><kbd>G</kbd></dd></div>
 <div><dt>Change camera</dt><dd><kbd>C</kbd></dd></div>
 <div><dt>Mountain map</dt><dd><kbd>M</kbd></dd></div>
 <div><dt>Restart run</dt><dd><kbd>R</kbd></dd></div>
@@ -2375,6 +2436,7 @@ function effects(scene,M,A,p){
  // the toddler's wide wedge and short board.
  let scale=1,stance=.155,gearWidth=1;
  function setScale(size){
+   last=null;eddies.clear();
    scale=size;
    stance=size<.6?.119:.155*size;
    gearWidth=size<.6?.75:size
@@ -3156,6 +3218,7 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound) {
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+  person:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-1a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v1z"/>',
   mute:'<path d="m11 4-6 5H2v6h3l6 5Z M16 9l6 6m0-6-6 6"/>',
   sound:'<path d="m11 4-6 5H2v6h3l6 5Z M15 8q4 4 0 8 M18 5q7 7 0 14"/>',
   full:'<path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/>',pause:'<path stroke-width="4" d="M8 5v14m8-14v14"/>',
@@ -3198,9 +3261,10 @@ function launch(){
  function setRider(index){
    for(const rider of actors)size=rider.setAge(index);
    action.setScale(size);fx.setScale(size);
+   $('riderName').textContent=['Adult','Youth','Child','Baby'][index];
    sizes.forEach((id,i)=>{$(id).classList.toggle('active',i===index);$(id).setAttribute('aria-pressed',String(i===index))})
  }
- sizes.forEach((id,i)=>$(id).onclick=()=>setRider(i));setRider(0);
+ sizes.forEach((id,i)=>$(id).onclick=()=>{setRider(i);previewGear()});setRider(0);
  let mode='home',board=0,start=A.stoke,modal='',returnTo='',ride=-1,traveled=0,nearLift=-1;
  let course,along=0,gameTime=0,frame=0,tipUntil=0,cam=0,camAngle=0,camPitch=0,camYaw=0,manual=0,stick=0,drag=null,dragBoost=false;
  let lapStart=0,topSpeed=0;
@@ -3221,11 +3285,18 @@ function launch(){
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('full').hidden=true}};
  function clearKeys(){activeKeys.clear();stick=0;drag=null;dragBoost=false;document.querySelectorAll('.down').forEach(b=>b.classList.remove('down'))}
  function open(id='',back=''){
+   if(modal==='outfit'||id==='outfit'){
+     const changing=id==='outfit';
+     $(changing?'riderSlot':'homeRider').append($('riderSize'));
+     $(changing?'gearSlot':'homeGear').append($('choose'));
+     $('overlay').classList.toggle('changing',changing)
+   }
    if(modal&&!id)last=0;
    clearKeys();weather.expand(false);document.activeElement?.blur();modal=id;returnTo=back;
    $('overlay').hidden=!id;$('top').hidden=!!id;
    for(let el of $('overlay').children)el.hidden=id!==el.id;
-   if(id==='atlas')A.open(start)
+   if(id==='atlas')A.open(start);
+   if(id==='outfit')previewGear()
  }
  for(const dlg of document.querySelectorAll('.dialog')){
    const close=document.createElement('button');close.className='close round';close.setAttribute('aria-label','Close');close.innerHTML=icon('close');
@@ -3239,13 +3310,23 @@ function launch(){
  function cameraSwitch(){cam=(cam+1)%3;notify(names[cam],1.6)}
  $('camera').onclick=()=>{open();cameraSwitch()};
  function equip(v){
+   if(board!==v)fx.setScale(size);
    board=v;
    for(let i=0;i<2;i++){
      let b=$(i?'board':'ski');b.classList.toggle('active',i===v);b.setAttribute('aria-pressed',String(i===v))
    }
  }
- $('ski').onclick=()=>equip(0);$('board').onclick=()=>equip(1);
+ function previewGear(){
+   if(modal!=='outfit')return;
+   const previous=cam;
+   cam=0;render(0);cam=previous
+ }
+ $('ski').onclick=()=>{equip(0);previewGear()};$('board').onclick=()=>{equip(1);previewGear()};
+ $('gear').onclick=()=>open('outfit','menu');
+ $('switchRider').onclick=()=>open('outfit');
+ $('keepRiding').onclick=()=>open();
  function hud(){
+   $('top').classList.toggle('riding',mode!=='home');$('switchRider').hidden=mode==='home';
    $('home').hidden=mode!=='home';$('hud').hidden=$('pause').hidden=mode==='home';$('progress').hidden=mode!=='lift';
    $('velocity').hidden=mode!=='ski';$('touch').hidden=mode!=='ski';$('lap').hidden=true;$('tip').hidden=$('prompt').hidden=true;
  }
@@ -3308,6 +3389,10 @@ function launch(){
  function jump(type){if(mode==='ski')action.pop(type)}
  function down(k){
    if(k==='Escape'){open(modal?returnTo:mode==='home'?'':'menu');return}
+   if(k==='KeyG'&&mode!=='home'&&(!modal||modal==='menu'||modal==='outfit')){
+     if(modal==='outfit')open();else open('outfit',modal);
+     return
+   }
    if(k==='KeyM'){if(modal==='atlas')open(returnTo);else open('atlas',modal);return}
    if(modal)return;
    if(/^Digit[1-4]$/.test(k)){weather.set(+k.slice(-1)-1);return}
@@ -3469,7 +3554,7 @@ function launch(){
    M.sky.position.copy(eye);
    sun.target.position.set(x,H(x,z),z);sun.position.copy(sun.target.position).addScaledVector(sunVec,112);
    weather.update(dt);
-   if(mode==='ski')fx.update(dt,board,weather.depth,avatar);
+   if(mode==='ski'&&dt>0)fx.update(dt,board,weather.depth,avatar);
    renderer.render(scene,camera)
  }
  function step(now){
