@@ -51,8 +51,9 @@ h1 span{display:block;color:white}h1 span:last-child{margin-left:-.13em}
 .glass{background:#0b1f34c9;border:1px solid #fff4;backdrop-filter:blur(14px);border-radius:11px;box-shadow:0 4px 22px #0c1e3015}
 #lineControls{position:absolute;left:var(--pad);top:var(--bar-top);display:flex;gap:9px;align-items:center;max-width:calc(100vw - 2 * var(--pad) - 477px)}
 #badge{height:44px;padding:0 16px;font-weight:700;min-width:0;justify-content:start}
-#autoDrive{height:44px;flex:none;padding:0 13px;font-size:14px;font-weight:700}
-#autoDrive:hover{background:#112c49e6}
+#points{height:44px;flex:none;padding:0 13px;gap:8px;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+#points:hover{background:#112c49e6}
+#points svg,#finishScores svg{color:#ffc475;width:18px;height:18px}
 .drive i{display:block;position:relative;width:34px;height:20px;background:#5f7389;border:1px solid #ffffff50;border-radius:99px;transition:background .15s}
 .drive i:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 4px #1235}
 .drive[aria-checked=true] i{background:var(--red)}
@@ -72,7 +73,6 @@ h1 span{display:block;color:white}h1 span:last-child{margin-left:-.13em}
 #prompt{background:var(--red);font-weight:800;border-radius:9px;box-shadow:0 2px 10px #071f3844}#prompt:hover{background:#f34016}
 #progress{position:absolute;left:50%;top:11%;width:min(340px,65vw);transform:translateX(-50%);display:grid;text-align:center;gap:8px;padding:12px 18px}
 #progress progress{width:100%;accent-color:var(--red);height:7px}
-#points{position:absolute;left:var(--pad);bottom:calc(5vh + 84px);font-weight:800;padding:8px 14px;font-size:15px}
 #touch{display:none;position:absolute;bottom:var(--touch-bottom);left:var(--touch-x);right:var(--touch-x);justify-content:space-between}
 #touch>div{display:flex;gap:10px}#touch button{height:62px;min-width:62px;font-size:14px;font-weight:bold;background:#10283abc}
 #touch button.down{background:var(--red)}#touch svg{width:29px;height:29px}
@@ -107,7 +107,6 @@ dd{margin:0}kbd{display:inline-block;padding:4px 7px;background:#ffffff14;border
  #touch{display:flex}
  #touch button{height:var(--key-h)}
  #readout{left:var(--touch-x);bottom:calc(var(--touch-bottom) + var(--key-h) + 14px);gap:10px;padding:8px 13px}
- #points{left:var(--touch-x);bottom:calc(var(--touch-bottom) + var(--key-h) + 79px);font-size:13px}
  #mini{bottom:calc(var(--touch-bottom) + var(--key-h) + 55px);right:var(--touch-x)}
  #mini canvas{width:107px}
  #tip,#prompt{bottom:calc(var(--touch-bottom) + 236px);max-width:84vw}
@@ -160,12 +159,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #top.riding #weatherButton{display:inline-flex}
 #top.riding #weatherOptions{display:none;position:fixed;top:calc(var(--bar-top) + 55px);right:var(--pad);width:min(416px,100vw - var(--pad) * 2)}
 #top.riding #weatherOptions.show{display:block}
-@media(max-width:1010px),(max-height:620px){
- #weatherButton{display:inline-flex}
- #weatherOptions{display:none;position:fixed;top:calc(var(--bar-top) + 55px);right:var(--pad);width:min(416px,100vw - var(--pad) * 2)}
- #weatherOptions.show{display:block}
- #progress{top:23%}
-}
+@media(max-width:1010px),(max-height:620px){#progress{top:23%}}
 @media(max-width:780px){
  #top #weatherButton{width:38px;padding:0}#weatherName{display:none}
  #weatherLabels button{font-size:12px}
@@ -257,7 +251,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 @media(max-width:780px){
  #lineControls{max-width:calc(100vw - 2 * var(--pad) - 181px);gap:6px}
  #badge{height:38px}
- #autoDrive{height:38px;font-size:12px;padding:0 11px;gap:9px}
+ #points{height:38px;font-size:13px;padding:0 11px;gap:7px}
 }
 @media(max-width:580px){
  #lineControls{flex-direction:column;align-items:start}
@@ -267,7 +261,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 }
 @media(max-width:360px){
  #lineControls{max-width:calc(100vw - 2 * var(--pad) - 169px)}
- #autoDrive{height:34px;padding:0 8px;gap:6px;font-size:11px}
+ #points{padding:0 8px;gap:6px;font-size:12px}
  #badge{padding:6px}
  #loc{font-size:12px}
 }
@@ -290,7 +284,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
  #lineControls{flex-direction:row;align-items:center}
 }
 @media(max-height:570px) and (min-width:761px) and (any-pointer:fine) and (not (any-pointer:coarse)){
- #mini{bottom:125px}#points{bottom:160px}#readout{bottom:95px}
+ #mini{bottom:125px}#readout{bottom:95px}
 }
 @media(max-height:365px) and (orientation:landscape){
  #home .brand{display:none}
@@ -321,6 +315,74 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
  #byline a{height:36px}
  #launch{bottom:max(83px,var(--safe-bottom) + 79px)}
 }
+/* Share the same four weather choices between the start panel and the in-run popover. */
+#top:not(.riding) #weather{display:none}
+#homeWeather{margin-bottom:9px;container-type:inline-size}
+#homeWeather #weatherOptions{width:100%;border-radius:9px;padding:3px 14px 0;background:#081c30c9}
+#homeWeather #weatherLabels button{font-size:clamp(10px,3.65cqw,13px);gap:3px;padding:5px 0 1px}
+#homeWeather #weatherLabels svg{width:19px;height:19px}
+#homeWeather .wxLine,#homeWeather #conditions{height:25px}
+#homeWeather .wxLine::before{top:11px}
+@media(min-height:571px) and (max-height:740px) and (min-aspect-ratio:4/5){
+ #launch h1{font-size:min(12vw,14vh)}
+ #selection #riderSize button,#selection #choose button{padding-block:7px}
+ #selection .start{height:50px;margin:8px 0 2px}
+ #selection #spawn{padding-block:6px}
+}
+@media(max-height:705px) and (orientation:portrait),(max-height:365px) and (orientation:landscape){
+ #homeWeather .wxLine{display:none}
+ #homeWeather #weatherOptions{padding-block:4px}
+ #homeWeather #weatherLabels button{padding-block:4px}
+ #homeWeather #weatherLabels button[aria-pressed=true]{background:#ffffff24}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #homeWeather{margin-bottom:4px}
+ #homeWeather #weatherLabels button{font-size:10px}
+ #homeWeather #weatherLabels svg{width:16px;height:16px}
+}
+@media(max-height:445px) and (orientation:landscape){
+ #home .brand{display:none}
+ #launch{top:calc(44% - var(--safe-bottom) / 2);transform:translateY(-50%)}
+ #launch h1{font-size:min(8vw,12dvh);margin:0 0 .2em .08em}
+ #launch h1 span{display:inline;margin:0}
+}
+#finishScores{padding:11px 15px;font-weight:700}
+#leaderboard{display:grid;gap:16px;width:min(465px,100%);padding:24px;background:#102439fa;font-variant-numeric:tabular-nums}
+#leaderboard h2{font-size:clamp(23px,7.7vw,36px);margin:3px 40px 0 3px;line-height:1.1}
+#leaderboard header p{margin:8px 0 0;color:#bfd9f3;font-size:14px}
+#leaderboard header b{color:#ffc475}
+#scoreList,#shareScore{min-width:0}
+#scoreList{list-style:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;margin:0;padding:0;max-height:min(35dvh,320px);border-block:1px solid #ffffff25;scrollbar-width:thin}
+#scoreList li{display:flex;gap:10px;align-items:center;min-height:43px;padding:7px 5px;font-size:15px;font-weight:650}
+#scoreList li+li{border-top:1px solid #ffffff15}
+#scoreList small{width:24px;flex:none;color:#a4c5e4;text-align:center;font-size:13px}
+#scoreList li:first-child small{color:#ffc475}
+#scoreList span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoreList b{margin-left:auto;flex:none}
+#scoreList .mine{background:#29608f}
+#scoreList .empty{justify-content:center;text-align:center;color:#c2d9ee;min-height:72px;font-weight:500}
+#shareScore{display:grid;gap:7px}
+#shareScore label{font-size:14px;font-weight:700}
+#shareScore div{display:flex;gap:8px}
+#nickname{flex:1;min-width:0;background:#071829;border:1px solid #ffffff50;border-radius:8px;padding:9px 10px;font-size:16px;user-select:text;-webkit-user-select:text}
+#postScore{background:var(--red);border-radius:8px;padding:0 14px;height:44px;font-size:15px;font-weight:750}
+#postScore:hover{background:#ff673e}
+#postScore:disabled{background:#344b61;color:#c7d9ea;cursor:default}
+#scoreNote{color:#c2d9ee;font-size:13px;line-height:1.4}
+@media(max-width:480px){
+ #leaderboard{padding:18px 15px;gap:13px}
+ #leaderboard .close{right:12px;top:12px}
+ #postScore{font-size:14px;padding:0 10px}
+}
+@media(max-height:500px) and (min-width:520px){
+ #leaderboard{width:min(710px,100%);grid-template-columns:1fr 1fr;align-items:center;padding:17px;gap:12px 20px}
+ #leaderboard h2{font-size:24px;margin-right:0}
+ #leaderboard .close{top:10px;right:10px}
+ #scoreList{grid-column:2;grid-row:1/3;max-height:calc(88dvh - 78px);margin-top:42px}
+ #shareScore div{flex-wrap:wrap}
+ #nickname{flex-basis:114px}
+ #postScore{padding:0 9px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -345,6 +407,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="launch">
 <h1><span>First</span> <span>Tracks</span></h1>
 <div id="selection">
+<div id="homeWeather"></div>
 <div id="homeRider"><div id="riderSize" role="group" aria-label="Rider size"><button class="active" id="adult" aria-pressed="true">Adult</button><button id="youth" aria-pressed="false">Youth</button><button id="child" aria-pressed="false">Child</button><button id="baby" aria-pressed="false">Baby</button></div></div>
 <div id="homeGear"><div id="choose" role="group" aria-label="Equipment"><button class="active" id="ski" aria-pressed="true" data-icon="ski">Skis</button><button id="board" aria-pressed="false" data-icon="board">Snowboard</button></div></div>
 <button id="go" class="start" data-icon="play">Drop in</button>
@@ -359,14 +422,14 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="hud" class="screen" hidden>
 <div id="lineControls">
 <button class="glass" id="badge" title="Open map (M)"><i class="dot" id="rating"></i><span id="loc">Stoke</span></button>
-<button type="button" class="glass drive" id="autoDrive" role="switch" aria-label="Auto Drive" aria-checked="true" title="Toggle Auto Drive (T)">Auto Drive <i aria-hidden="true"></i></button>
+<button type="button" class="glass" id="points" data-icon="trophy" aria-haspopup="dialog" aria-controls="leaderboard" title="Leaderboard"><span id="pointTotal">0 pts</span></button>
 </div>
 <button id="mini" title="Mountain map (M)" aria-label="Open map"><canvas width="400" height="400" id="radar"></canvas></button>
 <div class="glass" id="readout"><div id="velocity"><span class="digits" id="speed">0</span> <span class="small">km/h</span></div><div id="altitude"><span id="alt"></span><span class="small">Elevation</span></div></div>
 <div id="tip" class="glass" hidden></div><button id="prompt" hidden></button>
 <div id="progress" class="glass" hidden><b id="liftName"></b><progress id="bar" value="0" max="1"></progress></div>
 <div id="lap" class="glass" hidden><span id="left"></span><progress id="runbar" max="1" value="0"></progress></div>
-<div id="stunt" role="status" hidden></div><span id="points" class="glass" hidden></span>
+<div id="stunt" role="status" hidden></div>
 <div id="touch"><div class="airKeys"><button data-key="KeyZ" class="glass" aria-label="360 spin">360</button><button data-key="KeyX" class="glass" aria-label="Backflip">Back</button><button data-key="KeyV" class="glass" aria-label="Frontflip">Front</button></div><div><button data-key="ArrowLeft" class="glass" data-icon="left" aria-label="Left"></button><button data-key="ArrowRight" class="glass" data-icon="right" aria-label="Right"></button></div><div><button data-key="ArrowDown" class="glass">Brake</button><button data-key="Space" class="glass" id="jump">Jump</button></div></div>
 </div>
 <div id="overlay" class="screen" hidden>
@@ -377,7 +440,16 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <span class="caption">Equipment</span><div id="gearSlot"></div>
 <button id="keepRiding" class="start" data-icon="play">Resume</button>
 </section>
-<section class="dialog" id="finish" hidden><div class="brand">The Last Spike</div><h2>Village reached</h2><p id="summary"></p><button class="start" id="rideBack">Ride the gondola</button><button id="again">Another run</button></section>
+<section class="dialog" id="finish" hidden><div class="brand">The Last Spike</div><h2>Village reached</h2><p id="summary"></p><button class="glass" data-icon="trophy" id="finishScores">Leaderboard</button><button class="start" id="rideBack">Ride the gondola</button><button id="again">Another run</button></section>
+<section class="dialog" id="leaderboard" role="dialog" aria-modal="true" aria-labelledby="scoreTitle" hidden>
+ <header><h2 id="scoreTitle">Leaderboard</h2><p>Personal best · <b id="localBest">0 pts</b></p></header>
+ <ol id="scoreList" aria-label="Top trick scores" tabindex="0"></ol>
+ <form id="shareScore">
+  <label for="nickname">Public nickname</label>
+  <div><input type="text" id="nickname" placeholder="Nickname" maxlength="16" required autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="scoreNote"><button type="submit" id="postScore">Post score</button></div>
+  <p id="scoreNote" role="status"></p>
+ </form>
+</section>
 <section class="dialog" id="help" hidden><h2>Controls</h2><dl>
 <div><dt>Carve left or right</dt><dd><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></dd></div>
 <div><dt>Tuck or push</dt><dd><kbd>W</kbd> <kbd>↑</kbd></dd></div>
@@ -393,12 +465,14 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div><dt>Mountain map</dt><dd><kbd>M</kbd></dd></div>
 <div><dt>Restart run</dt><dd><kbd>R</kbd></dd></div>
 <div><dt>Pause or return</dt><dd><kbd>Esc</kbd></dd></div></dl>
-<p id="guide">Press a trick key on the snow to jump and rotate, or use it early in a jump. Land upright to score. Auto Drive follows the trail. Steer to override it briefly. Switch it off to hold your heading when you release the controls. Choose Summit to village on the map for a full descent. On touchscreens hold left or right to turn, or drag on the snow to steer and push. Tap the map to change runs or take a lift.</p></section>
+<p id="guide">Press a trick key on the snow to jump and rotate, or use it early in a jump. Land upright to score. Auto Drive follows the trail. Steer to override it briefly. Turn it off in Pause or press T to hold your heading. Tap the trophy to see the leaderboard. Choose Summit to village on the map for a full descent. On touchscreens hold left or right to turn, or drag on the snow to steer and push. Tap the map to change runs or take a lift.</p></section>
 <section class="dialog" id="info" hidden><h2>The terrain</h2>
 <p>Explore Mount Mackenzie in British Columbia. This independent game uses mapped winter trails and a scaled mountain landscape.</p>
 <p id="dataText"></p><p id="sourceStatus"></p>
 <p id="dataRefs"></p>
-<p>For play only. This map doesn’t show hazards, closures, current conditions or safe routes. See the <a href="https://www.revelstokemountainresort.com/discover/about/trail-maps/" target="_blank" rel="noopener">resort maps</a> for official information.</p></section>
+<p>For play only. This map doesn’t show hazards, closures, current conditions or safe routes. See the <a href="https://www.revelstokemountainresort.com/discover/about/trail-maps/" target="_blank" rel="noopener">resort maps</a> for official information.</p>
+<div id="privacy" hidden><label><input id="playStats" type="checkbox"> Count my playtime</label>
+<p>Ride Revy uses a random browser ID to count players and time on the snow for 90-day reports. You can turn it off here. Your nickname and score appear publicly only if you choose to post them.</p></div></section>
 <section class="dialog" id="atlas" hidden>
 <div id="mapPanel"><h2>Mountain map</h2><input type="search" id="filter" placeholder="Find a trail or lift" aria-label="Find a trail or lift"><div id="places"></div><div id="credits"><span id="quality"></span><br>Game only · © OpenStreetMap · OpenSkiData / ODbL</div></div>
 <div id="sheet"><canvas id="chart" aria-label="Select an area to ski. Drag to pan and scroll to zoom."></canvas>
@@ -2906,35 +2980,208 @@ function effects(scene,M,A,p){
  }
  return {update,reset,setScale,guides,obstacles,gates}
 }
-function makeAudio(){
- let context,wind,edge,muted=true;
- function toggle(){
-   if(!context){
-     context=new (window.AudioContext||window.webkitAudioContext)();
-     let buf=context.createBuffer(1,context.sampleRate*3,context.sampleRate),arr=buf.getChannelData(0);
-     for(let i=0;i<arr.length;i++)arr[i]=2*Math.random()-1;
-     function noise(type,freq){
-       const src=context.createBufferSource(),f=context.createBiquadFilter(),g=context.createGain();
-       src.buffer=buf;src.loop=true;f.type=type;f.frequency.value=freq;g.gain.value=0;
-       src.connect(f);f.connect(g);g.connect(context.destination);src.start();return g.gain
+// Two small source textures feed all of the spatial, continuously retuned voices.
+// Create them only in response to the player's Sound button, including on iOS.
+function makeAudio(obstacles=[]){
+ const {sin,cos,min,max,abs,sqrt,random}=Math;
+ let ctx,bus,windL,windR,rush,base,left,right,plume,cable,drive,white,grains;
+ let enabled=false,muting,quiet=false,last=-1,apex=0,tower=null,snow=0,deck=false,previous='';
+ let patch=0,previousLoad=0;
+ const towers=obstacles.filter(o=>o.kind==='tower');
+ const stations=obstacles.filter(o=>o.kind==='station');
+ function texture(grit){
+   const sr=ctx.sampleRate,buf=ctx.createBuffer(1,Math.floor(sr*(grit?3.37:4.83)),sr);
+   const data=buf.getChannelData(0);
+   // A bed of sliding snow with clusters of sharp, collapsing crystals.
+   let grain=0,load=.5,target=.5,until=0;
+   for(let i=0;i<data.length;i++){
+     let x=2*random()-1;
+     if(grit){
+       if(i>=until){until=i+sr*(.006+.051*random());target=.2+.6*random()}
+       load+=(target-load)*.009;
+       grain=random()<.0025?random():grain*.978;
+       x*=min(1,load*.67+grain*.78)
      }
-     wind=noise('lowpass',460);edge=noise('bandpass',1950)
+     data[i]=x
    }
-   context.resume();muted=!muted;return !muted
+   return buf
  }
- function update(p,quiet){
-   if(!context)return;
-   const v=quiet||muted?0:Math.min(1,p.speed/23);
-   wind.setTargetAtTime(v*.44,context.currentTime,.15);
-   edge.setTargetAtTime(p.air>.08?0:v*(.034+Math.abs(p.carve)*.131+p.brake*.19),context.currentTime,.08)
+ function filter(type,hz,q){
+   const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=hz;f.Q.value=q;return f
  }
- function hit(volume,landed){
-   if(!context||muted)return;
-   const t=context.currentTime,g=context.createGain(),o=context.createOscillator();
-   o.type=landed?'sine':'triangle';o.frequency.setValueAtTime(landed?115:160,t);o.frequency.exponentialRampToValueAtTime(41,t+.165);
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume*.36,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.23);
-   o.connect(g);g.connect(context.destination);o.start(t);o.stop(t+.25)
+ function output(g,pan){
+   if(!pan||!ctx.createStereoPanner){g.connect(bus);return}
+   const p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(bus)
  }
+ function layer(buf,type,hz,q,pan,rate){
+   const src=ctx.createBufferSource(),f=filter(type,hz,q),g=ctx.createGain();
+   src.buffer=buf;src.loop=true;src.playbackRate.value=rate;
+   g.gain.value=0;src.connect(f);f.connect(g);output(g,pan);
+   src.start(0,random()*buf.duration);
+   let level=-1,center=hz,speed=rate;
+   return (amp,freq,slew=.06,pitch)=>{
+     const now=ctx.currentTime;
+     if(abs(level-amp)>.001||(!amp&&level))g.gain.setTargetAtTime(level=amp,now,slew);
+     if(!amp)return;
+     if(abs(center-freq)>1)f.frequency.setTargetAtTime(center=freq,now,.075);
+     if(pitch&&abs(speed-pitch)>.004)src.playbackRate.setTargetAtTime(speed=pitch,now,.08)
+   }
+ }
+ function build(){
+   bus=ctx.createGain();bus.gain.value=0;
+   const hp=filter('highpass',43,-1),lim=ctx.createDynamicsCompressor();
+   lim.threshold.value=-12;lim.knee.value=8;lim.ratio.value=6;lim.attack.value=.003;lim.release.value=.16;
+   bus.connect(hp);hp.connect(lim);lim.connect(ctx.destination);
+   white=texture(false);grains=texture(true);
+   windL=layer(white,'lowpass',510,-2,-.86,.84);
+   windR=layer(white,'lowpass',425,-2,.86,.93);
+   rush=layer(white,'bandpass',780,.75,0,1);
+   base=layer(grains,'bandpass',430,1,0,1);
+   left=layer(grains,'bandpass',2800,1.15,-.62,1);
+   right=layer(grains,'bandpass',3100,1.15,.62,.91);
+   plume=layer(white,'lowpass',1000,-1,0,.90);
+   cable=layer(grains,'bandpass',470,3,0,.68);
+   drive=layer(white,'bandpass',122,15,0,.74);
+ }
+ function fade(off){
+   quiet=off;
+   bus.gain.setTargetAtTime(off?0:1,ctx.currentTime,off?.015:.08)
+ }
+ function toggle(){
+   if(!ctx){
+     const Context=window.AudioContext||window.webkitAudioContext;
+     if(!Context)return false;
+     try{ctx=new Context();build()}
+     catch{ctx?.close();ctx=null;return false}
+   }
+   clearTimeout(muting);enabled=!enabled;
+   if(enabled){ctx.resume().catch(()=>{});last=-1}
+   else muting=setTimeout(()=>{if(!enabled)ctx.suspend().catch(()=>{})},155);
+   fade(!enabled||document.hidden);
+   return enabled
+ }
+ // Natural impacts combine a short resonating body with a much longer
+ // displaced-snow tail. Each strike samples a new section of the source.
+ function strike(hz,amp,decay,pan=0,delay=0,kind='noise'){
+   const t=ctx.currentTime+delay,tone=kind==='tone';
+   const src=tone?ctx.createOscillator():ctx.createBufferSource(),g=ctx.createGain();
+   hz*=.94+.12*random();
+   if(tone){
+     src.frequency.setValueAtTime(hz,t);
+     src.frequency.exponentialRampToValueAtTime(hz*(hz<180?.72:.965),t+decay*.55);
+     src.connect(g)
+   }else{
+     const f=filter('bandpass',hz,kind==='grit'?1.2:.68);
+     src.buffer=kind==='grit'?grains:white;
+     src.connect(f);f.connect(g);
+     f.frequency.setValueAtTime(hz,t);
+     f.frequency.exponentialRampToValueAtTime(hz*.47,t+decay)
+   }
+   g.gain.setValueAtTime(0,t);
+   g.gain.linearRampToValueAtTime(amp,t+(tone?.002:decay*.053));
+   g.gain.exponentialRampToValueAtTime(.00001,t+decay);
+   output(g,pan);
+   if(tone)src.start(t);else src.start(t,random()*(src.buffer.duration-decay-.05));
+   src.stop(t+decay+.01)
+ }
+ function contact(land,strength){
+   const a=(land?1:.48)*strength;
+   strike(deck?96:135,a*.16,.22,0,0,'tone');
+   strike(deck?345:510,a*.70,.21,-.18);
+   strike(3100-1800*snow,a*(.46-.31*snow),.24,.26,.006,'grit');
+   if(!deck)strike(680,.25*a,.14,.43,.013+.021*random());
+   strike(1040-390*snow,a*(.34+.42*snow),.53+.38*snow,-.12,.018)
+ }
+ function hit(power,kind,side){
+   if(!enabled||quiet)return;
+   const pan=-side*.65,metal=kind==='tower'||kind==='station';
+   if(kind==='gate'){
+     strike(2860,.29,.22,pan,0,'grit');strike(430,.049,.12,pan,.013,'tone');return
+   }
+   strike(235,power*.96,.31,pan);
+   strike(107,power*.23,.22,pan,0,'tone');
+   strike(metal?1880:1030,power*.56,.16,pan,.004);
+   if(metal||kind==='sign'){
+     strike(metal?648:378,power*.064,.41,pan,.006,'tone');
+     strike(metal?1580:960,power*.023,.29,pan,.01,'tone')
+   }else strike(3950,.58*power,.28,pan,.008,'grit');
+   strike(1460-660*snow,power*.56,.85,-pan,.076)
+ }
+ function near(list,p,limit){
+   let d=limit*limit,at=null;
+   for(const o of list){
+     const r=(o.x-p.x)**2+(o.z-p.z)**2;
+     if(r<d){d=r;at=o}
+   }
+   return at
+ }
+ function rollers(volume){
+   // Paired wheel banks under the grip as it crosses an actual tower.
+   for(const delay of [0,.039,.135,.176]){
+     const amp=volume*(.78+.22*random());
+     strike(425,.43*amp,.15,.22,delay);
+     strike(139,.08*amp,.16,-.14,delay,'tone')
+   }
+   strike(713,.024*volume,.39,-.19,.175,'tone')
+ }
+ function update(p,mode,depth=0,board=0,lift='',falling=false){
+   if(!enabled)return;
+   const off=mode==='pause'||document.hidden;
+   if(off!==quiet)fade(off);
+   if(off)return;
+   const t=ctx.currentTime;
+   const skiing=mode==='ski',riding=mode==='lift',cabin=lift==='gondola',belt=lift==='carpet';
+   const air=skiing&&p.air>.035,landing=!air&&apex>0;
+   if(mode===previous&&air===!!apex&&t-last<.025)return;
+   last=t;snow=depth;deck=board;
+   const v=skiing?min(1,p.speed/25):0,turn=p.carve||0,brake=p.brake||0;
+   const load=min(1.2,abs(turn)*.82+brake+(falling?.8:0));
+   if(skiing&&previous==='ski'&&!falling){
+     if(air&&!apex)contact(false,.58+.35*v);
+     if(landing)contact(true,min(1,.29+.51*sqrt(apex)+v*.19))
+   }
+   apex=air?max(p.air,apex):0;
+   // Break up a loaded turn with short runs of edge chatter. In softer
+   // snow each small ridge gives way with a longer, less brittle crunch.
+   if(skiing&&!air&&v>.08&&!falling&&t>patch){
+     const power=sqrt(v)*(.33+load*.74+min(.38,max(0,load-previousLoad)*2));
+     const side=turn>.1?-.55:turn<-.1?.55:random()-.5;
+     const hz=(deck?1760:2390)*(1-.53*depth)*(.7+.61*random());
+     strike(hz,.36*power,.09+depth*.14,side,0,'grit');
+     strike(hz*.42,.16*power,.11+depth*.17,side,.015);
+     if(load>.36)strike(hz*1.3,.21*power,.11,-.5*side,.029+random()*.035,'grit');
+     patch=t+(.14+.48*random())/(.52+v*.57+load*.55)
+   }
+   previousLoad=load;
+   // Wind around the ears changes with heading, exposure and rider posture.
+   const gust=.81+.15*sin(t*1.7+p.angle)+.09*sin(t*.81)+.06*cos(t*4.28);
+   const wind=(.086+depth*.089+v*(air?.53:.39)*(1-.28*p.tuck))*gust*(cabin?.37:1);
+   const cross=sin(p.angle+t*.27)*.15+turn*.23,hz=340+v*560+depth*120;
+   windL(wind*(1-cross),hz*(gust+.17),.15);
+   windR(wind*(1+cross),hz*(1.12-.11*sin(t*2.51)),.15);
+   rush(wind*(.21+.18*v),710+120*gust+v*920,.14);
+   // Edge pressure shifts onto the outside ski. A single deck produces a
+   // lower, broader rub. Soft snow buries the edge beneath a plume of spray.
+   const slide=air?0:sqrt(v),hard=1-.81*depth,rate=.61+.57*v;
+   const grit=slide*hard*(.29+.42*load),edgeHz=(deck?1380:1770)+v*1390+load*500;
+   const pressure=turn*(deck?.22:.65),smooth=air?.014:.043;
+   base(slide*(.49+.29*load)*(1-.49*depth), (deck?255:363)+v*365,smooth,rate);
+   left(grit*(1+pressure),edgeHz,smooth,rate*.97);
+   right(grit*(1-pressure),edgeHz*1.13,smooth,rate*1.08);
+   plume(slide*(.06+.20*load+depth*(.29+.075*load)),1340-645*depth+214*v,air?.07:.105);
+   // Give the stations a distant motor hum when skiing underneath.
+   const station=near(stations,p,52);
+   const proximity=station?1-Math.hypot(station.x-p.x,station.z-p.z)/52:0;
+   const support=riding&&!belt?near(towers,p,11):null;
+   if(riding&&(previous!=='lift'||(support&&support!==tower))&&!belt)rollers(cabin?.65:.95);
+   tower=support;
+   cable((riding?.33:0)+.26*proximity,(belt?280:430)+21*sin(t*1.4),.11);
+   drive((riding?.68:0)+1.38*proximity,117+4*sin(t*.91),.15);
+   previous=mode
+ }
+ if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{
+   if(enabled&&document.hidden)fade(true)
+ });
  return {toggle,update,hit}
 }
 
@@ -3218,20 +3465,20 @@ function buildWeather(scene, mountain, sun, hemi, renderer) {
 </script>
 <script>
 /* Local space has +x to the rider's right and -z down the ski. */
-function makeFreestyle(p,forest,lifts,fx,notify,sound) {
+function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
   const {abs,min,max,sin,cos,hypot,atan2,PI}=Math;
   const clamp=x=>min(1,max(0,x)),ease=x=>x*x*(3-2*x);
   const obstacles=[...lifts.obstacles,...fx.obstacles];
   let trick=null,knock=0,sway=0,fall=0,cooldown=0,score=0,callout=0,slide=0,contacts=0;
   let scale=1;
-  const text=$('stunt'), total=$('points');
+  const text=$('stunt');
   function label(name,amount=0){
-    if(amount){score+=amount;total.textContent=score.toLocaleString('en-US')+' pts';total.hidden=false}
+    if(amount){score+=amount;onScore(score)}
     text.textContent=name+(amount?'  +'+amount:'');text.hidden=false;callout=1.55;
   }
   function reset(){
     trick=null;fall=knock=sway=slide=cooldown=callout=contacts=score=0;
-    text.hidden=total.hidden=true;
+    text.hidden=true;onScore(0);
   }
   function tick(dt){
     cooldown=max(0,cooldown-dt);callout-=dt;
@@ -3262,13 +3509,13 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound) {
   function finish(){
     if(!trick)return;
     if(trick.t<.94){wipe(trick.sign,'Missed landing',.82)}
-    else {label(trick.name+' landed',trick.value);sound.hit(.22,true)}
+    else label(trick.name+' landed',trick.value)
     trick=null
   }
-  function wipe(side,name,power){
+  function wipe(side,name,power,kind='snow'){
     trick=null;fall=1.18;sway=side;knock=power;slide=side;
     p.speed*=.43;cooldown=1.58;p.vy=min(0,p.vy);
-    label(name+' · Wipeout');sound.hit(power,false)
+    label(name+' · Wipeout');sound.hit(power,kind,side)
   }
   function pose(actor,time){
     const f=fall?ease(clamp((1.18-fall)/.25))*ease(clamp(fall/.43)):0;
@@ -3308,7 +3555,7 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound) {
     const side=Math.sign(nx*(-uz)+nz*ux)||Math.sign(turn)||1;
     if(hit.kind==='gate'){
       p.x=x+dx;p.z=z+dz;
-      if(!cooldown){p.speed*=.94;sway=side;knock=.14;cooldown=.34;sound.hit(.13,false)}
+      if(!cooldown){p.speed*=.94;sway=side;knock=.14;cooldown=.34;sound.hit(.13,'gate',side)}
       return false
     }
     // Keep tangential momentum. Add a small outward impulse so direct
@@ -3321,10 +3568,10 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound) {
     p.angle=atan2(vx,-vz);
     if(cooldown<=0){
       contacts++;
-      if(power>7.8)wipe(side,hit.kind==='tree'?'Tree hit':hit.kind==='sign'?'Sign hit':'Lift hit',min(1,power/16+.25));
+      if(power>7.8)wipe(side,hit.kind==='tree'?'Tree hit':hit.kind==='sign'?'Sign hit':'Lift hit',min(1,power/16+.25),hit.kind);
       else{
         p.speed*=max(.32,.93-.49*inward);
-        knock=min(.64,.12+power*.07);sway=side;cooldown=.72;sound.hit(knock,false);
+        knock=min(.64,.12+power*.07);sway=side;cooldown=.72;sound.hit(knock,hit.kind,side);
         if(power>2)label('Glancing hit')
       }
     }
@@ -3337,9 +3584,142 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound) {
 
 </script>
 <script>
+function makeLeaderboard(){
+  const endpoint='https://ride-revy-stats.luckybeech2048.chatgpt.site/scores';
+  const list=$('scoreList'),input=$('nickname'),post=$('postScore'),note=$('scoreNote');
+  const format=n=>n.toLocaleString('en-US')+' pts';
+  const storage='rideRevy.leaderboard.';
+  function read(k){try{return localStorage.getItem(storage+k)}catch{return null}}
+  function write(k,v){try{localStorage.setItem(storage+k,v)}catch{}}
+  let best=Number(read('best')),key=read('key'),version=0,saving=false;
+  if(!Number.isSafeInteger(best)||best<0)best=0;
+  input.value=read('name')||'';
+
+  function record(points){
+    const text=format(points);
+    $('pointTotal').textContent=text;
+    $('points').setAttribute('aria-label','Leaderboard · '+text);
+    if(points>best){best=points;write('best',best)}
+  }
+  function empty(text){
+    const li=document.createElement('li');
+    li.className='empty';li.textContent=text;list.replaceChildren(li)
+  }
+  function render(rows,namePosted,bestPosted){
+    list.replaceChildren();list.scrollTop=0;
+    if(!rows.length){empty('No scores yet. Be the first to land a trick!');return}
+    let rank=0;
+    for(const [i,row] of rows.slice(0,50).entries()){
+      const li=document.createElement('li'),pos=document.createElement('small');
+      const name=document.createElement('span'),total=document.createElement('b');
+      if(!i||row.points!==rows[i-1].points)rank=i+1;
+      pos.textContent=rank;name.textContent=row.name;total.textContent=format(row.points);
+      if(row.name===namePosted&&row.points===bestPosted){li.className='mine';namePosted=null}
+      li.append(pos,name,total);list.append(li)
+    }
+  }
+  async function request(entry){
+    const current=++version,controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),9000);
+    if(entry){saving=true;post.disabled=true;note.textContent='Posting…'}
+    else empty('Loading scores…');
+    try{
+      const options={credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal};
+      if(entry)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(entry)});
+      const response=await fetch(endpoint,options),result=await response.json();
+      if(current!==version)return;
+      if(!response.ok&&entry&&typeof result.error==='string'){note.textContent=result.error;return}
+      if(!response.ok||!Array.isArray(result.scores))throw Error('Invalid scores');
+      render(result.scores,entry?.name,result.best);
+      if(entry){
+        write('name',entry.name);
+        note.textContent='Rank #'+result.rank+' · '+format(result.best)+' on the leaderboard.'
+      }
+    }catch{
+      if(current!==version)return;
+      if(entry)note.textContent='Couldn’t post. Your best is still here. Try again.';
+      else empty('Leaderboard unavailable. Reopen to try again.')
+    }finally{
+      clearTimeout(timer);
+      if(entry){saving=false;post.disabled=!best}
+    }
+  }
+  function show(){
+    $('localBest').textContent=format(best);
+    list.focus?.({preventScroll:true});
+    if(saving)return;
+    post.disabled=!best;
+    note.textContent=best?'Post your best run under a nickname. No account needed.':'Land a spin or flip to post a score.';
+    return request()
+  }
+  $('shareScore').onsubmit=e=>{
+    e.preventDefault();
+    if(saving||!best)return;
+    const name=input.value.normalize('NFC').trim().replace(/ +/g,' ');
+    if(!/^[\p{L}\p{N} _-]{2,16}$/u.test(name)||!/[\p{L}\p{N}]/u.test(name)){
+      note.textContent='Use 2–16 letters, numbers, spaces, dashes or underscores.';
+      input.focus();return
+    }
+    // A private per-browser update key, separate from the playtime identifier.
+    if(!/^[0-9a-f]{32}$/.test(key)){
+      if(!window.crypto?.getRandomValues){note.textContent='Open riderevy.com to post your score.';return}
+      key=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+      write('key',key)
+    }
+    input.value=name;
+    return request({name,points:best,key})
+  };
+  return {record,show}
+}
+
+</script>
+<script>
+// Only the public game reports downhill play. Scores have their own unrelated key.
+(function(){
+ if(typeof location==='undefined'||!['https://riderevy.com','https://www.riderevy.com'].includes(location.origin))return;
+ document.getElementById('privacy').hidden=false;
+ const checkbox=document.getElementById('playStats');
+ const key='ride.player', opt='ride.noStats';
+ let player,visit,day,seconds=0,formatter;
+ function randomId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')}
+ function date(){
+   formatter??=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'});
+   const parts=Object.fromEntries(formatter.formatToParts(new Date()).map(x=>[x.type,x.value]));
+   return parts.year+'-'+parts.month+'-'+parts.day
+ }
+ const restricted=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
+ try{checkbox.checked=!restricted&&!localStorage.getItem(opt)}catch{checkbox.checked=false;return}
+ checkbox.disabled=restricted;
+ checkbox.onchange=()=>{
+   try{
+     if(checkbox.checked)localStorage.removeItem(opt);
+     else{localStorage.setItem(opt,'1');localStorage.removeItem(key);player=visit=null;seconds=0}
+   }catch{checkbox.checked=false}
+ };
+ window.reportRide=(name,delta)=>{
+   if(!checkbox.checked||restricted||localStorage.getItem(opt))return;
+   if(!player){
+     player=localStorage.getItem(key);
+     if(!/^[a-f0-9]{32}$/.test(player)){player=randomId();localStorage.setItem(key,player)}
+     visit=randomId()
+   }
+   const today=date();
+   if(day!==today){day=today;seconds=0}
+   if(name==='play_time')seconds+=delta;
+   // The latest value supersedes earlier reports, so a delayed request cannot inflate time.
+   fetch('https://ride-revy-stats.luckybeech2048.chatgpt.site/ride',{
+     method:'POST',body:[player,visit,day,seconds].join('.'),credentials:'omit',
+     keepalive:true,referrerPolicy:'no-referrer',redirect:'error'
+   }).catch(()=>{})
+ }
+})();
+
+</script>
+<script>
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+  trophy:'<path d="M6 3h12v5a6 6 0 0 1-12 0Zm0 2H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 14v4m-4 3h8m-7 0 3-3 3 3"/>',
   person:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-1a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v1z"/>',
   mute:'<path d="m11 4-6 5H2v6h3l6 5Z M16 9l6 6m0-6-6 6"/>',
   sound:'<path d="m11 4-6 5H2v6h3l6 5Z M15 8q4 4 0 8 M18 5q7 7 0 14"/>',
@@ -3376,9 +3756,9 @@ function launch(){
  const weather=buildWeather(scene,M,sun,hemi,renderer);
  const p={x:0,y:0,z:0,speed:0,angle:0,carve:0,air:0,vy:0,tuck:0,brake:0};
  const A=makeAtlas(M,p,select),F=buildForest(scene,H,M.cover,M.clearance),L=buildLifts(scene,ROUTES.lifts,H);
- const actors=[makeRider(false),makeRider(true)],fx=effects(scene,M,A,p),sound=makeAudio();
+ const actors=[makeRider(false),makeRider(true)],fx=effects(scene,M,A,p),sound=makeAudio(L.obstacles);
  scene.add(...actors);
- const action=makeFreestyle(p,F,L,fx,notify,sound);
+ const scores=makeLeaderboard(),action=makeFreestyle(p,F,L,fx,notify,sound,scores.record);
  const sizes=['adult','youth','child','baby'];let size=1;
  function setRider(index){
    for(const rider of actors)size=rider.setAge(index);
@@ -3390,12 +3770,36 @@ function launch(){
  let mode='home',board=0,start=A.stoke,modal='',returnTo='',ride=-1,traveled=0,nearLift=-1;
  let course,along=0,gameTime=0,frame=0,tipUntil=0,cam=0,camAngle=0,camPitch=0,camYaw=0,overrideTime=0,stick=0,drag=null,dragBoost=false;
  let lapStart=0,topSpeed=0,autoDrive=true;
+ // Measure visible downhill play, independent of frame rate and simulation steps.
+ let rideStarted=false,rideTick=null,playMs=0;
+ function report(name,seconds){
+   try{window.reportRide?.(name,seconds)}catch{} // Telemetry must never stop a run.
+ }
+ function trackRide(stop=false){
+   const active=!stop&&mode==='ski'&&!modal&&!document.hidden&&window.navigator?.onLine!==false;
+   if(!active&&rideTick===null)return;
+   const now=performance.now();
+   if(rideTick!==null){
+     const elapsed=now-rideTick;
+     if(elapsed>0&&elapsed<=1000)playMs+=elapsed; // Ignore suspended tabs and sleep.
+   }
+   rideTick=active?now:null;
+   if(active&&!rideStarted){rideStarted=true;report('ride_start',0)}
+   if(playMs>=15000||(!active&&playMs>=1000)){
+     const seconds=Math.floor(playMs/1000);
+     playMs-=seconds*1000;
+     report('play_time',seconds)
+   }
+ }
+ window.addEventListener('pagehide',()=>trackRide(true));
+ window.addEventListener('offline',()=>trackRide(true));
+ window.addEventListener('visibilitychange',()=>trackRide());
  function toggleDrive(){
    autoDrive=!autoDrive;overrideTime=0;
-   for(const key of ['autoDrive','pauseDrive'])$(key).setAttribute('aria-checked',String(autoDrive));
+   $('pauseDrive').setAttribute('aria-checked',String(autoDrive));
    notify(autoDrive?'Auto Drive on · Steer to override':'Auto Drive off · You steer',2.2)
  }
- $('autoDrive').onclick=$('pauseDrive').onclick=e=>{e?.currentTarget?.blur();toggleDrive()};
+ $('pauseDrive').onclick=e=>{e?.currentTarget?.blur();toggleDrive()};
  let activeKeys=new Set(),lowFrames=0,last=0;
  const canvas=$('game'),touch=matchMedia('(any-pointer:coarse), (pointer:coarse)').matches;
  let dpr=min(touch?1.22:1.65,devicePixelRatio,1960/innerWidth);
@@ -3426,8 +3830,11 @@ function launch(){
    }
    if(modal&&!id)last=0;
    clearKeys();weather.expand(false);document.activeElement?.blur();modal=id;returnTo=back;
+   trackRide();
    $('overlay').hidden=!id;$('top').hidden=!!id;
+   $('hud').inert=$('home').inert=!!id;
    for(let el of $('overlay').children)el.hidden=id!==el.id;
+   if(id==='leaderboard')scores.show();
    if(id==='atlas')A.open(start);
    if(id==='outfit')previewGear()
  }
@@ -3437,6 +3844,7 @@ function launch(){
  }
  $('overlay').onclick=e=>{if(e.target===$('overlay'))open(returnTo)};
  $('pause').onclick=()=>open('menu');$('resume').onclick=()=>open();
+ $('points').onclick=$('finishScores').onclick=()=>open('leaderboard',modal);
  $('controls').onclick=()=>open('help');$('how').onclick=()=>open('help','menu');$('about').onclick=()=>open('info');
  for(const id of ['map','spawn','badge','mini','openMap'])$(id).onclick=()=>open('atlas',modal);
  function notify(msg,t=3){$('tip').textContent=msg;tipUntil=gameTime+t}
@@ -3459,9 +3867,11 @@ function launch(){
  $('switchRider').onclick=()=>open('outfit');
  $('keepRiding').onclick=()=>open();
  function hud(){
+   trackRide();
+   $(mode==='home'?'homeWeather':'weather').append($('weatherOptions'));
    $('top').classList.toggle('riding',mode!=='home');$('switchRider').hidden=mode==='home';
    $('home').hidden=mode!=='home';$('hud').hidden=$('pause').hidden=mode==='home';$('progress').hidden=mode!=='lift';
-   $('autoDrive').hidden=$('pauseDrive').hidden=mode!=='ski';
+   $('points').hidden=$('pauseDrive').hidden=mode!=='ski';
    $('velocity').hidden=mode!=='ski';$('touch').hidden=mode!=='ski';$('lap').hidden=true;$('tip').hidden=$('prompt').hidden=true;
  }
  function locate(s){
@@ -3523,6 +3933,7 @@ function launch(){
  function jump(type){if(mode==='ski')action.pop(type)}
  function down(k){
    if(k==='Escape'){open(modal?returnTo:mode==='home'?'':'menu');return}
+   if(modal==='leaderboard')return;
    if(k==='KeyT'&&mode==='ski'&&(!modal||modal==='menu')){toggleDrive();return}
    if(k==='KeyG'&&mode!=='home'&&(!modal||modal==='menu'||modal==='outfit')){
      if(modal==='outfit')open();else open('outfit',modal);
@@ -3699,6 +4110,7 @@ function launch(){
    if(!modal){
      gameTime+=dt;
      if(mode==='ski'){
+       trackRide();
        let sub=Math.max(1,Math.ceil(dt*60-1e-6));
        for(let j=0;j<sub&&!modal;j++)ski(dt/sub);
        const speed=String(round(p.speed*3.6));
@@ -3709,7 +4121,7 @@ function launch(){
      if(frame>8&&real>.037)lowFrames+=real>.07?3:1;else lowFrames=max(0,lowFrames-1);
      if(lowFrames>15&&dpr>.77){dpr=max(.75,dpr*.8);resize();lowFrames=0}
    }
-   sound.update(p,!!modal||mode!=='ski');
+   sound.update(p,modal?'pause':mode,weather.depth,board,mode==='lift'?ROUTES.lifts[ride].type:'',action.falling);
    requestAnimationFrame(step)
  }
  $('quality').textContent=(DEM.modelled?'Modeled slopes':'Terrain tiles')+' · '+(CANOPY.worldCover?'ESA forest cover':'Estimated forest');
