@@ -48,7 +48,7 @@ h1 span{display:block;color:white}h1 span:last-child{margin-left:-.13em}
 #readout{position:absolute;left:var(--pad);bottom:5vh;display:flex;gap:17px;align-items:center;padding:12px 21px}
 .digits{font-size:48px;font-style:italic;letter-spacing:.015em;font-variant-numeric:tabular-nums}
 .small,.key,.tag{font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
-#alt{font-size:19px;font-weight:750}#readout>div:last-child{border-left:1px solid #fff6;padding-left:16px;display:grid;gap:1px}
+#velocity[hidden]+div#altitude{padding-left:0;border:0}#alt{font-size:19px;font-weight:750}#readout>div:last-child{border-left:1px solid #fff6;padding-left:16px;display:grid;gap:1px}
 #tip,#prompt{position:absolute;bottom:6vh;left:50%;transform:translateX(-50%);text-align:center;padding:13px 17px;font-size:14px;font-weight:600;width:max-content;max-width:48vw}
 #prompt{background:var(--red);font-weight:800;border-radius:9px;box-shadow:0 2px 10px #071f3844}#prompt:hover{background:#f34016}
 #progress{position:absolute;left:50%;top:11%;width:min(340px,65vw);transform:translateX(-50%);display:grid;text-align:center;gap:8px;padding:12px 18px}
@@ -187,7 +187,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="hud" class="screen" hidden>
 <button class="glass" id="badge" title="Open map (M)"><i class="dot" id="rating"></i><span id="loc">Stoke</span></button>
 <button id="mini" title="Mountain map (M)" aria-label="Open map"><canvas width="400" height="400" id="radar"></canvas></button>
-<div class="glass" id="readout"><div><span class="digits" id="speed">0</span> <span class="small">km/h</span></div><div><span id="alt"></span><span class="small">Elevation</span></div></div>
+<div class="glass" id="readout"><div id="velocity"><span class="digits" id="speed">0</span> <span class="small">km/h</span></div><div id="altitude"><span id="alt"></span><span class="small">Elevation</span></div></div>
 <div id="tip" class="glass" hidden></div><button id="prompt" hidden></button>
 <div id="progress" class="glass" hidden><b id="liftName"></b><progress id="bar" value="0" max="1"></progress></div>
 <div id="lap" class="glass" hidden><span id="left"></span><progress id="runbar" max="1" value="0"></progress></div>
@@ -1979,6 +1979,159 @@ function makeMountain(scene) {
     node.quaternion.setFromUnitVectors(up,delta.normalize());
   }
 
+  // The toddler has a separate skeleton and wardrobe. Local units map to
+  // .53 m, with a low pelvis, wide stance and a head about a third of the body.
+  function toddler(root,board){
+    const cub=new T.Group();cub.name='Little cub';cub.userData=root.userData;root.add(cub);
+    const gold=0xffb313, honey=0xff880a, butter=0xffdd58, amber=0xdb5c0f,
+      coral=0xfa4534, cherry=0xc72426, mint=0x08babc, aqua=0x55eddf, lagoon=0x026380,
+      fur=0xb44e22, peach=0xffbb88, cream=0xffebc7, cocoa=0x421f2b;
+    const make=(name,recipe)=>build(cub,name,(suit,pad,oval,rod)=>{
+      function puff(x,y,z,w,h,d,c,n=20){
+        const rows=[];
+        for(let i=0;i<=12;i++){
+          const a=1.54*(i/6-1), f=Math.cos(a);
+          rows.push([y+h*Math.sin(a),w*f,d*f,x,z]);
+        }
+        suit(rows,c,n);
+      }
+      recipe(puff,suit,rod,oval,pad);
+    });
+    const head=make('Cub helmet and rosy cheeks',(puff,suit,rod,oval)=>{
+      puff(0,.025,0,.403,.38,.401,white,36);
+      // Padded ear covers, soft fleece ears and a woven goggle strap.
+      for(const s of sign){
+        puff(s*.29,.306,.006,.128,.134,.081,white);
+        puff(s*.29,.308,-.047,.085,.09,.043,0xff9578);
+        puff(s*.29,.31,.064,.076,.076,.024,ice);
+        puff(s*.339,-.092,-.062,.083,.162,.169,navy);
+        puff(s*.372,-.08,-.077,.058,.114,.121,mint);
+      }
+      suit([[.082,.403,.403],[.10,.402,.399],[.153,.389,.385],[.169,.38,.377]],navy,40);
+      suit([[.117,.40,.398],[.139,.397,.393]],mint,40);
+      // The visor is up so the face remains visible at the start.
+      puff(0,-.05,-.163,.352,.326,.261,navy,32);
+      puff(0,-.072,-.19,.312,.283,.26,peach,36);
+      for(const s of sign){
+        puff(s*.168,-.144,-.359,.108,.085,.056,0xffac81);
+        puff(s*.178,-.139,-.408,.057,.027,.012,0xff7668);
+        puff(s*.115,-.055,-.43,.034,.052,.024,cocoa);
+        oval(s*.106,-.036,-.452,.011,.014,.007,white);
+        puff(s*.122,.025,-.416,.035,.009,.008,0x884325);
+        puff(s*.164,.184,-.285,.192,.108,.112,lagoon,24);
+        puff(s*.162,.187,-.31,.168,.085,.104,mint,24);
+        puff(s*.162,.185,-.325,.151,.069,.096,0x0673a0,24);
+        puff(s*.161-.041,.206,-.415,.059,.012,.006,aqua,16);
+        oval(s*.161+.04,.203,-.418,.013,.012,.005,white);
+      }
+      puff(0,.163,-.375,.044,.034,.027,lagoon);
+      puff(0,-.117,-.444,.037,.029,.03,0xff9564);
+      // Pacifier with a separate little loop.
+      puff(0,-.213,-.419,.098,.069,.037,aqua);
+      puff(0,-.211,-.456,.052,.044,.027,coral);
+      for(let i=0;i<16;i++){
+        const point=a=>[Math.sin(a)*.041,-.248+.044*Math.cos(a),-.483];
+        rod(point(i*Math.PI/8),point((i+1)*Math.PI/8),.009,white,.009,8);
+      }
+      for(const s of sign){
+        oval(s*.15,.232,.248,.022,.046,.022,slate);
+        oval(s*.065,.248,.276,.019,.044,.022,slate);
+      }
+    });
+    const suitBody=make('Quilted one-piece with teddy backpack',(puff,suit,rod,oval)=>{
+      puff(0,.154,.01,.304,.343,.256,honey);
+      for(let i=0;i<4;i++){
+        const w=[.296,.307,.303,.282][i];
+        puff(0,.048+i*.116,.008,w,.124,w*.87,i===3?butter:gold,26);
+      }
+      rod([0,.004,-.248],[0,.4,-.239],.014,honey);
+      for(let j=0;j<3;j++)oval(0,.075+.113*j,-.263,.018,.018,.013,cream);
+      for(const s of sign){
+        rod([s*.226,.406,.141],[s*.212,.06,.163],.044,lagoon);
+        rod([s*.197,.385,-.133],[s*.244,.135,-.137],.032,lagoon);
+      }
+      puff(0,.43,.022,.319,.105,.298,cherry);
+      puff(0,.47,.016,.325,.09,.299,coral);
+      puff(0,.141,.251,.22,.246,.117,mint);
+      puff(0,.16,.337,.187,.176,.085,fur);
+      for(const s of sign){
+        puff(s*.139,.279,.343,.063,.064,.044,fur);
+        oval(s*.139,.279,.375,.038,.04,.014,0xf99b64);
+        oval(s*.068,.187,.418,.016,.022,.011,ink);
+      }
+      puff(0,.113,.417,.085,.064,.022,cream);
+      oval(0,.13,.441,.034,.022,.008,cocoa);
+    });
+    function snowsuitPart(label,len,r,c,trim){
+      return make(label,(puff,suit)=>{
+        puff(0,len*.49,0,r*.94,len*.64,r*.96,c,14);
+        for(let i=0;i<2;i++)puff(0,len*(.22+.55*i),0,r,len*.43,r,i?c:trim,16);
+      });
+    }
+    const decks=board?[plank(cub,true,0)]:sign.map(s=>plank(cub,false,s));
+    for(const deck of decks)deck.scale.set(board?1.31:1.22,1,board?.82:.76);
+    const limbs=sign.map(s=>{
+      const mitten=make('Mitten',(puff,suit)=>{
+        puff(0,0,0,.10,.121,.104,mint);
+        puff(-s*.072,.009,-.052,.051,.071,.052,aqua);
+        suit([[.055,.098],[.092,.099]],lagoon,16);
+        suit([[.064,.101],[.074,.101]],white,16);
+      });
+      const shoe=boot(cub,board);shoe.scale.set(1.32,1.04,1);
+      return {shoe,mitten,thigh:snowsuitPart('Puffy seat',.248,.147,gold,honey),
+        shin:snowsuitPart('Snow pants',.211,.131,gold,amber),
+        upper:snowsuitPart('Sleeve',.225,.119,butter,gold),lower:snowsuitPart('Cuff',.2,.114,gold,honey)};
+    });
+    const hip=V(),ankle=V(),knee=V(),shoulder=V(),elbow=V(),wrist=V(),hint=V(),v=V(),q=new T.Quaternion();
+    const {sin,cos,abs}=Math;
+    cub.decks=decks;
+    cub.pose=function(turn,tuck,air,time,brake,speed,fall,trick,preview){
+      cub.rotation.y=preview?Math.PI-.38+.06*sin(time*1.82):0;
+      const down=abs(fall),side=fall<0?-1:1,fold=trick*(1-down),go=clamp(speed/12);
+      const sway=(.04+.025*go)*sin(time*(preview?2.5:4.7))*(1-down)*(1-air);
+      const crouch=.112*tuck+.07*brake+.094*air+.043*fold;
+      const h=.602+.013*cos(time*5.1)-crouch-.05*abs(turn);
+      suitBody.position.set(.184*turn+sway,h,.047+crouch*.34);
+      suitBody.position.lerp(v.set(side*.55,.275,.04),down);
+      suitBody.rotation.set(-.098-.38*tuck-.28*fold,board?-.58:0,-.254*turn-sway-side*down*1.39,'ZXY');
+      head.position.set(0,.802,-.019).applyQuaternion(suitBody.quaternion).add(suitBody.position);
+      head.rotation.set((preview?-.12:.035)-.2*fold-.075*tuck+.04*cos(time*3.08),
+        (preview?.22:board?-.16:0)+.122*sin(time*1.8)-.39*turn,
+        -.21*turn-1.43*sway-side*down*1.2,'ZXY');
+      if(board){
+        decks[0].position.set(0,.007+.092*abs(turn)+.085*air+.12*fold,0);
+        decks[0].rotation.set(.18*air,-.13-.245*turn+.6*brake,-.49*turn-.56*fall,'YXZ')
+      }
+      for(let i=0;i<2;i++){
+        const s=sign[i],deck=decks[board?0:i],l=limbs[i];
+        if(!board){
+          const wedge=.19+.087*brake-.102*go-.05*air;
+          deck.position.set(s*(.224+.051*brake),.01+.036*abs(turn)+.06*air+.14*fold,.057*s*(air-turn));
+          deck.rotation.set(.16*air,s*wedge-.07*turn,-.36*turn-.55*fall,'YXZ');
+        }
+        l.shoe.position.set(0,0,board?s*.217:0).applyQuaternion(deck.quaternion).add(deck.position);
+        l.shoe.quaternion.copy(deck.quaternion);
+        if(board)l.shoe.quaternion.multiply(q.setFromAxisAngle(up,-1.49-.22*s));
+        ankle.set(0,.185,-.014).applyQuaternion(l.shoe.quaternion).add(l.shoe.position);
+        hip.set(s*.136,.013,.019).applyQuaternion(suitBody.quaternion).add(suitBody.position);
+        hint.set(board?.86:s*.07,.13,board?s*.95:-1);
+        joint(ankle,hip,hint,.211,.248,knee);
+        bone(l.shin,ankle,knee,.211);bone(l.thigh,knee,hip,.248);
+        shoulder.set(s*.248,.338,0).applyQuaternion(suitBody.quaternion).add(suitBody.position);
+        wrist.set(s*(.574+.072*air),.24+.09*sin(4.1*time+s)+.104*air,-.197-.086*tuck);
+        if(preview&&s===-1)wrist.set(-.533-.092*sin(time*6.3),.565+.057*cos(time*6.3),-.122);
+        wrist.applyQuaternion(suitBody.quaternion).add(suitBody.position);
+        wrist.lerp(v.copy(knee).add(hint.set(s*.146,.033,-.056)),fold);
+        if(down)wrist.lerp(v.set(shoulder.x+side*.26,s===side?.119:shoulder.y+.16,.2*s),down);
+        hint.set(s*.53,-.53,1);
+        joint(wrist,shoulder,hint,.2,.225,elbow);
+        bone(l.lower,wrist,elbow,.2);bone(l.upper,elbow,shoulder,.225);
+        l.mitten.position.copy(wrist);l.mitten.quaternion.copy(l.lower.quaternion);
+      }
+    };
+    return cub;
+  }
+
   window.makeRider=function(board=false) {
     const root=new T.Group();
     root.name=board?'Snowboarder':'Skier';
@@ -1989,34 +2142,33 @@ function makeMountain(scene) {
     });
     const decks=board?[plank(root,true,0)]:sign.map(s=>plank(root,false,s));
     const legs=sign.map(()=>leg(root,board)), arms=sign.map(s=>arm(root,s,board));
-    const ears=build(root,'Soft bear ear helmet cover',(suit,pad,oval)=>{
-      for(const s of sign){
-        oval(s*.104,.244,0,.048,.052,.033,navy,16);
-        oval(s*.104,.244,-.017,.035,.037,.023,0xff835d,16);
-        oval(s*.104,.244,.016,.034,.036,.02,teal,16);
-      }
-    });
-    head.add(ears);ears.visible=false;
+    const originalRig=root.children.slice();
+    const cub=toddler(root,board);
+    root.decks=decks;
+    cub.visible=false;
     const garments=[torso,...arms.flatMap(a=>[a.upper,a.lower,a.hand]),...legs.map(l=>l.calf)];
     const colorways=[[orange,sun,red,shadow],[0xf9aa00,0xffdb36,0xec5718,0xad3b14],
-      [0x0697c7,0x62e6ed,0x007ead,0x084266],[0xff395a,0xff8852,0xc42152,0x8b1643]];
+      [0x0697c7,0x62e6ed,0x007ead,0x084266]];
     const original=garments.map(mesh=>mesh.geometry.attributes.color.array.slice());
     const swatches=colorways.map(colors=>colors.map(value=>new T.Color(value)));
     let age=0;
     root.setAge=function(index=0){
       age=clamp(index|0,0,3);
-      const size=[1,.85,.70,.53][age],bulk=[1,1.025,1.065,1.13][age];
+      const size=[1,.85,.70,.53][age],bulk=[1,1.025,1.065,1][age];
       root.scale.setScalar(size);
-      head.scale.setScalar([1,1.105,1.265,1.54][age]);
-      ears.visible=age===3;
+      cub.visible=age===3;
+      root.decks=cub.visible?cub.decks:decks;
+      for(const part of originalRig)part.visible=!cub.visible;
+      if(cub.visible)return size;
+      head.scale.setScalar([1,1.105,1.265][age]);
       torso.scale.set(bulk,1,bulk);
       pelvis.scale.set(bulk,1,bulk);
       for(const a of arms){
-        a.hand.scale.setScalar([1,1.075,1.19,1.34][age]);
+        a.hand.scale.setScalar([1,1.075,1.19][age]);
         a.upper.scale.x=a.upper.scale.z=a.lower.scale.x=a.lower.scale.z=bulk;
       }
       for(const l of legs)l.thigh.scale.x=l.thigh.scale.z=l.calf.scale.x=l.calf.scale.z=bulk;
-      for(const deck of decks)deck.scale.z=[1,.965,.915,.865][age];
+      for(const deck of decks)deck.scale.z=[1,.965,.915][age];
       garments.forEach((mesh,i)=>{
         const colors=mesh.geometry.attributes.color,src=original[i];
         colors.array.set(src);
@@ -2038,6 +2190,10 @@ function makeMountain(scene) {
     // The same path in reverse puts weight on the planted hand during recovery.
     root.pose=function(turn=0,tuck=0,air=0,time=0,brake=0,speed=0,fall=0,trick=0) {
       turn=clamp(turn,-1,1); tuck=clamp(tuck); air=clamp(air); brake=clamp(brake);
+      if(cub.visible){
+        cub.pose(turn,tuck,air,time,brake,speed,fall,trick,root.preview);
+        return root;
+      }
       const down=clamp(Math.abs(fall)), side=fall<0?-1:1;
       const brace=down*(2-down), flare=4*down*(1-down);
       const fold=clamp(trick)*(1-brace);
@@ -2215,6 +2371,14 @@ function effects(scene,M,A,p){
    posts.instanceMatrix.needsUpdate=flags.instanceMatrix.needsUpdate=true;
    if(flags.instanceColor)flags.instanceColor.needsUpdate=true;posts.count=flags.count=n;
  }
+ // Keep the cut and edge spray aligned with the actual gear, including
+ // the toddler's wide wedge and short board.
+ let scale=1,stance=.155,gearWidth=1;
+ function setScale(size){
+   scale=size;
+   stance=size<.6?.119:.155*size;
+   gearWidth=size<.6?.75:size
+ }
  // Two small particle pools. Ice grains follow ballistic arcs. Fine powder
  // loses momentum quickly, blooms into a mist and then drifts down.
  function plume(mist,N){
@@ -2247,24 +2411,26 @@ function effects(scene,M,A,p){
    cloud.name=mist?'Powder mist':'Snow crystals';scene.add(cloud);
    const pool=Array.from({length:N},()=>({life:0}));let head=0,carry=0;
    function clear(){for(const f of pool)f.life=0;head=carry=0;cloud.visible=false;geo.setDrawRange(0,0)}
-   function emit(count,depth,impact,dx,dz){
+   function emit(count,depth,impact,dx,dz,board){
      const {x,z,carve,speed,brake}=p;
      const rush=min(1,speed/17),kick=min(1,abs(carve)+brake*.84+impact);
+     const edge=board?.125*gearWidth:stance+(.046+.095*brake)*scale;
+     const lift=Math.sqrt(scale);
      carry+=count;
      while(carry>=1){
        carry--;
        const f=pool[head++%N];
-       const side=random()<.5-.41*carve?-1:1, tail=.24+random()*.48;
-       const lateral=side*(.24+depth*.23+random()*.17);
+       const side=random()<.5-.41*carve?-1:1, tail=(.19+random()*.44)*scale;
+       const lateral=side*(edge+scale*(depth*.064+random()*.085));
        f.x=x+dx*lateral-dz*tail;f.z=z+dz*lateral+dx*tail;
-       const travel=speed*(.26+.33*random()),cross=side*(.56+random()*1.6+kick*2.7+depth*.73);
+       const travel=speed*(.26+.33*random()),cross=side*scale*(.42+random()*1.28+kick*2.7+depth*.62);
        f.vx=dz*travel+dx*cross;f.vz=-dx*travel+dz*cross;
        const surface=H(f.x,f.z);
-       f.y=surface+.07+depth*.08;
+       f.y=surface+(.066+depth*.065)*scale;
        const rise=(H(f.x+f.vx*.1,f.z+f.vz*.1)-surface)*10;
-       f.vy=rise+(.43+random()*.73)*(.57+rush+kick*1.52+depth*1.53+impact*.92);
-       f.total=f.life=(.43+random()*.33+depth*.11)*(mist?1.17:.94);
-       f.width=(mist?.89+random()*.86:.024+random()*.052)*(1+depth*.56+kick*.16);
+       f.vy=rise+lift*(.43+random()*.73)*(.57+rush+kick*1.52+depth*1.53+impact*.92);
+       f.total=f.life=(.76+.24*lift)*(.43+random()*.33+depth*.11)*(mist?1.17:.94);
+       f.width=(mist?scale:lift)*(mist?.89+random()*.86:.024+random()*.052)*(1+depth*.56+kick*.16);
        f.alpha=mist?.14+depth*.29+kick*.085:.55+random()*.36;
        f.brightness=.77+random()*.23
      }
@@ -2291,61 +2457,270 @@ function effects(scene,M,A,p){
    return {clear,emit,tick}
  }
  const crystals=plume(false,600),mist=plume(true,136);
- // A continuous cut with a blue trough and a low lip of displaced snow.
- // Each segment remembers its own width and depth, even after weather changes.
- const len=360,tracks=new T.BufferGeometry(),index=[];
- const line=new T.BufferAttribute(new Float32Array(len*24*3),3).setUsage(T.DynamicDrawUsage);
- const shade=new T.BufferAttribute(new Float32Array(len*24*4),4).setUsage(T.DynamicDrawUsage);
- for(let k=0;k<len*24;k+=12)for(let j=0;j<6;j+=2){
-   let i=k+j;index.push(i,i+1,i+6,i+1,i+7,i+6)
+ // Each powder pocket is a cluster of intersecting soft lobes. Bake its
+ // optical depth and curved normals once. Roll those normals with the
+ // eddy so each crest stays sunlit as the spray curls around the edges.
+ function powderAtlas(){
+   const n=96,w=n*2,texels=new Uint8Array(w*w*4);
+   let seed=9347;
+   function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+   for(let tile=0;tile<4;tile++){
+     const lumps=[[0,0,.43]];
+     for(let j=0;j<26;j++){
+       const a=rand()*6.28,r=.24+rand()*.39;
+       lumps.push([cos(a)*r,sin(a)*r,min(.94-r,.11+.24*rand())])
+     }
+     for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+       const u=(x+.5)*2/n-1,v=(y+.5)*2/n-1,d=u*u+v*v;
+       const k=4*((tile%2)*n+x+(y+(tile>>1)*n)*w);
+       let opacity=.45*max(0,1-d)**2,light=0,dx=0,dy=0;
+       for(const l of lumps){
+         const a=(u-l[0])/l[2],b=(v-l[1])/l[2],t=1-a*a-b*b;
+         if(t<=0)continue;
+         const m=t*t;
+         opacity+=m*.69;dx+=a*m;dy+=b*m;light+=m
+       }
+       const grit=(rand()-.5)*.12;
+       const cloud=sin(38*u+2*cos(v*25))*sin(v*39+u*16)*.12;
+       texels[k]=127+120*(.54*u+.46*dx/(light+.04));
+       texels[k+1]=127+120*(.54*v+.46*dy/(light+.04));
+       texels[k+2]=128+110*(cloud+grit);
+       texels[k+3]=255*min(1,(1-Math.exp(-1.25*opacity))*(1+cloud+grit));
+     }
+   }
+   const map=new T.DataTexture(texels,w,w);map.magFilter=T.LinearFilter;
+   map.minFilter=T.LinearMipmapLinearFilter;map.generateMipmaps=true;map.needsUpdate=true;
+   return map
+ }
+ function contactSnow(){
+   const N=480,geometry=new T.InstancedBufferGeometry();
+   geometry.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));
+   geometry.setIndex([0,1,2,2,1,3]);
+   const inst=name=>{
+     const attr=new T.InstancedBufferAttribute(new Float32Array(N*4),4).setUsage(T.DynamicDrawUsage);
+     geometry.setAttribute(name,attr);return attr
+   };
+   const center=inst('pocket'),paint=inst('paint');
+   const mat=new T.ShaderMaterial({
+     uniforms:{puffs:{value:powderAtlas()}},transparent:true,depthWrite:false,
+     vertexShader:`
+       attribute vec4 pocket,paint;
+       varying vec2 st,lighting;
+       varying float alpha,glow;
+       void main(){
+         float c=cos(paint.x),s=sin(paint.x);
+         mat2 turn=mat2(c,s,-s,c);
+         vec4 eye=viewMatrix*vec4(pocket.xyz,1.);
+         eye.xy+=(turn*position.xy)*pocket.w*vec2(1.14,.93);
+         gl_Position=projectionMatrix*eye;
+         st=(position.xy*.5+.5+vec2(mod(paint.y,2.),floor(paint.y*.5)))*.5;
+         vec2 sun=(viewMatrix*vec4(-.38,.63,-.68,0.)).xy;
+         lighting=normalize(vec2(sun.x*.74,1.+.36*sun.y))*turn;
+         alpha=paint.z*smoothstep(1.05,2.8,-eye.z);
+         glow=paint.w;
+       }`,
+     fragmentShader:`
+       uniform sampler2D puffs;
+       varying vec2 st,lighting;
+       varying float alpha,glow;
+       void main(){
+         vec4 lump=texture2D(puffs,st);
+         float tone=clamp(glow+dot(lump.rg*2.-1.,lighting)*.95+lump.b-.5,0.,1.);
+         vec3 snow=mix(vec3(.575,.70,.845),vec3(1.,1.,1.),smoothstep(.02,.84,tone));
+         gl_FragColor=vec4(snow,lump.a*alpha);
+       }`
+   });
+   const cloud=new T.Mesh(geometry,mat);
+   cloud.name='Edge snow';cloud.frustumCulled=false;cloud.visible=false;cloud.renderOrder=4;
+   scene.add(cloud);
+   const pool=Array.from({length:N},()=>({life:0}));
+   const before=[new T.Matrix4(),new T.Matrix4()],now=[new T.Matrix4(),new T.Matrix4()];
+   const source=new T.Vector3(),old=new T.Vector3();
+   let head=0,carry=0,clock=0,pressure=0,contact=false;
+   function clear(){
+     for(const q of pool)q.life=0;
+     head=carry=clock=pressure=geometry.instanceCount=0;contact=cloud.visible=false
+   }
+   function update(dt,board,depth,avatar,grounded,impact){
+     const {speed,brake,carve,x,z,angle}=p;
+     const decks=avatar?.decks,active=grounded&&(speed>.7||impact>0);
+     const rush=min(1,speed/15),load=min(1,abs(carve)*1.09+brake);
+     const pulse=max(0,load-pressure);
+     pressure+= (load-pressure)*(1-Math.exp(-dt*7));
+     clock+=dt;
+     if(active){
+       const dx=cos(angle),dz=sin(angle),equipped=decks?.length===(board?1:2);
+       if(equipped)for(let i=0;i<decks.length;i++){
+         decks[i].updateWorldMatrix(true,false);now[i].copy(decks[i].matrixWorld);
+         if(!contact)before[i].copy(now[i])
+       }
+       const intensity=.26+depth*.74;
+       const kick=min(1.4,load*.66+pulse*.95+impact);
+       const rate=(.18+.82*rush)*(board?1:1.14)*(82+depth*265+kick*188);
+       carry+=dt*rate+impact*(34+depth*36);
+       const count=Math.floor(carry);carry-=count;
+       for(let i=0;i<count;i++){
+         const q=pool[head++%N],side=random()<.5-.34*carve?-1:1;
+         const deck=board||side<0?0:1;
+         // Time-stratified births follow the actual edge sweep. The rear
+         // half of the sidecut and the two tails eject most of the snow.
+         const age=contact?(i+random())/count:0;
+         const tail=random()<.31,along=tail?.53+random()*.19:random()*1.05-.51;
+         const across=side*(board?.13+.039*abs(along):.052+.008*abs(along));
+         if(equipped){
+           source.set(across,.005,along).applyMatrix4(now[deck]);
+           old.set(across,.005,along).applyMatrix4(before[deck]);
+           source.lerp(old,age)
+         }else{
+           const a=board?across*gearWidth:side*stance+across*scale,b=along*scale+speed*dt*age;
+           source.set(x+dx*a-dz*b,0,z+dz*a+dx*b)
+         }
+         q.x=source.x;q.z=source.z;q.age=age*dt;
+         const clump=random()<.32,phase=(clock-q.age)*16+side*1.9+random()*.96;
+         const force=(.42+.58*rush)*(.61+depth*.95+kick*1.23)*(.76+.25*sin(phase)+.35*random());
+         const forward=speed*(.20+random()*.51)*(tail?.85:1);
+         q.vx=dz*forward;q.vz=-dx*forward;
+         q.dx=dx*side;q.dz=dz*side;
+         q.shove=scale*force*(.53+random()*.85);
+         q.loft=Math.sqrt(scale)*force*(clump?1.04:.72)*(.55+random()*.55);
+         q.radius=scale*(clump?.032+random()*.041:.09+random()*.08)*(.69+depth*.60+kick*.29);
+         q.drag=clump?2.6:5.2;q.gravity=clump?9.81:3.2;
+         q.spin=side*(4+random()*5);q.phase=phase;q.tile=Math.floor(random()*4);
+         q.life=(.23+.22*random()+.17*depth+.08*kick)*(clump?.84:1);
+         q.density=min(.94,.43+intensity*.27+kick*.12+random()*.11);
+         q.seed=random()*.14;
+       }
+       if(equipped)for(let i=0;i<decks.length;i++)before[i].copy(now[i])
+     }
+     contact=active;
+     let n=0;
+     for(const q of pool){
+       if(!q.life)continue;
+       const t=q.age,u=t/q.life;
+       q.age+=dt;
+       if(u>=1){q.life=0;continue}
+       const travel=(1-Math.exp(-q.drag*t))/q.drag;
+       const wave=q.phase+abs(q.spin)*t;
+       const lateral=q.shove*travel+q.radius*(sin(wave)-sin(q.phase))*.52;
+       const X=q.x+q.vx*travel+q.dx*lateral,Z=q.z+q.vz*travel+q.dz*lateral;
+       const lift=q.loft*t-.5*q.gravity*t*t+q.radius*(cos(q.phase)-cos(wave))*.47;
+       if(lift< -q.radius){q.life=0;continue}
+       const r=q.radius*(.89+1.68*u);
+       const Y=H(X,Z)+r*.21+max(0,lift);
+       center.setXYZW(n,X,Y,Z,r);
+       const alpha=q.density*(1-u*u)*(1-u*u)*min(1,1+lift/q.radius);
+       paint.setXYZW(n++,q.phase+q.spin*travel,q.tile,alpha,.44+q.seed+min(.27,1.3*max(0,lift)));
+     }
+     geometry.instanceCount=n;cloud.visible=n>0;
+     if(n)for(const attr of [center,paint]){
+       attr.clearUpdateRanges();attr.addUpdateRange(0,n*4);attr.needsUpdate=true
+     }
+   }
+   return {clear,update}
+ }
+ const eddies=contactSnow();
+ // Each stamp is a continuous cross section: displaced snow feathers out
+ // into the undisturbed surface, then slopes into the cut with the darkest
+ // contact at the edge. The packed centre lets the terrain texture show.
+ const len=360,count=9,stride=count*4,tracks=new T.BufferGeometry(),index=[];
+ const line=new T.BufferAttribute(new Float32Array(len*stride*3),3).setUsage(T.DynamicDrawUsage);
+ const shade=new T.BufferAttribute(new Float32Array(len*stride*4),4).setUsage(T.DynamicDrawUsage);
+ for(let k=0;k<len*stride;k+=count*2)for(let j=0;j<count-1;j++){
+   let i=k+j;index.push(i,i+1,i+count,i+1,i+count+1,i+count)
  }
  tracks.setIndex(index);tracks.setAttribute('position',line);tracks.setAttribute('color',shade);
  const groove=new T.Mesh(tracks,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide}));
+ groove.material.forceSinglePass=true;
  groove.frustumCulled=false;groove.name='Tracks';scene.add(groove);
- let last=null,cur=0,apex=0;
+ const segmentSize=index.length/len;
+ tracks.setDrawRange(0,0);
+ let last=null,cur=0,apex=0,travelled=0,used=0;
  function reset(){
-   last=null;cur=apex=0;line.array.fill(0);line.needsUpdate=true;
-   crystals.clear();mist.clear()
+   last=null;cur=apex=travelled=used=0;tracks.setDrawRange(0,0);
+   crystals.clear();mist.clear();eddies.clear()
  }
- function stamp(s,i,k){
+ function stamp(s,k){
+   const w=s.width, d=s.depth, height=.009+d*.004;
+   function sample(slot,offset,h,r,g,b,alpha){
+     const lateral=offset;
+     const x=s.x+s.dx*lateral,z=s.z+s.dz*lateral;
+     line.setXYZ(k+slot,x,H(x,z)+height+h,z);
+     shade.setXYZW(k+slot,r,g,b,alpha*s.alpha)
+   }
+   sample(4,0,0,.45,.64,.82,.048+d*.049);
    for(const dir of [-1,1]){
-     const lip=.013+s.depth*.008,peak=lip+.016+s.depth*.038;
-     const edge=i*s.space+dir*s.width;
-     const outer=edge+dir*(.021+s.depth*.093);
-     const x=s.x+s.dx*edge,z=s.z+s.dz*edge,h=H(x,z)+peak;
-     const X=s.x+s.dx*outer,Z=s.z+s.dz*outer;
-     const a=k+(dir<0?0:5),b=k+(dir<0?1:4),c=k+(dir<0?2:3);
-     line.setXYZ(a,X,H(X,Z)+lip,Z);line.setXYZ(b,x,h,z);line.setXYZ(c,x,h,z);
-     shade.setXYZW(a,1,1,1,0);shade.setXYZW(b,1,1,1,.18+s.depth*.58);
-     shade.setXYZW(c,.145,.293,.44,.27+s.depth*.19)
+     const ripple=.92+.13*sin(s.t*4.4+dir*2)+.082*sin(s.t*7.1+dir);
+     const load=ripple*(1+.35*dir*s.carve);
+     const rim=(.026+d*.068)*load*s.scale;
+     const peak=(.006+d*.027)*load*s.scale;
+     const edge=w*dir*(.989+.03*ripple);
+     sample(4+dir,edge*.58,0,.32,.53,.74,.068+d*.09);
+     sample(4+2*dir,edge*.91,peak*.14,.12,.27,.47,(.14+d*.105)*load);
+     sample(4+3*dir,edge+dir*rim*.20,peak,1,1,1,(.19+d*.32)*load);
+     sample(4+4*dir,edge+dir*rim,0,1,1,1,0)
    }
  }
- function update(dt,board,depth=0){
+
+ // Each contact is the trailing flat of the rendered deck, just ahead of
+ // the upturned tail. Its world transform already includes the turn, wedge,
+ // boot spacing, gear size, edge roll, cross slope and the rider's scale.
+ function imprint(deck,board,depth,carve,brake,t){
+   deck.updateWorldMatrix(true,false);
+   const e=deck.matrixWorld.elements, z=board?.555:.646;
+   const x=e[12]+e[8]*z, groundZ=e[14]+e[10]*z, baseY=e[13]+e[9]*z;
+   const span=max(.001,hypot(e[0],e[2]));
+   const width=(board?.151:.063)*span;
+   const skid=scale*((board?.037:.014)*abs(carve)+(board?.093:.028)*brake+depth*.009);
+   return {x,z:groundZ,dx:e[0]/span,dz:e[2]/span,t,depth,scale,carve,width:width+skid,
+     alpha:min(1,max(0,1-(baseY-H(x,groundZ)-.093*scale)/(.1*scale)))};
+ }
+ function blend(s,t,u){
+   if(u===1)return t;
+   return {x:s.x+(t.x-s.x)*u,z:s.z+(t.z-s.z)*u,dx:s.dx+(t.dx-s.dx)*u,
+     dz:s.dz+(t.dz-s.dz)*u,width:s.width+(t.width-s.width)*u,
+     depth:t.depth,carve:t.carve,t:s.t+(t.t-s.t)*u,scale,alpha:s.alpha+(t.alpha-s.alpha)*u}
+ }
+ function writeTracks(avatar,board,depth,distance){
+   travelled+=distance;
+   const now=avatar.decks.map(deck=>imprint(deck,board,depth,p.carve,p.brake,travelled));
+   if(last&&distance<9&&now.length===last.cuts.length){
+     const start=cur,steps=max(1,Math.ceil(distance/.32));
+     for(let j=0;j<steps;j++){
+       for(let i=0;i<now.length;i++){
+         const k=cur*stride+i*count*2;
+         stamp(blend(last.cuts[i],now[i],j/steps),k);
+         stamp(blend(last.cuts[i],now[i],(j+1)/steps),k+count);
+       }
+       if(board)line.array.fill(0,(cur*stride+count*2)*3,(cur+1)*stride*3);
+       cur=(cur+1)%len;
+     }
+     used=min(len,used+steps);tracks.setDrawRange(0,used*segmentSize);
+     for(const attr of [line,shade]){
+       const n=stride*attr.itemSize;
+       attr.clearUpdateRanges();
+       attr.addUpdateRange(start*n,((cur<start?len:cur)-start)*n);
+       if(cur<start&&cur)attr.addUpdateRange(0,cur*n);
+       attr.needsUpdate=true
+     }
+   }else for(const cut of now)cut.alpha=0;
+   last={x:p.x,z:p.z,cuts:now}
+ }
+ function update(dt,board,depth=0,avatar){
    const {x,z,angle:a,carve,speed,air,brake}=p,dx=cos(a),dz=sin(a);
    const grounded=air<.045,impact=grounded?min(1,apex*.92):0;
    apex=grounded?0:max(apex,air);
    if(grounded&&(speed>.7||impact>0)){
      const distance=last?hypot(x-last.x,z-last.z):0;
-     if(!last||distance>.39){
-       const skid=abs(carve)*.022+brake*.07;
-       const now={x,z,dx,dz,depth,space:board?0:.157,width:(board?.134:.052)+skid+depth*(board?.048:.036)};
-       if(last&&distance<4){
-         let k=cur*24;
-         stamp(last,-1,k);stamp(now,-1,k+6);
-         if(!board){stamp(last,1,k+12);stamp(now,1,k+18)}
-         else line.array.fill(0,(k+12)*3,(k+24)*3);
-         cur=(cur+1)%len;line.needsUpdate=shade.needsUpdate=true
-       }
-       last=now
-     }
+     if(avatar?.decks&&(!last||distance>.04))writeTracks(avatar,board,depth,distance);
      const rush=min(1,speed/14),load=rush*(.08+abs(carve)*.8+brake*1.18+depth*.85);
-     const flow=dt*load*(board?1.1:1);
-     crystals.emit(flow*(270+depth*135)+impact*(34+depth*42),depth,impact,dx,dz);
-     mist.emit(flow*depth*(39+depth*29)+impact*depth*23,depth,impact,dx,dz)
+     const flow=dt*load*(board?1.1:1)*Math.sqrt(scale);
+     crystals.emit(flow*(270+depth*135)+impact*(34+depth*42),depth,impact,dx,dz,board);
+     mist.emit(flow*depth*(39+depth*29)+impact*depth*23,depth,impact,dx,dz,board)
    }else last=null;
+   eddies.update(dt,board,depth,avatar,grounded,impact);
    crystals.tick(dt);mist.tick(dt)
  }
- return {update,reset,guides,obstacles,gates}
+ return {update,reset,setScale,guides,obstacles,gates}
 }
 function makeAudio(){
  let context,wind,edge,muted=true;
@@ -2822,14 +3197,14 @@ function launch(){
  const sizes=['adult','youth','child','baby'];let size=1;
  function setRider(index){
    for(const rider of actors)size=rider.setAge(index);
-   action.setScale(size);
+   action.setScale(size);fx.setScale(size);
    sizes.forEach((id,i)=>{$(id).classList.toggle('active',i===index);$(id).setAttribute('aria-pressed',String(i===index))})
  }
  sizes.forEach((id,i)=>$(id).onclick=()=>setRider(i));setRider(0);
  let mode='home',board=0,start=A.stoke,modal='',returnTo='',ride=-1,traveled=0,nearLift=-1;
  let course,along=0,gameTime=0,frame=0,tipUntil=0,cam=0,camAngle=0,camPitch=0,camYaw=0,manual=0,stick=0,drag=null,dragBoost=false;
  let lapStart=0,topSpeed=0;
- let activeKeys=new Set(),lowFrames=0;
+ let activeKeys=new Set(),lowFrames=0,last=0;
  const canvas=$('game'),touch=matchMedia('(pointer:coarse)').matches;
  let dpr=min(touch?1.22:1.65,devicePixelRatio,1960/innerWidth);
  const names=['Chase','First person','Wide view'];
@@ -2846,6 +3221,7 @@ function launch(){
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('full').hidden=true}};
  function clearKeys(){activeKeys.clear();stick=0;drag=null;dragBoost=false;document.querySelectorAll('.down').forEach(b=>b.classList.remove('down'))}
  function open(id='',back=''){
+   if(modal&&!id)last=0;
    clearKeys();weather.expand(false);document.activeElement?.blur();modal=id;returnTo=back;
    $('overlay').hidden=!id;$('top').hidden=!!id;
    for(let el of $('overlay').children)el.hidden=id!==el.id;
@@ -2871,7 +3247,7 @@ function launch(){
  $('ski').onclick=()=>equip(0);$('board').onclick=()=>equip(1);
  function hud(){
    $('home').hidden=mode!=='home';$('hud').hidden=$('pause').hidden=mode==='home';$('progress').hidden=mode!=='lift';
-   $('touch').hidden=mode!=='ski';$('lap').hidden=true;$('tip').hidden=$('prompt').hidden=true;
+   $('velocity').hidden=mode!=='ski';$('touch').hidden=mode!=='ski';$('lap').hidden=true;$('tip').hidden=$('prompt').hidden=true;
  }
  function locate(s){
    const {x,z,angle}=s;
@@ -2897,7 +3273,7 @@ function launch(){
  function boardLift(i){
    if(i<0)return;
    mode='lift';action.reset();ride=i;traveled=0;clearKeys();hud();fx.reset();fx.guides(null,0);tipUntil=0;
-   const r=ROUTES.lifts[i];$('liftName').textContent=r.name;
+   const r=ROUTES.lifts[i];$('liftName').textContent=r.name+' · Fast ride';
    $('loc').textContent=r.name;$('rating').className='dot lift';$('bar').value=0;
    p.angle=atan2(r.points.at(-1)[0]-r.points[0][0],r.points[0][1]-r.points.at(-1)[1]);camYaw=0;
    stepLift(0)
@@ -2925,7 +3301,6 @@ function launch(){
    L.ride(ride,traveled);let v=L.position(ride,traveled,new V());
    Object.assign(p,{x:v.x,y:v.y,z:v.z,speed:0,air:0,carve:0,brake:0,tuck:0});
    $('bar').value=traveled;
-   $('speed').textContent=carpet?'3':r.type==='gondola'?'20':'18';
    $('alt').textContent=round(p.y-(carpet?0:2)).toLocaleString('en-US')+' m';
    $('prompt').hidden=false;$('prompt').textContent=touch?'Skip ride':'E  ·  Skip ride'
  }
@@ -3004,12 +3379,13 @@ function launch(){
    const fx=sin(p.angle),fz=-cos(p.angle),slope=-(dx*fx+dz*fz),incline=slope/hypot(slope,1);
    if(p.air<=.001&&!action.falling){
      let gravity=9.81*incline;
-     const drag=(board?.0095:.0083)*(1-.39*p.tuck)+abs(p.carve)*.004;
-     let push=p.speed<5?max(0,(5-p.speed)*.9):0;
+     const drag=(board?.014:.0125)*(1-.34*p.tuck)+abs(p.carve)*.008;
+     // Pushing gets you moving. At speed a tuck only reduces drag.
+     const push=(!braking?max(0,5-p.speed)*.55+boost*2.2*clamp(1-p.speed/10):0);
      const powderDrag=weather.depth*(.045*p.speed+.0018*p.speed**2)*(board?.86:1);
-     let accel=gravity-.29-drag*p.speed**2-powderDrag+push+boost*2.4-braking*12.5;
+     let accel=gravity-.29-drag*p.speed**2-powderDrag+push-braking*12.5;
      if(follow&&!braking){
-       const cruise=course.difficulty==='green'?10:13;
+       const cruise=course.difficulty==='green'?7.5:8.5;
        accel=max(accel,(cruise*(1-.19*weather.depth)-p.speed)*.75);
        if(abs(correction)>.5)accel-=max(0,p.speed-8)*.95
      }
@@ -3017,7 +3393,8 @@ function launch(){
      p.speed=clamp(p.speed+dt*accel,0,34)
    }
    topSpeed=max(topSpeed,p.speed);
-   const dist=p.speed*dt/hypot(1,incline*.95);
+   // p.speed is measured along the slope. Project that length into map space.
+   const dist=p.speed*dt/hypot(1,slope);
    const x=p.x+fx*dist,z=p.z+fz*dist;
    if(x< -2690||x>3020||z< -3390||z>1490){
      const n=A.near(p.x,p.z);begin(A.start(n.r,n.r.name||'Connector',max(0,n.d-35)));notify('Back on the mountain');return
@@ -3041,7 +3418,7 @@ function launch(){
      if(nearLift>=0)$('prompt').textContent=(touch?'':'E  ·  ')+'Ride '+nearby.name;
      $('loc').textContent=r?r.name||'Connector':M.cover(p.x,p.z)>.4?'Glades':'Open terrain';
      $('rating').className='dot '+(r?.difficulty||'wild');
-     $('alt').textContent=round(p.y).toLocaleString('en-US')+' m';$('speed').textContent=round(p.speed*3.6);
+     $('alt').textContent=round(p.y).toLocaleString('en-US')+' m';
      $('tip').hidden=tipUntil<gameTime||nearLift>=0;
      fx.guides(course,along)
    }
@@ -3059,7 +3436,7 @@ function launch(){
    right.crossVectors(direction,normal).normalize();direction.crossVectors(normal,right);
    matrix.makeBasis(right,normal,direction.negate());
    avatar.position.set(x,y-(lifting?0:.105*size*weather.depth*(1-clamp(p.air*3))),z);avatar.quaternion.setFromRotationMatrix(matrix);
-   action.pose(avatar,gameTime);
+   avatar.preview=menu;action.pose(avatar,gameTime);
    if(!drag)camYaw=damp(camYaw,0,dt*3);
    let fov=61;
    if(lifting){
@@ -3068,15 +3445,15 @@ function launch(){
      eye.set(x-back*sin(q)+side*cos(q),y+(first?(belt?1.55:-2.34):belt?2.35:1.5),z+back*cos(q)+side*sin(q));
      let look=first?19:4;aim.set(x+sin(q)*look,y+(first?3:belt?1.33:-1.2),z-cos(q)*look);
    }else if(menu){
-     const q=a+camYaw-.115+.043*sin(gameTime*.22),back=(portrait?4.15:3.74)*(.47+.53*size);
+     const q=a+camYaw-.115+.043*sin(gameTime*.22),back=(portrait?4.15:3.74)*(.47+.53*size)*(size<.6&&!portrait?.81:1);
      fov=portrait?58:49;
      eye.set(x-back*sin(q),y+(portrait?1.08:.94)*size+.035*cos(gameTime*.4),z+back*cos(q));
      eye.y=max(eye.y,H(eye.x,eye.z)+.49*size);
-     aim.set(x,y+(portrait?.82:1.04)*size,z);
+     aim.set(x,y+(portrait?.82:size<.6?.95:1.04)*size,z);
    }else{
      camAngle+=wrap(a-camAngle)*(1-exp(-dt*(first?13:6.8)));
      let q=camAngle,dx=sin(q),dz=-cos(q),v=p.speed;
-     let back=first?-.25:cam===2?9.4:(4.7+v*.046)*(.57+.43*size)+min(p.air*.65,1.4);
+     let back=first?-.25:cam===2?9.4:(4.7+v*.046)*(.57+.43*size)*(size<.6?.87:1)+min(p.air*.65,1.4);
      let fall=(H(x+dx*13,z+dz*13)-H(x,z))/13;
      camPitch=damp(camPitch,clamp(fall,-.83,.5),dt*5.5);
      fov=(first?76:cam===2?66:59)+v*.27;
@@ -3092,22 +3469,24 @@ function launch(){
    M.sky.position.copy(eye);
    sun.target.position.set(x,H(x,z),z);sun.position.copy(sun.target.position).addScaledVector(sunVec,112);
    weather.update(dt);
-   if(mode==='ski')fx.update(dt,board,weather.depth);
+   if(mode==='ski')fx.update(dt,board,weather.depth,avatar);
    renderer.render(scene,camera)
  }
- let last=0;
  function step(now){
-   const real=(now-last)/1000,dt=last?clamp(real,0,.075):.016;last=now;
+   // Split slow frames into short simulation steps. Bound only long stalls.
+   const real=last?(now-last)/1000:1/60,dt=clamp(real,0,.25);last=now;
    if(!modal){
      gameTime+=dt;
      if(mode==='ski'){
-       let sub=Math.ceil(dt/.0166);
-       for(let j=0;j<sub&&!modal;j++)ski(dt/sub)
+       let sub=Math.max(1,Math.ceil(dt*60-1e-6));
+       for(let j=0;j<sub&&!modal;j++)ski(dt/sub);
+       const speed=String(round(p.speed*3.6));
+       if($('speed').textContent!==speed)$('speed').textContent=speed
      }else if(mode==='lift')stepLift(dt);
      if(frame%5===0)updateHUD();
      render(dt);frame++;
-     if(frame>30&&real>.044)lowFrames++;else lowFrames=max(0,lowFrames-1);
-     if(lowFrames>19&&dpr>.77){dpr=max(.75,dpr*.8);resize();lowFrames=0}
+     if(frame>8&&real>.037)lowFrames+=real>.07?3:1;else lowFrames=max(0,lowFrames-1);
+     if(lowFrames>15&&dpr>.77){dpr=max(.75,dpr*.8);resize();lowFrames=0}
    }
    sound.update(p,!!modal||mode!=='ski');
    requestAnimationFrame(step)
