@@ -7,7 +7,9 @@
 <meta property="og:title" content="First Tracks · Ride Revelstoke">
 <meta property="og:description" content="Ski or snowboard Mount Mackenzie in your browser. Pick a lift, a trail and your weather.">
 <style>
-:root{--red:#ff4e24;--deep:#0d1e30;--pad:clamp(18px,4vw,82px);color-scheme:dark;font:16px 'Avenir Next',Arial,sans-serif;--bold:'Impact','DIN Condensed','Arial Black',sans-serif}
+:root{--red:#ff4e24;--deep:#0d1e30;--safe-x:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--safe-bottom:env(safe-area-inset-bottom,0px);
+ --bar-top:max(clamp(16px,3vw,40px),env(safe-area-inset-top,0px) + 4px);
+ --pad:max(clamp(18px,4vw,82px),var(--safe-x) + 6px);color-scheme:dark;font:16px 'Avenir Next',Arial,sans-serif;--bold:'Impact','DIN Condensed','Arial Black',sans-serif}
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:var(--deep);color:white;user-select:none;-webkit-user-select:none;touch-action:none}
 button,input{font:inherit;color:inherit}button{padding:0;line-height:1.12;cursor:pointer;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background .15s,transform .15s}
 button:active{transform:scale(.97)}button:focus-visible,input:focus-visible{outline:3px solid #ffc588;outline-offset:2px}
@@ -17,12 +19,12 @@ button:hover{background-color:#ffffff24}button svg{width:21px;height:21px;flex:n
 #game{pointer-events:auto;display:block}.screen button,.screen input,.screen section,.screen canvas{pointer-events:auto}
 #load{z-index:99;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 100%,#274764,#0d2032 80%);letter-spacing:.12em;text-transform:uppercase;font-size:14px;padding:12vw;text-align:center;line-height:2}
 .shade{background:linear-gradient(90deg,#071728b9,#07152462 29%,#07132300 57%),linear-gradient(0deg,#0b1b2b75,transparent 24%,transparent 80%,#0b203249)}
-#top{position:fixed;top:clamp(16px,3vw,40px);right:var(--pad);display:flex;gap:9px;z-index:4}
+#top{position:fixed;top:var(--bar-top);right:var(--pad);display:flex;gap:9px;z-index:4}
 .round{width:44px;height:44px;border:1px solid #ffffff52;border-radius:50%;background:#10273e88;backdrop-filter:blur(10px)}
 .round:hover,#badge:hover,#mini:hover{background:#13293fd9}
 .brand{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
 .brand svg{width:54px;height:35px}
-#home .brand{position:absolute;top:clamp(19px,3vw,40px);left:var(--pad);height:42px}
+#home .brand{position:absolute;top:max(19px,var(--bar-top));left:var(--pad);height:42px}
 #launch{position:absolute;top:50%;transform:translateY(-48%);left:calc(var(--pad) + 2vw);width:max-content;max-width:88vw}
 h1,h2,.digits,.start{font-family:var(--bold);font-weight:900;letter-spacing:-.02em;line-height:.94;text-transform:uppercase;font-stretch:condensed}
 h1{font-size:min(12.5vw,17.3vh);transform:skew(-9deg);margin:0 0 .23em -.018em;line-height:.875;filter:drop-shadow(0px 6px 15px #08214325)}
@@ -36,10 +38,18 @@ h1 span{display:block;color:white}h1 span:last-child{margin-left:-.13em}
 #spawn{padding:10px 4px;line-height:1.4;max-width:100%;font-size:14px;font-weight:650;text-shadow:0 1px 7px #072038;gap:7px}
 #spawn svg{width:16px}#spawn b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}#spawn .elevation{font-variant-numeric:tabular-nums;white-space:nowrap}
 #links{position:absolute;bottom:clamp(18px,3vh,38px);left:var(--pad);right:var(--pad);display:flex;gap:20px;align-items:center}
-#links button{padding:9px 4px;font-size:14px;font-weight:650;text-shadow:0 2px 6px #061a3077}#links button:last-child{margin-left:auto}
+#links button{padding:9px 4px;font-size:14px;font-weight:650;text-shadow:0 2px 6px #061a3077}
+#byline{display:flex;align-items:center;justify-content:center;margin-left:auto;white-space:nowrap;font-size:14px;font-weight:500;text-shadow:0 1px 5px #061a30}
+#byline a{display:inline-flex;align-items:center;justify-content:center;height:42px;pointer-events:auto;color:white;border-radius:6px;text-decoration:none}
+#byline a:first-child{gap:4px;padding:0 6px}
+#byline b{font-weight:750;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ffffff91}
+#byline a:last-child{width:42px}
+#byline svg{width:19px;height:19px;filter:drop-shadow(0 1px 3px #061a3080)}
+#byline a:hover{background:#0d233f55}#byline a:hover b{text-decoration-color:white}
+#byline a:focus-visible{outline:3px solid #ffc588;outline-offset:1px}
 #links button:hover,#spawn:hover{background:none;text-decoration:underline}
 .glass{background:#0b1f34c9;border:1px solid #fff4;backdrop-filter:blur(14px);border-radius:11px;box-shadow:0 4px 22px #0c1e3015}
-#lineControls{position:absolute;left:var(--pad);top:clamp(16px,3vw,40px);display:flex;gap:9px;align-items:center;max-width:calc(100vw - 2 * var(--pad) - 477px)}
+#lineControls{position:absolute;left:var(--pad);top:var(--bar-top);display:flex;gap:9px;align-items:center;max-width:calc(100vw - 2 * var(--pad) - 477px)}
 #badge{height:44px;padding:0 16px;font-weight:700;min-width:0;justify-content:start}
 #autoDrive{height:44px;flex:none;padding:0 13px;font-size:14px;font-weight:700}
 #autoDrive:hover{background:#112c49e6}
@@ -62,7 +72,8 @@ h1 span{display:block;color:white}h1 span:last-child{margin-left:-.13em}
 #prompt{background:var(--red);font-weight:800;border-radius:9px;box-shadow:0 2px 10px #071f3844}#prompt:hover{background:#f34016}
 #progress{position:absolute;left:50%;top:11%;width:min(340px,65vw);transform:translateX(-50%);display:grid;text-align:center;gap:8px;padding:12px 18px}
 #progress progress{width:100%;accent-color:var(--red);height:7px}
-#touch{display:none;position:absolute;bottom:calc(4vh + env(safe-area-inset-bottom));left:18px;right:18px;justify-content:space-between}
+#points{position:absolute;left:var(--pad);bottom:calc(5vh + 84px);font-weight:800;padding:8px 14px;font-size:15px}
+#touch{display:none;position:absolute;bottom:var(--touch-bottom);left:var(--touch-x);right:var(--touch-x);justify-content:space-between}
 #touch>div{display:flex;gap:10px}#touch button{height:62px;min-width:62px;font-size:14px;font-weight:bold;background:#10283abc}
 #touch button.down{background:var(--red)}#touch svg{width:29px;height:29px}
 #overlay{background:#05142665;backdrop-filter:blur(10px);display:grid;place-items:center;pointer-events:auto;z-index:6;padding:16px}
@@ -90,7 +101,17 @@ dd{margin:0}kbd{display:inline-block;padding:4px 7px;background:#ffffff14;border
 #mapZoom{display:grid;gap:6px;position:absolute;right:15px;top:76px}
 #mapZoom button{width:38px;height:38px;font-size:20px;background:#0e243bbe}
 #credits{font-size:11px;padding-top:11px;color:#b9cee3;line-height:1.4}
-@media (pointer:coarse),(max-width:760px){#touch{display:flex}#readout{left:16px;bottom:124px;gap:10px;padding:8px 13px}#mini{bottom:124px;right:15px}#mini canvas{width:107px}#tip,#prompt{bottom:248px;max-width:84vw}.digits{font-size:34px}#alt{font-size:15px}.small{font-size:10px}#readout>div:last-child{padding-left:10px}#progress{top:18%}}
+@media (any-pointer:coarse),(pointer:coarse),(max-width:760px){
+ /* Align the map and speedometer with both rows of touch controls. */
+ #hud{--touch-bottom:calc(clamp(12px,3vh,28px) + var(--safe-bottom));--touch-x:max(16px,var(--safe-x) + 6px);--key-h:62px}
+ #touch{display:flex}
+ #touch button{height:var(--key-h)}
+ #readout{left:var(--touch-x);bottom:calc(var(--touch-bottom) + var(--key-h) + 14px);gap:10px;padding:8px 13px}
+ #points{left:var(--touch-x);bottom:calc(var(--touch-bottom) + var(--key-h) + 79px);font-size:13px}
+ #mini{bottom:calc(var(--touch-bottom) + var(--key-h) + 55px);right:var(--touch-x)}
+ #mini canvas{width:107px}
+ #tip,#prompt{bottom:calc(var(--touch-bottom) + 236px);max-width:84vw}
+ .digits{font-size:34px}#alt{font-size:15px}.small{font-size:10px}#readout>div:last-child{padding-left:10px}#progress{top:18%}}
 @media(max-width:780px){
 #atlas{flex-direction:column-reverse;height:94dvh}#mapPanel{width:auto;height:38%;padding:12px 16px}#mapPanel h2{display:none}#credits{font-size:10px;padding-top:4px}
 #mapAction{left:8px;right:8px;bottom:8px;padding:9px 13px}#mapAction button{font-size:18px;padding:0 13px;height:41px}#mapZoom{top:12px;right:auto;left:12px}
@@ -99,17 +120,17 @@ dd{margin:0}kbd{display:inline-block;padding:4px 7px;background:#ffffff14;border
 }
 @media (max-aspect-ratio:4/5){
 #home .brand{font-size:11px;gap:9px;letter-spacing:.15em}#home .brand svg{width:38px}
-#launch{top:12%;left:var(--pad);transform:none;bottom:10%;display:flex;flex-direction:column;justify-content:space-between}
+#launch{top:max(12%,var(--bar-top) + 50px);left:var(--pad);transform:none;bottom:max(10%,var(--safe-bottom) + 46px);display:flex;flex-direction:column;justify-content:space-between}
 h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * var(--pad))}
 .shade{background:linear-gradient(180deg,#102a497d,#16365706 49%,#06162800 55%,#071928aa 90%)}
-#choose button{padding:7px}#spawn{width:100%;font-size:13px}.start{height:51px;margin:8px 0 2px}#links{justify-content:space-between;bottom:14px}#links button:last-child{margin:0}#links button svg{display:none}
+#choose button{padding:7px}#spawn{width:100%;font-size:13px}.start{height:51px;margin:8px 0 2px}#links{justify-content:space-between;bottom:max(14px,var(--safe-bottom))}#links button:last-child{margin:0}#links button svg{display:none}
 }
 @media(max-height:570px) and (orientation:landscape){
 #home .brand{font-size:11px;gap:9px;top:7px}.brand svg{width:33px}#launch{top:48%;left:var(--pad)}h1{font-size:15vh;margin-left:12px}
 #selection{width:245px}#choose button{font-size:13px;padding:4px}#choose svg{width:19px;height:19px}.start{height:42px;margin:6px 0 2px;font-size:21px}
-#spawn{font-size:12px;padding:5px 1px}#links{bottom:4px}#links button{font-size:12px}#links svg{width:15px}
-#mini{bottom:95px}#mini canvas{width:88px}#readout{bottom:95px}#tip,#prompt{bottom:14px;max-width:42vw}
-#touch button{height:52px;min-width:52px}#progress{top:20%}
+#spawn{font-size:12px;padding:5px 1px}#links{bottom:max(4px,var(--safe-bottom))}#links button{font-size:12px}#links svg{width:15px}
+#hud{--key-h:52px}#mini canvas{width:88px}#tip,#prompt{bottom:max(14px,var(--safe-bottom));max-width:42vw}
+#touch button{min-width:52px}#progress{top:20%}
 }
 .loading{height:3px;background:#ffffff35;overflow:hidden;margin:15px 0}.loading:before{display:block;content:"";height:3px;width:35%;background:var(--red);animation:load 1.4s ease-in-out infinite alternate}@keyframes load{to{transform:translateX(190%)}}
 #lap{position:absolute;top:calc(76px + 3vw);left:var(--pad);padding:10px 14px;font-size:14px;display:grid;gap:7px;min-width:172px}
@@ -137,11 +158,11 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #conditions::-moz-range-track{background:transparent}
 #top{align-items:flex-start}#progress{top:max(132px,14vh)}
 #top.riding #weatherButton{display:inline-flex}
-#top.riding #weatherOptions{display:none;position:fixed;top:calc(clamp(16px,3vw,40px) + 55px);right:var(--pad);width:min(416px,100vw - var(--pad) * 2)}
+#top.riding #weatherOptions{display:none;position:fixed;top:calc(var(--bar-top) + 55px);right:var(--pad);width:min(416px,100vw - var(--pad) * 2)}
 #top.riding #weatherOptions.show{display:block}
 @media(max-width:1010px),(max-height:620px){
  #weatherButton{display:inline-flex}
- #weatherOptions{display:none;position:fixed;top:calc(clamp(16px,3vw,40px) + 55px);right:var(--pad);width:min(416px,100vw - var(--pad) * 2)}
+ #weatherOptions{display:none;position:fixed;top:calc(var(--bar-top) + 55px);right:var(--pad);width:min(416px,100vw - var(--pad) * 2)}
  #weatherOptions.show{display:block}
  #progress{top:23%}
 }
@@ -158,11 +179,21 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #riderSize button{flex:1;font-size:14px;font-weight:700;padding:11px 0;border-radius:6px}
 #riderSize .active{background:#fff;color:#13293f}
 #stunt{position:absolute;left:50%;top:24%;transform:translateX(-50%) skew(-7deg);text-shadow:0 2px 1px #0c2d54,0 4px 12px #11273ea6;color:white;font:900 clamp(25px,3vw,44px) var(--bold);text-transform:uppercase;white-space:nowrap;letter-spacing:.02em}
-#points{position:absolute;left:var(--pad);bottom:calc(5vh + 84px);font-weight:800;padding:8px 14px;font-size:15px}
 #touch .airKeys{position:absolute;right:0;bottom:calc(100% + 7px);gap:5px}
 #touch .airKeys button{height:38px;font-size:13px;min-width:43px}
-@media(pointer:coarse),(max-width:760px){#points{bottom:192px;left:16px;font-size:13px}#mini{bottom:143px}#tip,#prompt{bottom:260px}}
-@media(max-height:570px) and (orientation:landscape){#riderSize{margin-bottom:4px}#riderSize button{padding:6px 3px;font-size:12px}#mini{bottom:125px}#points{bottom:160px}#stunt{top:28%}#tip,#prompt{bottom:18px}h1{font-size:13vh}}
+@media (any-pointer:coarse),(pointer:coarse),(max-width:760px){
+ #overlay{
+   grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+   padding:max(12px,env(safe-area-inset-top,0px)) max(12px,var(--safe-x)) max(12px,var(--safe-bottom))}
+ .dialog,#atlas{max-width:100%;max-height:100%}
+}
+@media(max-width:355px){
+ #mini canvas{width:84px}
+ #readout{padding:7px 9px;gap:7px}
+ #readout>div:last-child{padding-left:7px}
+ .digits{font-size:30px}
+}
+@media(max-height:570px) and (orientation:landscape){#riderSize{margin-bottom:4px}#riderSize button{padding:6px 3px;font-size:12px}#stunt{top:28%}h1{font-size:13vh}}
 @media(max-height:745px) and (min-width:781px) and (orientation:landscape){h1{font-size:14.2vh}}
 @media(max-height:705px) and (orientation:portrait){#riderSize button{padding:7px 0}#choose button{padding:6px}#selection .start{height:45px}h1{font-size:16vw}}
 @media(max-width:360px){#touch button{min-width:54px}#touch>div{gap:5px}}
@@ -183,7 +214,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 @media(max-width:880px){
  #top #switchRider,#top.riding #weatherButton{width:40px;padding:0}
  #switchRider::after,#riderName,#top.riding #weatherButton::after,#top.riding #weatherName{display:none}
- #overlay.changing{place-items:end center;background:linear-gradient(180deg,transparent 30%,#07172c50);padding:12px}
+ #overlay.changing{place-items:end center;background:linear-gradient(180deg,transparent 30%,#07172c50);padding:max(12px,env(safe-area-inset-top,0px)) max(12px,var(--safe-x)) max(12px,var(--safe-bottom))}
  #outfit{padding:18px}
  #outfit h2{font-size:28px;margin:0 0 8px}
  #outfit .caption{margin:10px 0 5px}
@@ -230,7 +261,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 }
 @media(max-width:580px){
  #lineControls{flex-direction:column;align-items:start}
- #lap{top:calc(clamp(16px,3vw,40px) + 91px);min-width:127px;max-width:45vw;font-size:11px;padding:8px}
+ #lap{top:calc(var(--bar-top) + 91px);min-width:127px;max-width:45vw;font-size:11px;padding:8px}
  #badge{padding:8px 10px}
  #stunt{font-size:clamp(17px,5vw,25px)}
 }
@@ -240,9 +271,55 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
  #badge{padding:6px}
  #loc{font-size:12px}
 }
+@media(max-width:580px) and (orientation:portrait){
+ /* Short portrait screens need the rider unobstructed during the start hint. */
+ #tip{top:calc(var(--bar-top) + 92px);bottom:auto;padding:9px 12px;max-width:91vw;font-size:12px}
+ #hud:has(#lap:not([hidden])) #tip{top:calc(var(--bar-top) + 144px)}
+ #hud:has(#stunt:not([hidden])) #tip{display:none}
+}
+@media(max-height:570px) and (min-width:520px) and (orientation:landscape){
+ /* Keep a scrollable trail list beside the map on phones held sideways. */
+ #atlas{flex-direction:row;height:94dvh}
+ #mapPanel{width:clamp(196px,32vw,252px);height:auto;padding:10px 12px}
+ #mapPanel h2{display:none}
+ #places button{font-size:13px;gap:7px}
+ #mapZoom{top:12px;left:12px;right:auto}
+ #mapAction{left:8px;right:8px;bottom:8px;padding:8px 10px;gap:8px}
+ #mapAction button{font-size:18px;padding:0 12px;height:40px}
+ #routeSub{font-size:11px}
+ #lineControls{flex-direction:row;align-items:center}
+}
+@media(max-height:570px) and (min-width:761px) and (any-pointer:fine) and (not (any-pointer:coarse)){
+ #mini{bottom:125px}#points{bottom:160px}#readout{bottom:95px}
+}
+@media(max-height:365px) and (orientation:landscape){
+ #home .brand{display:none}
+ #launch{top:44%}
+ #launch h1{font-size:12dvh}
+ #links button{padding-block:6px}
+ #home #riderSize button{padding-block:4px}
+ #home .start{height:38px}
+}
 @media(max-height:490px) and (orientation:landscape){
- #lap{top:calc(clamp(16px,3vw,40px) + 46px);min-width:116px;max-width:30vw;padding:6px 9px;font-size:11px}
+ #lap{top:calc(var(--bar-top) + 46px);min-width:116px;max-width:30vw;padding:6px 9px;font-size:11px}
  #lap progress{height:4px}
+}
+@media(max-width:780px){
+ #byline{font-size:12px}
+ #links button svg{display:none}
+ #links{gap:8px}
+}
+@media(min-width:520px) and (max-width:680px){
+ #links{gap:4px}
+ #about span span{display:none}
+ #about>span::first-letter{text-transform:uppercase}
+ #links button{font-size:12px}
+}
+@media(max-width:519px){
+ #links{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;bottom:max(3px,var(--safe-bottom));gap:0}
+ #byline{grid-column:1/-1;margin:0}
+ #byline a{height:36px}
+ #launch{bottom:max(83px,var(--safe-bottom) + 79px)}
 }
 </style>
 </head>
@@ -273,7 +350,11 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <button id="go" class="start" data-icon="play">Drop in</button>
 <button id="spawn" data-icon="pin" title="Change starting point"><b id="startName">Stoke Summit</b> <span class="elevation" id="startAlt"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button>
 </div></div>
-<nav id="links"><button id="map" data-icon="map">Mountain map</button><button id="controls" data-icon="keys">Controls</button><button id="about" data-icon="info">About the terrain</button></nav>
+<nav id="links"><button id="map" data-icon="map">Mountain map</button><button id="controls" data-icon="keys">Controls</button><button id="about" data-icon="info" aria-label="About the terrain"><span><span>About the </span>terrain</span></button>
+<div id="byline">
+ <a href="https://www.britcruise.com/" target="_blank" rel="noopener noreferrer" title="Visit Brit Cruise’s website">Made by <b>Brit Cruise</b></a>
+ <a href="mailto:britjcruise@gmail.com" aria-label="Email Brit Cruise" title="Email Brit Cruise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg></a>
+</div></nav>
 </main>
 <div id="hud" class="screen" hidden>
 <div id="lineControls">
@@ -3316,13 +3397,18 @@ function launch(){
  }
  $('autoDrive').onclick=$('pauseDrive').onclick=e=>{e?.currentTarget?.blur();toggleDrive()};
  let activeKeys=new Set(),lowFrames=0,last=0;
- const canvas=$('game'),touch=matchMedia('(pointer:coarse)').matches;
+ const canvas=$('game'),touch=matchMedia('(any-pointer:coarse), (pointer:coarse)').matches;
  let dpr=min(touch?1.22:1.65,devicePixelRatio,1960/innerWidth);
  const names=['Chase','First person','Wide view'];
  function resize(){
-   renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(modal==='atlas')A.draw()
+   if(!innerWidth||!innerHeight)return;
+   renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false);
+   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+   if(modal==='atlas')A.draw();
+   // Rotation clears the WebGL buffer. Paused screens need a fresh still frame.
+   if(modal==='outfit')previewGear();
+   else if(modal)render(0)
  }
- window.addEventListener('resize',resize);resize();
  function setSound(on){
    $('audio').innerHTML=icon(on?'sound':'mute');
    $('audio').title=on?'Mute sound':'Turn on sound';$('audio').setAttribute('aria-label',$('audio').title)
@@ -3456,6 +3542,7 @@ function launch(){
    activeKeys.add(k)
  }
  window.addEventListener('keydown',e=>{
+   if(e.target.tagName==='A'&&e.key==='Enter')return;
    if(e.target.tagName==='INPUT'&&e.code!=='Escape'){
      if(e.target!==$('conditions')||['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Tab'].includes(e.code))return;
      e.target.blur()
@@ -3560,7 +3647,7 @@ function launch(){
  }
  const direction=new V(),normal=new V(),right=new V(),matrix=new T.Matrix4(),eye=new V(),aim=new V();
  function render(dt){
-   const {x,y,z,angle:a}=p,menu=mode==='home',lifting=mode==='lift',portrait=camera.aspect<.8;
+   const {x,y,z,angle:a}=p,menu=mode==='home',lifting=mode==='lift',portrait=camera.aspect<=.8;
    M.update(x,z);F.update(x,z);L.update(gameTime,x,z);
    const first=!menu&&cam===1&&!action.active&&!action.falling;
    actors.forEach((r,i)=>{r.visible=i===board&&!first&&(!lifting||ROUTES.lifts[ride].type==='carpet')});
@@ -3629,6 +3716,7 @@ function launch(){
  $('sourceStatus').textContent='In use now · '+$('quality').textContent;
  $('dataText').textContent=(DEM.note||'')+' '+(CANOPY.note||'')+' Individual trees, piste widths, gates, buildings and lift equipment are simulated. Lift rides are accelerated.';
  $('dataRefs').innerHTML='Runs from <a href="https://openskidata.org/#license" target="_blank" rel="noopener">OpenSkiData / OpenSkiMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. '+(ROUTES.note||'')+" Additional data from Skimap.org, Who’s On First and © Mapterhorn."+(CANOPY.worldCover?' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">WorldCover license</a>.':'');
+ window.addEventListener('resize',resize);resize();
  home();render(.016);$('load').hidden=true;requestAnimationFrame(step);
  setTimeout(A.raster,300)
 }
