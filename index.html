@@ -39,7 +39,16 @@ h1 span{display:block;color:white}h1 span:last-child{margin-left:-.13em}
 #links button{padding:9px 4px;font-size:14px;font-weight:650;text-shadow:0 2px 6px #061a3077}#links button:last-child{margin-left:auto}
 #links button:hover,#spawn:hover{background:none;text-decoration:underline}
 .glass{background:#0b1f34c9;border:1px solid #fff4;backdrop-filter:blur(14px);border-radius:11px;box-shadow:0 4px 22px #0c1e3015}
-#badge{position:absolute;left:var(--pad);top:clamp(16px,3vw,40px);padding:13px 17px;font-weight:700;max-width:45vw;justify-content:start}
+#lineControls{position:absolute;left:var(--pad);top:clamp(16px,3vw,40px);display:flex;gap:9px;align-items:center;max-width:calc(100vw - 2 * var(--pad) - 477px)}
+#badge{height:44px;padding:0 16px;font-weight:700;min-width:0;justify-content:start}
+#autoDrive{height:44px;flex:none;padding:0 13px;font-size:14px;font-weight:700}
+#autoDrive:hover{background:#112c49e6}
+.drive i{display:block;position:relative;width:34px;height:20px;background:#5f7389;border:1px solid #ffffff50;border-radius:99px;transition:background .15s}
+.drive i:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 4px #1235}
+.drive[aria-checked=true] i{background:var(--red)}
+.drive[aria-checked=true] i:after{transform:translateX(14px)}
+#menu #pauseDrive{justify-content:space-between;border-bottom:1px solid #ffffff1c;border-radius:0}
+
 #loc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
 .dot{display:inline-block;flex:none;width:13px;height:13px;border:1px solid white;background:#63c988;border-radius:50%}
 .dot.green{background:#24be68}.dot.blue{border-radius:2px;background:#3696ff}.dot.black,.dot.double{background:#151f29;border-radius:1px;transform:rotate(45deg);width:12px;height:12px}.dot.double{box-shadow:3px -3px 0 #fff}
@@ -207,6 +216,34 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
  #outfit #choose button{font-size:13px}
  #outfit .start{height:40px;margin-top:8px}
 }
+@media(max-width:990px){
+ #lineControls{max-width:calc(100vw - 2 * var(--pad) - 235px)}
+ #badge{max-width:100%}
+}
+@media(min-width:881px) and (max-width:990px){
+ #lineControls{max-width:calc(100vw - 2 * var(--pad) - 465px)}
+}
+@media(max-width:780px){
+ #lineControls{max-width:calc(100vw - 2 * var(--pad) - 181px);gap:6px}
+ #badge{height:38px}
+ #autoDrive{height:38px;font-size:12px;padding:0 11px;gap:9px}
+}
+@media(max-width:580px){
+ #lineControls{flex-direction:column;align-items:start}
+ #lap{top:calc(clamp(16px,3vw,40px) + 91px);min-width:127px;max-width:45vw;font-size:11px;padding:8px}
+ #badge{padding:8px 10px}
+ #stunt{font-size:clamp(17px,5vw,25px)}
+}
+@media(max-width:360px){
+ #lineControls{max-width:calc(100vw - 2 * var(--pad) - 169px)}
+ #autoDrive{height:34px;padding:0 8px;gap:6px;font-size:11px}
+ #badge{padding:6px}
+ #loc{font-size:12px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #lap{top:calc(clamp(16px,3vw,40px) + 46px);min-width:116px;max-width:30vw;padding:6px 9px;font-size:11px}
+ #lap progress{height:4px}
+}
 </style>
 </head>
 <body>
@@ -239,7 +276,10 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <nav id="links"><button id="map" data-icon="map">Mountain map</button><button id="controls" data-icon="keys">Controls</button><button id="about" data-icon="info">About the terrain</button></nav>
 </main>
 <div id="hud" class="screen" hidden>
+<div id="lineControls">
 <button class="glass" id="badge" title="Open map (M)"><i class="dot" id="rating"></i><span id="loc">Stoke</span></button>
+<button type="button" class="glass drive" id="autoDrive" role="switch" aria-label="Auto Drive" aria-checked="true" title="Toggle Auto Drive (T)">Auto Drive <i aria-hidden="true"></i></button>
+</div>
 <button id="mini" title="Mountain map (M)" aria-label="Open map"><canvas width="400" height="400" id="radar"></canvas></button>
 <div class="glass" id="readout"><div id="velocity"><span class="digits" id="speed">0</span> <span class="small">km/h</span></div><div id="altitude"><span id="alt"></span><span class="small">Elevation</span></div></div>
 <div id="tip" class="glass" hidden></div><button id="prompt" hidden></button>
@@ -249,7 +289,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="touch"><div class="airKeys"><button data-key="KeyZ" class="glass" aria-label="360 spin">360</button><button data-key="KeyX" class="glass" aria-label="Backflip">Back</button><button data-key="KeyV" class="glass" aria-label="Frontflip">Front</button></div><div><button data-key="ArrowLeft" class="glass" data-icon="left" aria-label="Left"></button><button data-key="ArrowRight" class="glass" data-icon="right" aria-label="Right"></button></div><div><button data-key="ArrowDown" class="glass">Brake</button><button data-key="Space" class="glass" id="jump">Jump</button></div></div>
 </div>
 <div id="overlay" class="screen" hidden>
-<section class="dialog" id="menu" hidden><h2>Paused</h2><button id="resume" class="start">Resume</button><button id="gear" data-icon="person">Change rider</button><button id="openMap" data-icon="map">Mountain map</button><button id="restart" data-icon="reset">Restart run</button><button id="camera" data-icon="camera">Switch camera</button><button id="how" data-icon="keys">Controls</button><button id="quit" data-icon="home">Main menu</button></section>
+<section class="dialog" id="menu" hidden><h2>Paused</h2><button id="resume" class="start">Resume</button><button class="drive" type="button" role="switch" aria-checked="true" aria-label="Auto Drive" id="pauseDrive">Auto Drive <i aria-hidden="true"></i></button><button id="gear" data-icon="person">Change rider</button><button id="openMap" data-icon="map">Mountain map</button><button id="restart" data-icon="reset">Restart run</button><button id="camera" data-icon="camera">Switch camera</button><button id="how" data-icon="keys">Controls</button><button id="quit" data-icon="home">Main menu</button></section>
 <section class="dialog" id="outfit" aria-labelledby="outfitTitle" hidden>
 <h2 id="outfitTitle">Change rider</h2>
 <span class="caption">Rider</span><div id="riderSlot"></div>
@@ -265,13 +305,14 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div><dt>Backflip or frontflip</dt><dd><kbd>X</kbd> <kbd>V</kbd></dd></div>
 <div><dt>Jump</dt><dd><kbd>Space</kbd></dd></div>
 <div><dt>Board or skip lift</dt><dd><kbd>E</kbd></dd></div>
+<div><dt>Toggle Auto Drive</dt><dd><kbd>T</kbd></dd></div>
 <div><dt>Weather</dt><dd><kbd>1</kbd> – <kbd>4</kbd></dd></div>
 <div><dt>Change rider and gear</dt><dd><kbd>G</kbd></dd></div>
 <div><dt>Change camera</dt><dd><kbd>C</kbd></dd></div>
 <div><dt>Mountain map</dt><dd><kbd>M</kbd></dd></div>
 <div><dt>Restart run</dt><dd><kbd>R</kbd></dd></div>
 <div><dt>Pause or return</dt><dd><kbd>Esc</kbd></dd></div></dl>
-<p id="guide">Press a trick key on the snow to jump and rotate, or use it early in a jump. Land upright to score. You glide along the trail automatically. Steer to take your own line. Release to follow a nearby trail or the fall line. Choose Summit to village on the map for a full descent. On touchscreens hold left or right to turn, or drag on the snow to steer and push. Tap the map to change runs or take a lift.</p></section>
+<p id="guide">Press a trick key on the snow to jump and rotate, or use it early in a jump. Land upright to score. Auto Drive follows the trail. Steer to override it briefly. Switch it off to hold your heading when you release the controls. Choose Summit to village on the map for a full descent. On touchscreens hold left or right to turn, or drag on the snow to steer and push. Tap the map to change runs or take a lift.</p></section>
 <section class="dialog" id="info" hidden><h2>The terrain</h2>
 <p>Explore Mount Mackenzie in British Columbia. This independent game uses mapped winter trails and a scaled mountain landscape.</p>
 <p id="dataText"></p><p id="sourceStatus"></p>
@@ -3266,8 +3307,14 @@ function launch(){
  }
  sizes.forEach((id,i)=>$(id).onclick=()=>{setRider(i);previewGear()});setRider(0);
  let mode='home',board=0,start=A.stoke,modal='',returnTo='',ride=-1,traveled=0,nearLift=-1;
- let course,along=0,gameTime=0,frame=0,tipUntil=0,cam=0,camAngle=0,camPitch=0,camYaw=0,manual=0,stick=0,drag=null,dragBoost=false;
- let lapStart=0,topSpeed=0;
+ let course,along=0,gameTime=0,frame=0,tipUntil=0,cam=0,camAngle=0,camPitch=0,camYaw=0,overrideTime=0,stick=0,drag=null,dragBoost=false;
+ let lapStart=0,topSpeed=0,autoDrive=true;
+ function toggleDrive(){
+   autoDrive=!autoDrive;overrideTime=0;
+   for(const key of ['autoDrive','pauseDrive'])$(key).setAttribute('aria-checked',String(autoDrive));
+   notify(autoDrive?'Auto Drive on · Steer to override':'Auto Drive off · You steer',2.2)
+ }
+ $('autoDrive').onclick=$('pauseDrive').onclick=e=>{e?.currentTarget?.blur();toggleDrive()};
  let activeKeys=new Set(),lowFrames=0,last=0;
  const canvas=$('game'),touch=matchMedia('(pointer:coarse)').matches;
  let dpr=min(touch?1.22:1.65,devicePixelRatio,1960/innerWidth);
@@ -3328,12 +3375,13 @@ function launch(){
  function hud(){
    $('top').classList.toggle('riding',mode!=='home');$('switchRider').hidden=mode==='home';
    $('home').hidden=mode!=='home';$('hud').hidden=$('pause').hidden=mode==='home';$('progress').hidden=mode!=='lift';
+   $('autoDrive').hidden=$('pauseDrive').hidden=mode!=='ski';
    $('velocity').hidden=mode!=='ski';$('touch').hidden=mode!=='ski';$('lap').hidden=true;$('tip').hidden=$('prompt').hidden=true;
  }
  function locate(s){
    const {x,z,angle}=s;
    Object.assign(p,{x,z,y:H(x,z)+.038,speed:0,angle,carve:0,tuck:0,brake:0,air:0,vy:0});
-   camAngle=angle;camPitch=0;camYaw=0;manual=0;action.reset();nearLift=-1;tipUntil=0;
+   camAngle=angle;camPitch=0;camYaw=0;overrideTime=0;action.reset();nearLift=-1;tipUntil=0;
    L.ride(-1);fx.reset();F.update(x,z);course=s.r;along=s.d||0;fx.guides(course,along);
    $('startName').textContent=s.name;$('startAlt').textContent='· '+round(s.alt).toLocaleString('en-US')+' m';
    frame=0;hud()
@@ -3389,6 +3437,7 @@ function launch(){
  function jump(type){if(mode==='ski')action.pop(type)}
  function down(k){
    if(k==='Escape'){open(modal?returnTo:mode==='home'?'':'menu');return}
+   if(k==='KeyT'&&mode==='ski'&&(!modal||modal==='menu')){toggleDrive();return}
    if(k==='KeyG'&&mode!=='home'&&(!modal||modal==='menu'||modal==='outfit')){
      if(modal==='outfit')open();else open('outfit',modal);
      return
@@ -3432,7 +3481,7 @@ function launch(){
    action.tick(dt);
    const turn=action.falling?0:clamp(+pressed('KeyD','ArrowRight')-(+pressed('KeyA','ArrowLeft'))+stick,-1,1);
    const boost=+!!(pressed('KeyW','ArrowUp')||dragBoost),braking=+pressed('KeyS','ArrowDown');
-   if(abs(turn)>.06){manual=2.25}else manual=max(0,manual-dt);
+   if(abs(turn)>.06){overrideTime=2.25}else overrideTime=max(0,overrideTime-dt);
    if(course){
      const n=A.near(p.x,p.z,[course]);along=n.d;
      if(course.tour&&along>course.length-4&&n.dist<21){
@@ -3451,12 +3500,12 @@ function launch(){
    }
    const dx=(H(p.x+2,p.z)-H(p.x-2,p.z))*.25,dz=(H(p.x,p.z+2)-H(p.x,p.z-2))*.25;
    const descent=atan2(-dx,dz);let target=descent,follow=false;
-   if(course&&!manual){
+   if(autoDrive&&course&&!overrideTime){
      let [x,z]=A.at(course,along+min(24,7+p.speed*.67));target=atan2(x-p.x,p.z-z);follow=true
    }
    let correction=wrap(target-p.angle),omega=turn*(board?1.9:2.13)*(1-weather.depth*.14)/(1+p.speed*.033);
-   if(!manual)omega=clamp(correction*(follow?3.7:1.2),-1.9,1.9);
-   else if(turn===0)omega=clamp(.34*wrap(descent-p.angle),-.42,.42);
+   if(autoDrive&&!overrideTime)omega=clamp(correction*(follow?3.7:1.2),-1.9,1.9);
+   else if(autoDrive&&turn===0)omega=clamp(.34*wrap(descent-p.angle),-.42,.42);
    if(p.air>.1)omega*=.29;
    if(action.falling)omega=0;
    p.carve=damp(p.carve,clamp(omega*.79,-1,1),dt*9);p.angle=wrap(p.angle+omega*dt);
@@ -3466,7 +3515,7 @@ function launch(){
      let gravity=9.81*incline;
      const drag=(board?.014:.0125)*(1-.34*p.tuck)+abs(p.carve)*.008;
      // Pushing gets you moving. At speed a tuck only reduces drag.
-     const push=(!braking?max(0,5-p.speed)*.55+boost*2.2*clamp(1-p.speed/10):0);
+     const push=(!braking?(autoDrive?max(0,5-p.speed)*.55:0)+boost*2.2*clamp(1-p.speed/10):0);
      const powderDrag=weather.depth*(.045*p.speed+.0018*p.speed**2)*(board?.86:1);
      let accel=gravity-.29-drag*p.speed**2-powderDrag+push-braking*12.5;
      if(follow&&!braking){
@@ -3484,7 +3533,7 @@ function launch(){
    if(x< -2690||x>3020||z< -3390||z>1490){
      const n=A.near(p.x,p.z);begin(A.start(n.r,n.r.name||'Connector',max(0,n.d-35)));notify('Back on the mountain');return
    }
-   if(action.contact(p.x,p.z,x-p.x,z-p.z,turn))manual=action.falling?1.43:.67;
+   if(action.contact(p.x,p.z,x-p.x,z-p.z,turn))overrideTime=action.falling?1.43:.67;
    p.air+=p.vy*dt;p.vy-=9.81*dt;
    if(p.air<=0){p.air=0;p.vy=0;action.finish()}
    p.y=H(p.x,p.z)+p.air+.038;
