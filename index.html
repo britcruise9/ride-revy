@@ -83,18 +83,65 @@ h2{font-size:clamp(38px,4vw,54px);transform:skew(-7deg);margin:0 0 25px;letter-s
 #menu button:not(.close){width:100%;justify-content:start;padding:14px 16px;font-weight:650;border-radius:8px}
 #menu .start{justify-content:center!important;margin:0 0 10px}
 #info p{font-size:15px;line-height:1.55;margin:16px 0;color:#e0ecf9}
-#help dl{margin:0}#help dl div{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #ffffff28;font-size:15px}
-dd{margin:0}kbd{display:inline-block;padding:4px 7px;background:#ffffff14;border:1px solid #ffffff44;border-radius:5px;min-width:25px;text-align:center;font:600 13px Arial}
-#guide{font-size:14px;line-height:1.5;margin:18px 0 0;color:#cfe7ff}
+/* Tuck the shortcut above the instruments, leaving the trail and timer row clear. */
+#rideControls{position:absolute;left:-1px;bottom:calc(100% + 8px);gap:6px;height:32px;padding:0 10px;
+ font-size:12px;font-weight:700;line-height:1;white-space:nowrap;border-radius:9px;background:#0b233bda}
+#rideControls svg{width:17px;height:17px}
+#rideControls:hover{background:#132b45}
+#rideControls::before{content:"";position:absolute;inset:-8px -3px -4px}
+#help{width:min(660px,100%);padding:0;display:flex;flex-direction:column;overflow:hidden;background:#0d233af7}
+#help header{padding:21px 26px 17px;border-bottom:1px solid #ffffff21}
+#help h2{font-size:34px;margin:0}
+#help .close{right:16px;top:15px}
+#helpBody{padding:16px 26px 22px;overflow-y:auto;overscroll-behavior:contain;display:grid;align-items:start;
+ grid-template-columns:1fr 1fr;gap:14px 25px;line-height:1.35;touch-action:pan-y}
+#help h3{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:#ffad7f;margin:0 0 7px}
+#helpBody:focus-visible{outline:2px solid #ffc588;outline-offset:-2px}
+#help dl{margin:0}
+#help dl div{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff1c;font-size:14px;min-height:37px}
+#help dd{margin:0;font-size:13px;font-weight:600;text-align:right;color:#cde5fd}
+kbd{display:inline-block;padding:3px 6px;background:#ffffff12;color:#fff;border:1px solid #ffffff38;border-bottom-width:2px;
+ border-radius:5px;min-width:24px;text-align:center;font:600 12px Arial}
+#grabTable{margin-top:15px}
+#grabTable dl{display:grid;grid-template-columns:1fr 1fr;column-gap:15px}
+#help p{font-size:13px;line-height:1.5;color:#c6def2;margin-top:12px}
+#help p b{color:#fff}
+#help .touchHint{display:none}
+@media(any-pointer:coarse),(pointer:coarse),(max-width:760px){
+ #help .touchHint{display:inline}
+ #help p.touchHint,#help h3.touchHint{display:block}#moreControls{margin-top:14px}#grabTable{display:none}
+ #help .keyHint{display:none}
+ #rideControls{height:34px}
+}
+@media(max-width:610px) and (orientation:portrait),(max-width:494px){
+ #helpBody{grid-template-columns:1fr;padding:14px 19px 20px;gap:20px}
+ #rideGuide{display:contents}
+ #moreControls{order:1;margin-top:0}
+ #help header{padding:18px 19px}
+ #help h2{font-size:29px}
+ #help .close{top:12px;right:12px}
+ #help dl div{min-height:32px;padding:4px 0}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #help header{padding:13px 17px}#help h2{font-size:25px}#help .close{top:6px;right:10px}
+ #helpBody{padding:12px 17px;column-gap:18px}
+ #help dl div{font-size:13px;padding:4px 0;min-height:31px}
+}
 #atlas{width:min(1280px,95vw);height:min(90dvh,900px);display:flex;padding:0;overflow:hidden}
 #mapPanel{padding:26px 19px 15px;display:flex;flex-direction:column;background:#102439;width:317px;flex:none}
 #mapPanel h2{margin:0 0 16px;font-size:39px}#filter{padding:12px;border:1px solid #ffffff35;border-radius:8px;font-size:16px;background:#0b192c;min-width:0;width:100%}
-#places{flex:1;min-height:0;overflow:auto;margin:10px -7px 0;touch-action:pan-y}
+#places{position:relative;flex:1;min-height:0;overflow:auto;margin:10px -7px 0;touch-action:pan-y}
 #places button{display:flex;justify-content:start;text-align:left;gap:13px;width:100%;border-radius:6px;padding:11px 12px;font-size:14px;font-weight:650}
 #places button.on{background:#29608f}#places button small{margin-left:auto;white-space:nowrap;font-size:12px;color:#accae6}
 .tag{color:#99b6ce;display:block;padding:14px 10px 8px}
 #sheet{position:relative;flex:1;min-width:0;background:#b3cee0;overflow:hidden}
 #chart{width:100%;height:100%;cursor:crosshair;touch-action:none;display:block}
+#parkPin{position:absolute;transform:translateX(-50%);height:30px;padding:0 9px;gap:5px;border-radius:7px;
+ background:#a83a12;border:1.5px solid white;box-shadow:0 2px 6px #19355638;white-space:nowrap;font:750 13px Arial}
+#parkPin svg{width:17px;height:17px}
+#parkPin::before{content:"";position:absolute;bottom:100%;border-bottom:9px solid white;border-inline:6px solid transparent}
+#parkPin::after{content:"";position:absolute;inset:-8px -4px}
+#parkPin:hover,#parkPin:focus-visible{background:#cf4216}
 #mapAction{position:absolute;bottom:17px;left:17px;right:17px;display:flex;padding:13px 15px;gap:12px;align-items:center}
 #mapAction div{min-width:0;flex:1}#routeName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #routeSub{display:block;font-size:13px;margin-top:3px;color:#cee7ff}#mapAction button{flex:none;width:auto;margin:0;padding:0 20px;height:46px;font-size:20px}
@@ -463,23 +510,6 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 @media(min-width:761px) and (max-height:570px) and (pointer:coarse){
  #touch #grabs{bottom:calc(100% + 50px)}
 }
-#homeActions{display:grid;grid-template-columns:1.15fr 1fr;gap:8px}
-#homeActions .start{font-size:clamp(19px,2vw,24px);gap:9px}
-#homeActions svg{width:21px}
-#park{background:#0c2943e6;border:1px solid #ffffff7d}
-#park:hover{background:#153754}
-#park svg,#pausePark svg{color:#ff9761}
-#parkMenu{width:min(436px,100%);background:linear-gradient(155deg,#153853,#0a1c2e 77%);padding:28px}
-#parkMenu h2{font:italic 900 41px var(--bold);margin:6px 0 18px;letter-spacing:-.02em}
-#parkMenu .tag{padding:0;font-weight:800;font-size:11px;color:#ffa072;letter-spacing:.19em;margin:0}
-.parkLine{display:grid;grid-template-columns:64px 1fr 17px;width:100%;gap:15px;padding:13px 10px;text-align:left;border-top:1px solid #fff3}
-.parkLine svg{width:64px;height:50px}
-.parkLine span{display:grid;gap:5px}
-.parkLine b{font-size:20px;letter-spacing:-.02em}
-.parkLine small{font-weight:500;font-size:13px;color:#cce5f9}
-.parkLine:after{content:'';width:8px;height:8px;transform:rotate(-45deg);border-bottom:2px solid #fff9;border-right:2px solid #fff9}
-#parkMenu p{font-size:14px;line-height:1.45;margin-top:10px;background:#07182ab3;padding:14px;border-radius:9px}
-#parkMenu p b{color:#ffad73}
 #menu #pauseExit,#exitRace{background:#ffffff12;color:#ffb981}
 #exitRace{width:100%;min-height:40px;border-radius:8px;font-weight:700;margin-top:7px}
 #nearbyActions{display:flex;gap:8px;padding:0;justify-content:center;min-width:min(340px,48vw)}
@@ -496,27 +526,16 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #touch .airKeys button{min-width:44px;height:41px}
 #touch .airKeys #showGrabs{min-width:53px}
 #hud:has(#grabs:not([hidden])) #mini{visibility:hidden}
-#parkMenu .phoneTip{display:none}
 @media (any-pointer:coarse),(pointer:coarse),(max-width:760px){
- #parkMenu .phoneTip{display:block}#parkMenu .keyTip{display:none}
  #nearbyActions{flex-direction:column;min-width:0;max-width:90vw}
  #nearbyActions button{font-size:13px;min-height:42px;padding:9px 13px}
  #mini{bottom:calc(var(--touch-bottom) + var(--key-h) + 60px)}
 }
 @media(max-width:449px){
  #readout{bottom:calc(var(--touch-bottom) + var(--key-h) + 60px)}
- #parkMenu{padding:22px 18px}
- .parkLine{gap:10px;padding-inline:2px}
  #touch #grabs button{min-width:65px;font-size:12px}
 }
-@media(max-width:360px){#homeActions .start{font-size:17px;gap:6px}}
 @media(orientation:landscape) and (max-height:570px){
- #homeActions .start{font-size:16px;gap:5px}
- #homeActions svg{width:16px}
- #parkMenu{padding:15px 25px}
- #parkMenu h2{font-size:28px;margin:2px 0 6px}
- .parkLine{padding:6px 3px}.parkLine svg{height:38px}
- #parkMenu p{font-size:13px;padding:9px}
  #touch #grabs button{height:33px}#touch #grabs{gap:3px}
  #nearbyActions{max-width:37vw;bottom:max(5px,var(--safe-bottom))}
 }
@@ -547,7 +566,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="homeWeather"></div>
 <div id="homeRider"><div id="riderSize" role="group" aria-label="Rider size"><button class="active" id="adult" aria-pressed="true">Adult</button><button id="youth" aria-pressed="false">Youth</button><button id="child" aria-pressed="false">Child</button><button id="baby" aria-pressed="false">Baby</button></div></div>
 <div id="homeGear"><div id="choose" role="group" aria-label="Equipment"><button class="active" id="ski" aria-pressed="true" data-icon="ski">Skis</button><button id="board" aria-pressed="false" data-icon="board">Snowboard</button></div></div>
-<div id="homeActions"><button id="go" class="start" data-icon="play">Drop in</button><button id="park" class="start" data-icon="park">Trick park</button></div>
+<button id="go" class="start" data-icon="play">Drop in</button>
 <button id="spawn" data-icon="pin" title="Change starting point"><b id="startName">Stoke Summit</b> <span class="elevation" id="startAlt"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button>
 </div></div>
 <nav id="links"><button id="map" data-icon="map">Mountain map</button><button id="controls" data-icon="keys">Controls</button><button id="about" data-icon="info" aria-label="About the terrain"><span><span>About the </span>terrain</span></button>
@@ -564,7 +583,9 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <button id="freeRide" class="glass" data-icon="close" hidden>Exit race</button></div>
 </div>
 <button id="mini" title="Mountain map (M)" aria-label="Open map"><canvas width="400" height="400" id="radar"></canvas></button>
-<div class="glass" id="readout"><div id="velocity"><span class="digits" id="speed">0</span> <span class="small">km/h</span></div><div id="altitude"><span id="alt"></span><span class="small">Elevation</span></div></div>
+<div class="glass" id="readout">
+<button type="button" class="glass" id="rideControls" data-icon="keys" aria-haspopup="dialog" aria-controls="help" title="Controls (H)" aria-keyshortcuts="H">Controls</button>
+<div id="velocity"><span class="digits" id="speed">0</span> <span class="small">km/h</span></div><div id="altitude"><span id="alt"></span><span class="small">Elevation</span></div></div>
 <div id="tip" class="glass" hidden></div><div id="nearbyActions"><button id="enterOutpost" hidden>Enter Outpost</button><button id="prompt" hidden></button></div>
 <div id="progress" class="glass" hidden><b id="liftName"></b><progress id="bar" value="0" max="1"></progress></div>
 <div id="lap" class="glass" hidden><span id="left"></span><progress id="runbar" max="1" value="0"></progress></div>
@@ -575,15 +596,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 </div>
 <div id="overlay" class="screen" hidden>
 <section id="food" hidden></section>
-<section class="dialog" id="parkMenu" aria-labelledby="parkTitle" hidden>
-<span class="tag">Stoke Chair · 680 m</span><h2 id="parkTitle">Revy Park</h2>
-<button class="parkLine" id="bigAir"><svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#ff7746" d="M0 43Q21 38 31 20L38 43Z"/><path fill="#f2f9ff" d="M38 27L64 43H43Z"/><path fill="none" d="M23 23Q40 -6 58 29" stroke="#ffd6c6" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 5"/><path stroke="#fff" d="M32 7l13 6" stroke-width="3.5" stroke-linecap="round"/></svg><span><b>Big Air</b><small>Six jumps · XL finale</small></span></button>
-<button class="parkLine" id="railLine"><svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#65d9ff" d="M7 35A25 25 0 0 1 57 35L52 35A20 20 0 0 0 12 35Z"/><path stroke="#65d9ff" stroke-width="3" d="M18 18V38M46 18V38M32 12V35"/><path fill="#fff" d="M0 30L64 41V44H0Z"/></svg><span><b>Rails</b><small>Street rails, rainbows &amp; boxes</small></span></button>
-<button class="parkLine" id="gnome"><svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#72dfb5" d="M0 42Q10 41 18 30L24 42Q37 40 48 25L64 42Z"/><path fill="#ff704a" d="M15 24Q22 5 34 3L30 22Z"/><path fill="white" d="M15 23L31 21Q26 36 19 31Z"/><circle cx="24" cy="24" r="3.6" fill="#ffb997"/></svg><span><b>Gnome Zone</b><small>Small jumps &amp; wide boxes</small></span></button>
-<p class="keyTip">Jumps launch you automatically. Tap <b>Z</b> twice for a 720 or three times for a 1080. Add <b>J K L U I O</b> for grabs or <b>X V</b> for flips.</p>
-<p class="phoneTip">Tap <b>360</b> twice for a 720 or three times for a 1080. Open <b>Grabs</b> before takeoff, then pick one in the air.</p>
-</section>
-<section class="dialog" id="menu" hidden><h2>Paused</h2><button id="resume" class="start">Resume</button><button id="pauseExit" hidden data-icon="flag">Exit race · Free ride</button><button class="drive" type="button" role="switch" aria-checked="true" aria-label="Auto Drive" id="pauseDrive">Auto Drive <i aria-hidden="true"></i></button><button id="gear" data-icon="person">Change rider</button><button id="pausePark" data-icon="park">Trick park</button><button id="openMap" data-icon="map">Mountain map</button><button id="restart" data-icon="reset">Restart run</button><button id="camera" data-icon="camera">Switch camera</button><button id="how" data-icon="keys">Controls</button><button id="quit" data-icon="home">Main menu</button></section>
+<section class="dialog" id="menu" hidden><h2>Paused</h2><button id="resume" class="start">Resume</button><button id="pauseExit" hidden data-icon="flag">Exit race · Free ride</button><button class="drive" type="button" role="switch" aria-checked="true" aria-label="Auto Drive" id="pauseDrive">Auto Drive <i aria-hidden="true"></i></button><button id="gear" data-icon="person">Change rider</button><button id="openMap" data-icon="map">Mountain map</button><button id="restart" data-icon="reset">Restart run</button><button id="camera" data-icon="camera">Switch camera</button><button id="how" data-icon="keys">Controls</button><button id="quit" data-icon="home">Main menu</button></section>
 <section class="dialog" id="outfit" aria-labelledby="outfitTitle" hidden>
 <h2 id="outfitTitle">Change rider</h2>
 <span class="caption">Rider</span><div id="riderSlot"></div>
@@ -609,25 +622,54 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
   <p id="scoreNote" role="status"></p>
  </form>
 </section>
-<section class="dialog" id="help" hidden><h2>Controls</h2><dl>
-<div><dt>Carve left or right</dt><dd><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></dd></div>
-<div><dt>Tuck or push</dt><dd><kbd>W</kbd> <kbd>↑</kbd></dd></div>
-<div><dt>Brake</dt><dd><kbd>S</kbd> <kbd>↓</kbd></dd></div>
-<div><dt>360 · 720 · 1080</dt><dd>Tap <kbd>Z</kbd> 1–3×</dd></div>
-<div><dt>Mute · Indy / Safety · Melon / Japan</dt><dd><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dd></div>
-<div><dt>Stalefish / Philippine · Nose / Tip · Tail</dt><dd><kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd></dd></div>
-<div><dt>Enter Outpost</dt><dd><kbd>F</kbd></dd></div>
-<div><dt>Backflip or frontflip</dt><dd><kbd>X</kbd> <kbd>V</kbd></dd></div>
-<div><dt>Jump</dt><dd><kbd>Space</kbd></dd></div>
-<div><dt>Board or skip lift</dt><dd><kbd>E</kbd></dd></div>
-<div><dt>Toggle Auto Drive</dt><dd><kbd>T</kbd></dd></div>
-<div><dt>Weather</dt><dd><kbd>1</kbd> – <kbd>4</kbd></dd></div>
-<div><dt>Change rider and gear</dt><dd><kbd>G</kbd></dd></div>
-<div><dt>Change camera</dt><dd><kbd>C</kbd></dd></div>
-<div><dt>Mountain map</dt><dd><kbd>M</kbd></dd></div>
-<div><dt>Restart run</dt><dd><kbd>R</kbd></dd></div>
-<div><dt>Pause or return</dt><dd><kbd>Esc</kbd></dd></div></dl>
-<p id="guide">Press a trick key on the snow to jump and rotate, or use it early in a jump. Link spins with grabs and double-tap a flip for a double. In Revy Park, ride straight up a ramp to launch or onto a rail to slide. Land upright to score. Auto Drive follows the trail. Steer to override it briefly. Turn it off in Pause or press T to hold your heading. Tap the trophy for trick scores. Tap Race to start on Snow Rodeo. Exit race beside the clock returns to free ride. Timing starts with your first movement and stops at the checkered 500 m line. Choose Summit to village on the map for a full descent. On touchscreens hold left or right to turn, or drag on the snow to steer and push. Step onto the dark moving belt to ride a magic carpet. Tap the map to change runs or take a lift.</p></section>
+<section class="dialog" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+<header><h2 id="helpTitle">Controls</h2></header>
+<div id="helpBody" tabindex="0" role="region" aria-labelledby="helpTitle">
+<div id="rideGuide">
+<div>
+<h3>Riding</h3>
+<dl>
+<div><dt>Carve</dt><dd><span class="keyHint"><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></span><span class="touchHint">Hold arrows or drag</span></dd></div>
+<div><dt>Tuck or push</dt><dd><span class="keyHint"><kbd>W</kbd> <kbd>↑</kbd></span><span class="touchHint">Drag up</span></dd></div>
+<div><dt>Brake</dt><dd><span class="keyHint"><kbd>S</kbd> <kbd>↓</kbd></span><span class="touchHint">Hold Brake</span></dd></div>
+<div><dt>Jump</dt><dd><span class="keyHint"><kbd>Space</kbd></span><span class="touchHint">Tap Jump</span></dd></div>
+</dl></div>
+<div id="moreControls">
+<h3 class="touchHint">Around the mountain</h3>
+<dl>
+<div><dt>Board or skip lift</dt><dd><span class="keyHint"><kbd>E</kbd></span><span class="touchHint">Ride / Skip ride</span></dd></div>
+<div><dt>Enter Outpost</dt><dd><span class="keyHint"><kbd>F</kbd></span><span class="touchHint">Tap at the door</span></dd></div>
+<div><dt>Auto Drive</dt><dd><span class="keyHint"><kbd>T</kbd></span><span class="touchHint">Pause → Auto Drive</span></dd></div>
+<div><dt>Weather</dt><dd><span class="keyHint"><kbd>1</kbd> – <kbd>4</kbd></span><span class="touchHint">Weather icon</span></dd></div>
+<div><dt>Rider and gear</dt><dd><span class="keyHint"><kbd>G</kbd></span><span class="touchHint">Rider icon</span></dd></div>
+<div><dt>Camera</dt><dd><span class="keyHint"><kbd>C</kbd></span><span class="touchHint">Pause → Switch camera</span></dd></div>
+<div><dt>Mountain map</dt><dd><span class="keyHint"><kbd>M</kbd></span><span class="touchHint">Tap the mini map</span></dd></div>
+<div><dt>Restart run</dt><dd><span class="keyHint"><kbd>R</kbd></span><span class="touchHint">Pause → Restart run</span></dd></div>
+<div><dt>Pause or return</dt><dd><span class="keyHint"><kbd>Esc</kbd></span><span class="touchHint">Pause / Resume</span></dd></div>
+</dl>
+<p>Steer to override Auto Drive. Stand on a moving carpet to ride uphill. Tap <b>Exit race</b> beside the clock for free riding.</p>
+</div>
+</div>
+<div>
+<h3>Tricks</h3>
+<dl>
+<div><dt>360 · 720 · 1080</dt><dd>Tap <span class="keyHint"><kbd>Z</kbd></span><span class="touchHint">360</span> 1–3×</dd></div>
+<div><dt>Backflip / frontflip</dt><dd><span class="keyHint"><kbd>X</kbd> <kbd>V</kbd></span><span class="touchHint">Back / Front</span></dd></div>
+</dl>
+<p>Start on snow or early in a jump. Double-tap for a double flip. Add a grab in the air and land upright to score.</p>
+<div id="grabTable"><h3 id="grabTitle">Ski grabs</h3><dl>
+<div><dt id="hintKeyJ"></dt><dd><kbd>J</kbd></dd></div>
+<div><dt id="hintKeyK"></dt><dd><kbd>K</kbd></dd></div>
+<div><dt id="hintKeyL"></dt><dd><kbd>L</kbd></dd></div>
+<div><dt id="hintKeyU"></dt><dd><kbd>U</kbd></dd></div>
+<div><dt id="hintKeyI"></dt><dd><kbd>I</kbd></dd></div>
+<div><dt id="hintKeyO"></dt><dd><kbd>O</kbd></dd></div>
+</dl></div>
+<p class="touchHint">Open <b>Grabs</b> before takeoff, then tap a grab in the air.</p>
+<p><b>Revy Park</b> is under the Stoke Chair. Turn left onto SWF from Stoke Summit. Ride straight up a jump to launch or onto a rail to slide. Jump to pop off.</p>
+<p>Tap the trophy for trick scores or the flag for race times. The finish line is at 500 m.</p>
+</div>
+</div></section>
 <section class="dialog" id="info" hidden><h2>The terrain</h2>
 <p>Explore Mount Mackenzie in British Columbia. This independent game uses mapped winter trails and a scaled mountain landscape.</p>
 <p id="dataText"></p><p id="sourceStatus"></p>
@@ -636,8 +678,9 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="privacy" hidden><label><input id="playStats" type="checkbox"> Count my playtime</label>
 <p>Ride Revy uses a random browser ID to count players and time on the snow for 90-day reports. You can turn it off here. Your nickname and best score or time appear publicly only if you choose to post them.</p></div></section>
 <section class="dialog" id="atlas" hidden>
-<div id="mapPanel"><h2>Mountain map</h2><input type="search" id="filter" placeholder="Find a run, lift or lodge" aria-label="Find a run, lift or lodge"><div id="places"></div><div id="credits"><span id="quality"></span><br>Game only · © OpenStreetMap · OpenSkiData / ODbL</div></div>
+<div id="mapPanel"><h2>Mountain map</h2><input type="search" id="filter" placeholder="Find a run, park, lift or lodge" aria-label="Find a run, park, lift or lodge"><div id="places"></div><div id="credits"><span id="quality"></span><br>Game only · © OpenStreetMap · OpenSkiData / ODbL</div></div>
 <div id="sheet"><canvas id="chart" aria-label="Select an area to ski. Drag to pan and scroll to zoom."></canvas>
+<button id="parkPin" type="button" data-icon="park" aria-label="Revy Park" title="Revy Park · View on map" hidden>Revy Park</button>
 <div id="mapZoom"><button class="round" id="plus" aria-label="Zoom in">+</button><button class="round" id="minus" aria-label="Zoom out">−</button><button class="round" id="fit" aria-label="Fit mountain" data-icon="full"></button></div>
 <div id="mapAction" class="glass"><div><b id="routeName"></b><span id="routeSub"></span></div><button class="start" id="travel">Start here</button></div></div>
 </section>
@@ -1478,9 +1521,19 @@ const PARK=(()=>{
  const {sin,cos,abs,min,max,PI}=Math,angle=Math.atan2(-1782,166),u=sin(angle),v=cos(angle);
  const span=680,point=(d,s)=>[180+(d-799)*u+s*v,-490-(d-799)*v+s*u];
  const distance=(x,z)=>799+(x-180)*u-(z+490)*v,side=(x,z)=>(x-180)*v+(z+490)*u;
+ // The three lines fan back in below the flags to the bend in The Last Spike.
+ const merge=point(708,6);
  const routes=[['Big Air',-19,'black','Six kickers · XL finale'],['Rails',15,'blue','Boxes, tubes & rainbows'],['Gnome Zone',37,'green','Small jumps & wide boxes']].map(([name,s,difficulty,info])=>({
-   name:name==='Gnome Zone'?name:'Revy Park · '+name,difficulty,info,s,park:true,points:[point(0,s),point(span,s)]
+   name:name==='Gnome Zone'?name:'Revy Park · '+name,difficulty,info,s,park:true,points:[point(0,s),point(span,s),merge]
  }));
+ // SWF passes straight through Big Air. Riders traversing the park on
+ // The Last Spike keep following the green run unless they turn downhill.
+ function entry(p){
+   const d=distance(p.x,p.z);
+   if(d<0||d>=span||cos(p.angle-angle)<.79)return;
+   const s=side(p.x,p.z);
+   return routes.find(r=>abs(s-r.s)<10)
+ }
  const features=[];
  function jump(d,s,w,len,h,pop){features.push({kind:'jump',d,s,w,len,h,pop})}
  function jib(kind,d,s,w,len,h){features.push({kind,d,s,w,len,h})}
@@ -1546,7 +1599,9 @@ const PARK=(()=>{
    for(const f of bins[d>>4]){
      if(d<f.d||prev>=f.d||abs(s-f.s)>f.flat)continue;
      if(f.kind==='jump'){
-       p.air=.025;p.vy=f.pop*min(1,.65+p.speed*.025);
+       // Take off from the lip, not the last sample down the ramp. The
+       // flight integrator converts this to height above the next sample.
+       p.air=.025+f.h-offset(x,z);p.vy=f.pop*min(1,.65+p.speed*.025);
      }else{
        p.rail=f;p.angle=angle;p.slide=railY(f,d-f.d);p.air=p.vy=0;
        ;[p.x,p.z]=point(d,f.s)
@@ -1585,7 +1640,7 @@ const PARK=(()=>{
      float ink=texture2D(parkInk,uv).a*(1.-smoothstep(90.,260.,d));
      base=mix(base,vec3(.007,.23,.61),ink*(.94-.23*small));
    }`;
- return {angle,span,routes,features,offset,railY,ride,point,distance,side,ink,paint}
+ return {angle,span,routes,features,entry,offset,railY,ride,point,distance,side,ink,paint}
 })();
 
 </script>
@@ -4895,7 +4950,7 @@ function effects(scene,M,A,p){
  }
  const t=A.stoke;
  const right=2.53,forward=5.85;
- sign([['Critical Path',0,'blue'],['Snow Rodeo',-1,'black'],['The Last Spike',-1,'green']],t.x+sin(t.angle)*forward+cos(t.angle)*right,t.z-cos(t.angle)*forward+sin(t.angle)*right,t.angle-.31);
+ sign([['Critical Path',0,'blue'],['SWF · Revy Park',-.6,'black'],['Snow Rodeo',-1,'black'],['The Last Spike',-1,'green']],t.x+sin(t.angle)*forward+cos(t.angle)*right,t.z-cos(t.angle)*forward+sin(t.angle)*right,t.angle-.31);
  for(const item of A.places){
    if(item.group!=='Trails'||item.r.length<290||signs.some(r=>hypot(r.position.x-item.x,r.position.z-item.z)<98))continue;
    const a=item.angle,off=item.difficulty==='blue'?14:item.difficulty==='green'?7:10;
@@ -5605,7 +5660,8 @@ function makeAtlas(M,player,pick){
   }
   // A quick practice start above the timing arch. It cannot rank.
   featured.push({...start(low,'Finish straight',low.length-212),search:'finish line end zone 500 m village base',info:'Practice · 148 m to the finish'});
-  const parks=PARK.routes.map(r=>({...start(r),info:r.info,search:'trick terrain park freestyle jumps rails stoke'}));
+  const parks=PARK.routes.map(r=>({...start(r),info:r.info,search:'revy trick terrain park freestyle jumps rails stoke'}));
+  const parkPin=$('parkPin');
   const learners=RESORT.practice.map(r=>({...start(r),search:'bunny hills beginner learning area practice magic carpet kids '+(r.carpet==='Cupcake'?'zone upper gondola':'mid mountain')}));
   const sites=RESORT.buildings.map(b=>{
     const [[x,z],[u,v]]=b.points,length=hypot(u-x,v-z);
@@ -5618,10 +5674,14 @@ function makeAtlas(M,player,pick){
   const boarding=lifts.map((r,index)=>{let [x,z]=r.points[0];return {name:r.name,x,z,r,index,alt:M.height(x,z),difficulty:'lift',lift:true}});
   const tracks=runs.filter(r=>!r.learn&&r.name&&r.length>20).map(r=>start(r,r.name,min(5,r.length*.02))).sort((a,b)=>a.name.localeCompare(b.name)||b.alt-a.alt);
   for(let a of tracks){
+    if(a.name==='SWF'){
+      a.label='SWF · Park approach';a.search='revy trick terrain park stoke';
+      a.info='From Stoke Summit to Revy Park';
+    }
     const group=tracks.filter(b=>b.name===a.name);
     if(group.length>1) a.label=a.name+' · '+(group.indexOf(a)+1);
   }
-  for(const [group,list] of [['Drop points',featured],['Trick park',parks],['Bunny hills',learners],['Lodges & school',sites],['Ride a lift',boarding],['Trails',tracks]]){
+  for(const [group,list] of [['Drop points',featured],['Trick park · Stoke Chair',parks],['Bunny hills',learners],['Lodges & school',sites],['Ride a lift',boarding],['Trails',tracks]]){
     for(let s of list){s.group=group;places.push(s)}
   }
   function raster(){
@@ -5642,7 +5702,8 @@ function makeAtlas(M,player,pick){
     }
     for(const r of runs)stroke(r,'rgba(255,255,255,.8)',mini?6:3.9);
     for(const r of runs)stroke(r,colors[r.difficulty],mini?4.2:2.15);
-    for(const r of PARK.routes)stroke(r,'#e56a21',mini?4:3);
+    for(const r of PARK.routes)stroke(r,'white',mini?8:5.5);
+    for(const r of PARK.routes)stroke(r,'#db591b',mini?5:3.2);
     g.setLineDash([7/ratio,3/ratio]);
     for(const r of lifts)stroke(r,colors.lift,mini?5:3);
     g.setLineDash([]);
@@ -5669,7 +5730,19 @@ function makeAtlas(M,player,pick){
     let g=radar,s=.49;
     g.save();g.clearRect(0,0,400,400);g.translate(200,200);g.rotate(-player.angle);g.scale(s,s);g.translate(-player.x,-player.z);
     if(base)g.drawImage(base,-3072,-4096,6144,6144);
-    lines(g,s,true);g.restore();dot(g,200,200,0,1.95);
+    lines(g,s,true);g.restore();
+    // The map rotates with the skier. Keep the park name upright on approach.
+    const ahead=-PARK.distance(player.x,player.z),yaw=player.angle-PARK.angle;
+    if(ahead>0&&ahead<360){
+      const across=6-PARK.side(player.x,player.z);
+      const u=200+s*(across*Math.cos(yaw)-ahead*Math.sin(yaw));
+      const v=200-s*(ahead*Math.cos(yaw)+across*Math.sin(yaw));
+      if(hypot(u-200,v-200)<175&&v<145){
+        g.font='900 29px Arial';g.textAlign='center';g.fillStyle='#9e360f';g.lineWidth=8;g.strokeStyle='white';
+        g.strokeText('REVY PARK',u,v);g.fillText('REVY PARK',u,v)
+      }
+    }
+    dot(g,200,200,0,1.95);
     g.font='bold 26px Arial';g.fillStyle='#102438';g.textAlign='center';g.strokeStyle='white';g.lineWidth=4;
     const nx=200-170*Math.sin(player.angle),nz=208-170*Math.cos(player.angle);
     g.strokeText('N',nx,nz);g.fillText('N',nx,nz);
@@ -5682,7 +5755,7 @@ function makeAtlas(M,player,pick){
   function pins(){
     // Merge the two neighbouring upper buildings in the overview. Zoom in
     // to pick the school and reveal the practice runs beside the carpets.
-    return [...(scale>.94?parks:[parks[0]]),...sites.filter(s=>s.r.kind!=='school'||scale>=1||s===selected),...(scale>=.28?learners:[])]
+    return [...(scale>.94?parks:[selected?.r?.park?selected:parks[0]]),...sites.filter(s=>s.r.kind!=='school'||scale>=1||s===selected),...(scale>=.28?learners:[])]
   }
   function marker(p){
     const {x,z}=anchor(p),[u,v]=pos(x,z);
@@ -5710,6 +5783,14 @@ function makeAtlas(M,player,pick){
     c.save();c.translate(...pos(0,0));c.scale(scale,scale);
     c.drawImage(base,-3072,-4096,6144,6144);lines(c,scale);c.restore();
     const labels=[],icons=pins(),reserved=icons.map(p=>pos(anchor(p).x,anchor(p).z));
+    // This pin is a real button so it has a generous hit area and is reachable
+    // from the keyboard. Its stem is anchored to the top of the three lanes.
+    const [px,py]=pos(...PARK.point(0,6));
+    parkPin.hidden=px<55||px>W-55||py<0||py>H-142||scale>.94||!!selected?.r?.park&&zoom>1;
+    if(!parkPin.hidden){
+      parkPin.style.left=px+'px';parkPin.style.top=(py+17)+'px';
+      labels.push([px-53,py+17,106])
+    }
     function label(str,x,z,color,force,side=0){
       const [u,v]=pos(x,z);c.font='bold 13px Arial';
       const w=c.measureText(str).width+16,h=24;
@@ -5727,7 +5808,7 @@ function makeAtlas(M,player,pick){
       }
       if(a>=0&&a<W&&b>=0&&b<H)label(selected.name,x,z,'#ee461d',true)
     }
-    if(scale>=.28)for(const p of icons)if(p!==selected){
+    if(scale>=.28)for(const p of icons)if(p!==selected&&(!p.r.park||scale>.94)){
       const {x,z}=anchor(p);
       label(p.name,x,z,colors[p.difficulty],false,p.r.kind==='school'?-1:p.r.kind==='outpost'?1:0)
     }
@@ -5738,7 +5819,7 @@ function makeAtlas(M,player,pick){
     if(zoom>1.35)for(const item of tracks)label(item.name,...at(item.r,item.r.length*.45),colors[item.difficulty]);
     for(const p of icons)marker(p);
     dot(c,...pos(player.x,player.z),player.angle,1);
-    if(hover&&hover!==selected)label(hover.name,anchor(hover).x,anchor(hover).z,'#16263d',true)
+    if(hover&&hover!==selected&&(!hover.r?.park||parkPin.hidden))label(hover.name,anchor(hover).x,anchor(hover).z,'#16263d',true)
   }
   function choose(p,centerOn=false){
     if(centerOn&&local(p)){
@@ -5755,7 +5836,10 @@ function makeAtlas(M,player,pick){
     $('routeSub').textContent=p.info||(p.r?.learn?'Beginner · '+meter(p.r.length-p.d)+' · Magic carpet':
       p.lift?'Ride from '+meter(p.alt)+' · '+meter(p.r.length)+' long':meter(p.alt)+' elevation'+(p.r?' · '+meter(p.r.length-p.d)+' left':''));
     $('travel').textContent=p.lift?'Ride lift':'Drop in';
-    for(const b of $('places').querySelectorAll('button'))b.classList.toggle('on',b.point===p);
+    for(const b of $('places').querySelectorAll('button')){
+      b.classList.toggle('on',b.point===p);
+      if(p.r?.park&&b.point===parks[0])$('places').scrollTop=b.offsetTop-36
+    }
     draw()
   }
   function list(){
@@ -5814,7 +5898,13 @@ function makeAtlas(M,player,pick){
   };
   cv.onpointercancel=()=>press=null;cv.onpointerleave=()=>{hover=null;draw()};
   cv.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)};
-  $('plus').onclick=()=>magnify(1.6);$('minus').onclick=()=>magnify(1/1.6);$('fit').onclick=()=>magnify(.001);
+  $('plus').onclick=()=>magnify(1.6);$('minus').onclick=()=>magnify(1/1.6);
+  $('fit').onclick=()=>{
+    $('filter').value='';list();magnify(.001)
+  };
+  parkPin.onclick=()=>{
+    $('filter').value='Revy Park';list();choose(parks[0],true)
+  };
   $('filter').oninput=list;$('travel').onclick=()=>pick(selected);
   function open(initial){zoom=1;center=[200,-940];$('filter').value='';hover=null;list();choose(initial,local(initial))}
   return {stoke,spike:{upper,mid,low,junction,turn:upper.dist[upper.points.indexOf(junction)]},open,mini,near,start,at,draw,boarding,places,raster,tour,summitTour:featured[1],sites,learners,parks}
@@ -6373,6 +6463,7 @@ function launch(){
  const resort=RESORT.build(scene,H,L.obstacles),finishZone=FINISH.build(scene,M,L.obstacles);
  const parkArt=buildParkArt(scene,H,PARK,L.obstacles);buildRails(scene,H,PARK);
  const race=raceStart(A),timer=makeRunTimer();
+ const parkApproach=ROUTES.runs.find(r=>r.name==='SWF');
  const actors=[makeRider(false),makeRider(true)],fx=effects(scene,M,A,p),sound=makeAudio(L.obstacles);
  scene.add(...actors);
  let room=null;
@@ -6384,10 +6475,7 @@ function launch(){
  const outpost=A.sites.find(q=>q.r.kind==='outpost').r;
  const grabKeys={KeyJ:'mute',KeyK:'indy',KeyL:'melon',KeyU:'stalefish',KeyI:'nose',KeyO:'tail'};
  const atOutpost=()=>mode==='ski'&&!p.air&&!action.falling&&hypot(p.x-outpost.x,p.z-outpost.z)<32;
- const lapAgain=()=>course?.park&&along>667;
  $('enterOutpost').onclick=()=>{if(atOutpost())open('food')};
- $('park').onclick=$('pausePark').onclick=()=>open('parkMenu',modal);
- ['bigAir','railLine','gnome'].forEach((id,i)=>$(id).onclick=()=>begin(A.parks[i]));
  function grabMenu(on){
    $('grabs').hidden=!on;$('showGrabs').setAttribute('aria-expanded',String(on))
  }
@@ -6472,8 +6560,12 @@ function launch(){
    $('hud').inert=$('home').inert=!!id;
    for(let el of $('overlay').children)el.hidden=id!==el.id;
    if(id==='food'){room??=makeOutpost();canteen.enter();render(0)}
+   if(id==='help'){
+     $('helpBody').scrollTop=0;
+     $('helpBody').focus({preventScroll:true})
+   }
    if(id==='leaderboard')scores.show(ranking);
-   if(id==='atlas')A.open(start);
+   if(id==='atlas')A.open(mode==='ski'&&course?.park?A.parks.find(q=>q.r===course):start);
    if(id==='outfit')previewGear();
    else if(id==='finish')render(0)
  }
@@ -6496,7 +6588,8 @@ function launch(){
    start=A.start(race.r.legs[0].trail,'Snow Rodeo',race.d);
    open();hud();notify('Free ride',1.8);updateHUD()
  };
- $('controls').onclick=()=>open('help');$('how').onclick=()=>open('help','menu');$('about').onclick=()=>open('info');
+ $('controls').onclick=$('rideControls').onclick=$('how').onclick=()=>open('help',modal);
+ $('about').onclick=()=>open('info');
  for(const id of ['map','spawn','badge','mini','openMap'])$(id).onclick=()=>open('atlas',modal);
  function notify(msg,t=3){$('tip').textContent=msg;tipUntil=gameTime+t}
  function cameraSwitch(){cam=(cam+1)%3;notify(names[cam],1.6)}
@@ -6504,7 +6597,8 @@ function launch(){
  function equip(v){
    if(board!==v)fx.setScale(size);
    board=v;action.setBoard(v);
-   for(const [key,id] of Object.entries(grabKeys))$('grab'+key).textContent=action.grabs[id];
+   $('grabTitle').textContent=v?'Snowboard grabs':'Ski grabs';
+   for(const [key,id] of Object.entries(grabKeys))$('hint'+key).textContent=$('grab'+key).textContent=action.grabs[id];
    for(let i=0;i<2;i++){
      let b=$(i?'board':'ski');b.classList.toggle('active',i===v);b.setAttribute('aria-pressed',String(i===v))
    }
@@ -6614,14 +6708,17 @@ function launch(){
  }
  function interact(){
    if(mode==='lift')unload();
-   else if(lapAgain())begin(A.parks.find(q=>q.r===course));
    else boardLift(nearLift)
  }
  $('prompt').onclick=interact;
  function jump(type){if(mode==='ski')action.pop(type)}
  function down(k){
    if(k==='Escape'){open(modal?returnTo:mode==='home'?'':'menu');return}
-   if(modal==='leaderboard'||modal==='food'||modal==='parkMenu')return;
+   if(modal==='leaderboard'||modal==='food')return;
+   if(k==='KeyH'&&(!modal||modal==='menu'||modal==='help')){
+     if(modal==='help')open(returnTo);else open('help',modal);
+     return
+   }
    if(k==='KeyT'&&mode==='ski'&&(!modal||modal==='menu')){toggleDrive();return}
    if(k==='KeyG'&&mode!=='home'&&(!modal||modal==='menu'||modal==='outfit')){
      if(modal==='outfit')open();else open('outfit',modal);
@@ -6643,6 +6740,7 @@ function launch(){
    activeKeys.add(k)
  }
  window.addEventListener('keydown',e=>{
+   if(modal==='help'&&e.code!=='Escape'&&e.code!=='KeyH')return;
    if(e.target.tagName==='A'&&e.key==='Enter')return;
    if(e.target.tagName==='INPUT'&&e.code!=='Escape'){
      if(e.target!==$('conditions')||['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Tab'].includes(e.code))return;
@@ -6684,16 +6782,21 @@ function launch(){
    const turn=action.falling?0:clamp(+pressed('KeyD','ArrowRight')-(+pressed('KeyA','ArrowLeft'))+stick,-1,1);
    const boost=+!!(pressed('KeyW','ArrowUp')||dragBoost),braking=+pressed('KeyS','ArrowDown');
    if(abs(turn)>.06){overrideTime=2.25}else overrideTime=max(0,overrideTime-dt);
+   // Critical Path and SWF start only 30 m apart. Respect a turn onto
+   // SWF before the usual 29 m trail tolerance pulls the rider back.
+   if(overrideTime&&course===A.stoke.r&&along<260&&parkApproach&&
+      A.near(p.x,p.z,[parkApproach]).dist<13)course=parkApproach;
+   // Join the park from the piste without resetting the rider, score or clock.
+   course=PARK.entry(p)||course;
    if(course){
-     const n=A.near(p.x,p.z,course.park?PARK.routes:[course]);along=n.d;
-     if(course.park&&n.dist<10)course=n.r;
+     const n=A.near(p.x,p.z,[course]);along=n.d;
      // Preserve the green route across junctions shared with faster trails.
      if(course===A.spike.upper&&along>=A.spike.turn-3&&along<A.spike.turn+3&&n.dist<13){
        course=A.spike.mid;along=A.near(p.x,p.z,[course]).d
      }else if(course===A.spike.mid&&along>course.length-2.4&&n.dist<13){
        course=A.spike.low;along=0
      }
-     const local=course.visit||course.learn||course.park;
+     const local=course.visit||course.learn;
      if(local&&autoDrive&&!boost&&!overrideTime&&n.dist<2&&along>course.length-.4&&!p.air){
        p.speed=p.carve=p.tuck=0;p.brake=1;return
      }
@@ -6731,8 +6834,6 @@ function launch(){
        accel=max(accel,(cruise*(1-(course.park?.05:.19)*weather.depth)-p.speed)*.75);
        if(abs(correction)>.5)accel-=max(0,p.speed-8)*.95
      }
-     if(follow&&course.park&&along>645&&!boost&&!braking&&!p.air)
-       accel=min(accel,(max(0,course.length-along)*.92-p.speed)*4);
      if(follow&&(course.learn||course.visit)&&!boost&&!braking){
        const goal=min(course.visit?3.2:5.7,max(0,course.length-along)*.92);
        accel=(goal-p.speed)*4
@@ -6786,13 +6887,12 @@ function launch(){
      if(timer.racing||course===A.spike.low&&along>course.length-230||course?.tour&&along>course.length-160)nearLift=-1;
      $('enterOutpost').hidden=!atOutpost();
      $('enterOutpost').textContent=(touch?'':'F  ·  ')+'Enter Outpost';
-     $('prompt').hidden=nearLift<0&&!lapAgain();
-     if(lapAgain())$('prompt').textContent=(touch?'':'E  ·  ')+'Lap again';
+     $('prompt').hidden=nearLift<0;
      if(nearLift>=0)$('prompt').textContent=(touch?'':'E  ·  ')+'Ride '+ROUTES.lifts[nearLift].name;
      $('loc').textContent=r?.park?r.name.replace('Revy Park · ',''):r?r.name||'Connector':M.cover(p.x,p.z)>.4?'Glades':'Open terrain';
      $('rating').className='dot '+(r?.difficulty||'wild');
      $('alt').textContent=round(p.y).toLocaleString('en-US')+' m';
-     $('tip').hidden=tipUntil<gameTime||nearLift>=0||atOutpost()||lapAgain();
+     $('tip').hidden=tipUntil<gameTime||nearLift>=0||atOutpost();
      fx.guides(course,along)
    }
    A.mini()
