@@ -338,6 +338,8 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 @media(max-height:570px) and (orientation:landscape){
  #homeWeather{margin-bottom:4px}
  #homeWeather #weatherLabels button{font-size:10px}
+ #homeWeather #weatherLabels button:nth-child(3) .wxLabel{transform:translateX(-6px)}
+ #homeWeather #weatherLabels button:last-child .wxLabel{transform:translateX(1px)}
  #homeWeather #weatherLabels svg{width:16px;height:16px}
 }
 @media(max-height:445px) and (orientation:landscape){
@@ -383,6 +385,53 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
  #nickname{flex-basis:114px}
  #postScore{padding:0 9px;font-size:14px}
 }
+.dot.place{background:#077881;border:1px solid #9ff3ec;border-radius:3px;transform:none}
+#places button small{font-size:11px}
+#places button{line-height:1.22}
+#results{display:flex;gap:inherit;flex:none}
+#race{height:44px;padding:0 13px;gap:7px;font-weight:750;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#race:hover{background:#112c49e6}
+#race svg{width:18px;height:18px}
+#race.timed{background:#0c304de8;border-color:#ffb085;color:#fff}
+#race.timed svg{color:#ff975d}
+#raceIntro .start,#finishTimes{font-size:21px;height:49px;margin:14px 0 0}
+#raceIntro p{line-height:1.4;color:#e1efff}
+#finish h2{font-size:clamp(40px,12vw,65px);font-variant-numeric:tabular-nums}
+#finish #summary{margin:8px 0;color:#d2e6ff}
+#finishLinks{display:flex;margin-top:10px;gap:8px}
+#finishLinks button{flex:auto;padding:12px 6px;font-size:14px;font-weight:bold}
+#finish #again{margin-top:6px}
+@media(max-width:780px){
+ #race{height:38px;padding:0 10px;font-size:13px;gap:6px}
+}
+@media(max-width:580px){
+ #results{width:max-content}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #finish{padding:18px 25px}
+ #finish .brand{margin-bottom:6px}#finish h2{font-size:36px}
+ #finish #summary{font-size:13px;line-height:1.25}
+ #raceIntro .start,#finishTimes{height:40px;margin-top:4px;font-size:18px}
+ #raceIntro p{font-size:13px;line-height:1.2;margin-bottom:6px}
+}
+#hud:has(~ #overlay.finished){visibility:hidden}
+#overlay.finished{place-items:center start;backdrop-filter:none;background:linear-gradient(90deg,#08253f90,transparent 65%);padding:var(--pad)}
+#finish{width:min(428px,44vw);padding:clamp(18px,3vw,34px);background:#0c2239ed}
+#finish .brand{font-size:12px;letter-spacing:.14em;margin-right:30px}
+#finish #finalTime{font-size:clamp(36px,5.9vw,60px)}
+#finish .close{top:11px;right:11px}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ #overlay.finished{place-items:end center;padding-bottom:max(14px,var(--safe-bottom));background:linear-gradient(0deg,#06162a90,transparent 60%)}
+ #finish{width:min(450px,100%);padding:19px}
+ #finish #finalTime{font-size:43px}#finish #summary{font-size:14px;line-height:1.3}
+ #finishTimes{height:44px;margin:4px 0 0}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #overlay.finished{padding:9px 15px}
+ #finish{padding:15px;width:min(385px,49vw)}
+ #finish .brand{font-size:11px;letter-spacing:.08em}
+ #finish .close{top:4px;right:6px}
+}
 </style>
 </head>
 <body>
@@ -422,7 +471,8 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div id="hud" class="screen" hidden>
 <div id="lineControls">
 <button class="glass" id="badge" title="Open map (M)"><i class="dot" id="rating"></i><span id="loc">Stoke</span></button>
-<button type="button" class="glass" id="points" data-icon="trophy" aria-haspopup="dialog" aria-controls="leaderboard" title="Leaderboard"><span id="pointTotal">0 pts</span></button>
+<div id="results"><button type="button" class="glass" id="points" data-icon="trophy" aria-haspopup="dialog" aria-controls="leaderboard" title="Leaderboard"><span id="pointTotal">0 pts</span></button>
+<button type="button" class="glass" id="race" data-icon="flag" aria-haspopup="dialog" aria-controls="leaderboard" title="Race leaderboard"><span id="raceLabel">Race</span></button></div>
 </div>
 <button id="mini" title="Mountain map (M)" aria-label="Open map"><canvas width="400" height="400" id="radar"></canvas></button>
 <div class="glass" id="readout"><div id="velocity"><span class="digits" id="speed">0</span> <span class="small">km/h</span></div><div id="altitude"><span id="alt"></span><span class="small">Elevation</span></div></div>
@@ -440,9 +490,18 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <span class="caption">Equipment</span><div id="gearSlot"></div>
 <button id="keepRiding" class="start" data-icon="play">Resume</button>
 </section>
-<section class="dialog" id="finish" hidden><div class="brand">The Last Spike</div><h2>Village reached</h2><p id="summary"></p><button class="glass" data-icon="trophy" id="finishScores">Leaderboard</button><button class="start" id="rideBack">Ride the gondola</button><button id="again">Another run</button></section>
+<section class="dialog" id="finish" hidden>
+ <div class="brand" id="finishLabel">500 m finish</div>
+ <h2 id="finalTime"></h2>
+ <p id="summary"></p>
+ <button class="start" id="finishTimes" data-icon="flag">Race times</button>
+ <div id="finishLinks"><button class="glass" data-icon="trophy" id="finishScores">Tricks</button><button class="glass" id="rideBack">Ride the gondola</button></div>
+ <button id="again">Another run</button>
+</section>
 <section class="dialog" id="leaderboard" role="dialog" aria-modal="true" aria-labelledby="scoreTitle" hidden>
- <header><h2 id="scoreTitle">Leaderboard</h2><p>Personal best · <b id="localBest">0 pts</b></p></header>
+ <header><h2 id="scoreTitle">Leaderboard</h2><p>Personal best · <b id="localBest">0 pts</b></p>
+ <div id="raceIntro" hidden><p>From the summit to the 500 m finish. Take any line. Free rides count too. Only summit starts can rank.</p>
+ <button type="button" id="startRace" class="start" data-icon="flag">Start race</button></div></header>
  <ol id="scoreList" aria-label="Top trick scores" tabindex="0"></ol>
  <form id="shareScore">
   <label for="nickname">Public nickname</label>
@@ -465,16 +524,16 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div><dt>Mountain map</dt><dd><kbd>M</kbd></dd></div>
 <div><dt>Restart run</dt><dd><kbd>R</kbd></dd></div>
 <div><dt>Pause or return</dt><dd><kbd>Esc</kbd></dd></div></dl>
-<p id="guide">Press a trick key on the snow to jump and rotate, or use it early in a jump. Land upright to score. Auto Drive follows the trail. Steer to override it briefly. Turn it off in Pause or press T to hold your heading. Tap the trophy to see the leaderboard. Choose Summit to village on the map for a full descent. On touchscreens hold left or right to turn, or drag on the snow to steer and push. Tap the map to change runs or take a lift.</p></section>
+<p id="guide">Press a trick key on the snow to jump and rotate, or use it early in a jump. Land upright to score. Auto Drive follows the trail. Steer to override it briefly. Turn it off in Pause or press T to hold your heading. Tap the trophy for trick scores. Tap Race for summit times or to start on Snow Rodeo. Timing starts with your first movement and stops at the checkered 500 m line. Choose Summit to village on the map for a full descent. On touchscreens hold left or right to turn, or drag on the snow to steer and push. Tap the map to change runs or take a lift.</p></section>
 <section class="dialog" id="info" hidden><h2>The terrain</h2>
 <p>Explore Mount Mackenzie in British Columbia. This independent game uses mapped winter trails and a scaled mountain landscape.</p>
 <p id="dataText"></p><p id="sourceStatus"></p>
 <p id="dataRefs"></p>
 <p>For play only. This map doesn’t show hazards, closures, current conditions or safe routes. See the <a href="https://www.revelstokemountainresort.com/discover/about/trail-maps/" target="_blank" rel="noopener">resort maps</a> for official information.</p>
 <div id="privacy" hidden><label><input id="playStats" type="checkbox"> Count my playtime</label>
-<p>Ride Revy uses a random browser ID to count players and time on the snow for 90-day reports. You can turn it off here. Your nickname and score appear publicly only if you choose to post them.</p></div></section>
+<p>Ride Revy uses a random browser ID to count players and time on the snow for 90-day reports. You can turn it off here. Your nickname and best score or time appear publicly only if you choose to post them.</p></div></section>
 <section class="dialog" id="atlas" hidden>
-<div id="mapPanel"><h2>Mountain map</h2><input type="search" id="filter" placeholder="Find a trail or lift" aria-label="Find a trail or lift"><div id="places"></div><div id="credits"><span id="quality"></span><br>Game only · © OpenStreetMap · OpenSkiData / ODbL</div></div>
+<div id="mapPanel"><h2>Mountain map</h2><input type="search" id="filter" placeholder="Find a run, lift or lodge" aria-label="Find a run, lift or lodge"><div id="places"></div><div id="credits"><span id="quality"></span><br>Game only · © OpenStreetMap · OpenSkiData / ODbL</div></div>
 <div id="sheet"><canvas id="chart" aria-label="Select an area to ski. Drag to pan and scroll to zoom."></canvas>
 <div id="mapZoom"><button class="round" id="plus" aria-label="Zoom in">+</button><button class="round" id="minus" aria-label="Zoom out">−</button><button class="round" id="fit" aria-label="Fit mountain" data-icon="full"></button></div>
 <div id="mapAction" class="glass"><div><b id="routeName"></b><span id="routeSub"></span></div><button class="start" id="travel">Start here</button></div></div>
@@ -804,6 +863,512 @@ window.CANOPY.ready=loadCanopy();
 
 </script>
 <script>
+/* Original lodge models, drawn from the resort's winter photographs.
+   Metres, entrance faces +Z. Geometry is batched once at construction. */
+function buildLodge(kind){
+ const T=THREE,group=new T.Group(),lodge=kind==='lodge',school=kind==='school';
+ const [W,D,H,R,name]=lodge?[32,16,4.8,3.2,'Revelation Lodge']:school?[12,7,3.45,.43,'Mountain Sports School']:[17,10,3.75,1.82,'Mackenzie Outpost'];
+ group.name=name;
+ const w=W/2,d=D/2,deck=school?3:5,zMax=d+deck,white=0xf6fbff,ice=0xb8d3eb,
+       iron=0x24313b,ink=0x182932,beam=lodge?0x77442d:0x613e30,trim=school?0x61707c:0xb57541,
+       pine=0xbb8451,red=0xb13127,signBg=school?'#db481c':lodge?'#34261e':'#191d21';
+ const vertices=[],colors=[],indices=[],normals=[],color=new T.Color(),boxGeo=new T.BoxGeometry();
+ const P=boxGeo.attributes.position,N=boxGeo.attributes.normal,base=boxGeo.index.array;
+ const vector=()=>new T.Vector3(),pos=vector(),normal=vector(),rot=new T.Quaternion(),axis=new T.Vector3(1,0,0);
+ function cube(x,y,z,sx,sy,sz,c,pitch=0,yaw=0){
+   const off=vertices.length/3;
+   if(typeof pitch==='number')rot.setFromEuler(new T.Euler(pitch,yaw,0,'YXZ'));
+   else rot.copy(pitch);
+   color.setHex(c);
+   for(let i=0;i<P.count;i++){
+     pos.fromBufferAttribute(P,i);pos.set(pos.x*sx,pos.y*sy,pos.z*sz).applyQuaternion(rot);
+     normal.fromBufferAttribute(N,i).applyQuaternion(rot);
+     vertices.push(pos.x+x,pos.y+y,pos.z+z);
+     normals.push(normal.x,normal.y,normal.z);colors.push(color.r,color.g,color.b)
+   }
+   for(const j of base)indices.push(off+j)
+ }
+ function bar(x,y,z,u,v,t,h,c,b=h){
+   const along=new T.Vector3(u-x,v-y,t-z),len=along.length();
+   cube((x+u)/2,(y+v)/2,(z+t)/2,len,h,b,c,new T.Quaternion().setFromUnitVectors(axis,along.normalize()))
+ }
+ function triangle(a,b,c,paint){
+   const i=vertices.length/3,n=new T.Triangle(new T.Vector3(...a),new T.Vector3(...b),new T.Vector3(...c)).getNormal(vector());
+   color.setHex(paint);
+   for(const p of [a,b,c]){vertices.push(...p);normals.push(n.x,n.y,n.z);colors.push(color.r,color.g,color.b)}
+   indices.push(i,i+1,i+2)
+ }
+ // Rotate wall-local details around the footprint. Every approach has finished façades.
+ function wall(side,x,y,z,sx,sy,sz,c){
+   const q=side*Math.PI/2;
+   cube(x*Math.cos(q)+z*Math.sin(q),y,z*Math.cos(q)-x*Math.sin(q),sx,sy,sz,c,0,q)
+ }
+ function windowBay(side,x,width,door=false){
+   const wallZ=side%2?w:d,top=school?2.45:lodge?3.44:2.62,low=door?.36:school?1.13:1.01;
+   const reveal=(!side&&!school&&!lodge&&x<2.5)?.57:0;
+   const pane=(u,y,z,a,h,b,c)=>wall(side,x+u,y,wallZ+z+reveal,a,h,b,c);
+   if(school&&door)pane(0,(top+.18)/2,-.01,width+.64,top+.18,.24,pine);
+   const h=top-low,mid=(top+low)/2;
+   pane(0,mid,.063,width+.14,h+.14,.14,ink);
+   pane(0,mid,.144,width-.085,h-.075,.028,door?0x26455a:school?0x176a89:0x456982);
+   // Cold reflected sky, the valley band and warm interior light under the transom.
+   pane(0,top-h*.23,.162,width-.09,h*.41,.018,school?0x51bfdf:0x7699b2);
+   pane(0,top-.215,.18,width-.12,.19,.02,school?0x9abed2:0xffcd85);
+   pane(0,top-.362,.195,width+.04,.077,.065,iron);
+   pane(0,mid,.198,.076,h,.092,ink);
+   if(door){
+     pane(0,low+.2,.191,width,.41,.04,iron);
+     for(const s of [-1,1])pane(s*.14,1.37,.238,.033,.53,.09,0xd6c8ae)
+   }else{
+     pane(0,low-.067,.151,width+.33,.14,.33,beam);
+     pane(0,low+.037,.242,width+.28,.091,.21,white)
+   }
+ }
+ // Skirt, cedar siding, vertical posts and stone courses.
+ const wood=school?0x39444c:lodge?0x965b38:0x633e2c;
+ cube(0,-.75,0,W,2.5,D,0x505761);
+ cube(0,(H+.38)/2,0,W,H-.38,D,wood);
+ for(const s of [0,1,2,3]){
+   const a=s%2?d:w,b=s%2?w:d;
+   for(let i=0;i<3;i++)wall(s,0,.05+i*.166,b+.018,2*a,.124,.085,[0x767574,0x655f5e,0x85817b][i]);
+   if(school){
+     for(let i=.2;i<2*a;i+=.23)wall(s,i-a,H*.58,b+.027,.044,H*.87,.063,trim)
+   }else{
+     for(let i=.68;i<H;i+=.245)wall(s,0,i,b+.012,2*a,.031,.03,beam);
+     if(!s&&!lodge){
+       cube(-3,H*.51,b+.265,11,H-.13,.58,wood);
+       for(let i=.62;i<H;i+=.245)cube(-3,i,b+.56,11,.041,.037,0x976349)
+     }
+   }
+   const bays=s%2?(lodge?5:3):lodge?9:school?5:7,spacing=(2*a-.44)/bays;
+   for(let i=0;i<=bays;i++){
+     const x=(i-bays/2)*spacing;
+     wall(s,x,(H+.31)/2,b+.058,.19,H-.31,.2,school?iron:beam);
+     if(i===bays||(!s&&(school?i>=2:Math.abs(x+spacing/2)<.001)))continue;
+     if(s===2&&i%2)continue;
+     windowBay(s,x+spacing/2,spacing*(school?.76:lodge?.81:.70))
+   }
+   wall(s,0,H-.08,b+.06,2*a+.27,.2,.25,iron)
+ }
+ windowBay(0,school?3.46:0,lodge?2.5:1.8,true);
+ if(school){
+   for(const x of [2.1,4.82])cube(x,1.62,d+.18,.2,2.6,.37,pine);
+   cube(3.46,2.62,d+.18,3,.25,.51,pine);
+   cube(3.46,2.81,d+.22,3.25,.13,.62,white)
+ }
+ // Main roofs. The school has a shallow mono-pitch and a blue-green fascia.
+ const eave=school?.43:.76,span=w+eave,depth=d+eave,roof=H+R;
+ if(school){
+   const pitch=Math.atan2(R,D);
+   cube(0,H+.22,0,span*2,.32,depth*2,iron,pitch);
+   cube(0,H+.53,0,span*2+.1,.36,depth*2+.08,white,pitch);
+   cube(0,H-.15,depth,span*2,.18,.07,trim);
+   cube(0,H-.01,-d,W,.67,.09,wood)
+ }else{
+   for(const side of [-1,1]){
+     const zz=side*depth,edge=H-R*eave/d;
+     const slope=Math.atan2(roof-edge,depth)*side;
+     const z=zz/2,y=(roof+edge)/2,length=Math.hypot(depth,roof-edge);
+     cube(0,y,z,span*2,.29,length,beam,slope);
+     cube(0,y+.3,z,span*2+.08,.39,length+.06,white,slope);
+     cube(0,edge,zz,span*2,.21,.12,iron);
+     const x=side*w;
+     triangle([x,H,side*d],[x,H,-side*d],[x,roof,0],wood);
+     for(let k=0;k<=4;k++){
+       const zz=(k-2)*d*.32,tall=R*(1-Math.abs(zz)/d);
+       cube(x+side*.07,H+tall/2,zz,.16,tall,.18,beam)
+     }
+     for(const end of [-1,1])bar(x+side*.2,roof-.07,0,x+side*.2,edge-.07,end*depth,.21,pine)
+   }
+   cube(0,roof+.32,0,span*2,.24,.55,white);
+   // Chimney stack and capped vents.
+   cube(-w*.7,roof-.41,-1.4,.88,2.66,.86,0x655752);
+   cube(-w*.7,roof+.96,-1.4,1.11,.15,1.05,iron);
+   cube(-w*.7,roof+1.09,-1.4,1.08,.15,1.02,white);
+   for(const x of [w*.39,w*.54]){
+     cube(x,roof-.28,-1,.29,2,.29,iron);cube(x,roof+.69,-1,.46,.09,.46,iron)
+   }
+ }
+ // Entry canopy and trusses.
+ if(lodge){
+   const a=4.7,z=d+2.45,y=4.4,peak=7.25;
+   triangle([-a,y,z],[a,y,z],[0,peak,z],0x422e24);
+   for(const side of [-1,1]){
+     // Staggered dark stone blocks framing the golden timber entry.
+     for(let j=0;j<14;j++){
+       const len=j%2?.38:.69;
+       for(const [dx,width] of [[0,len],[len,1.21-len]]){
+         cube((3.69-.605+dx+width*.5)*side,.45+j*.246,z-.27,width-.016,.229,.97,[0x4c4949,0x605951,0x78695e,0x504e4c][(j+Math.round(width*10))%4])
+       }
+     }
+     bar(0,peak-.25,z+.21,3*side,y+.06,z+.21,.19,pine);
+     bar(0,y+.03,z+.24,2.1*side,peak-1.34,z+.24,.19,pine);
+   }
+   for(const s of [-1,1]){
+     bar(s*a,y,d-.6,0,peak,d-.6,.29,beam,6.15);
+     bar(s*a,y+.33,d-.6,0,peak+.33,d-.6,.38,white,6.2);
+     bar(s*a,y,z+.1,0,peak,z+.1,.23,pine);
+     bar(0,y,z+.08,2.36*s,(y+peak)/2,z+.08,.18,beam);
+     cube(3.69*s,2.43,z-.41,.34,4.5,.34,beam);
+     bar(s*3.69,3.3,z-.41,s*2.62,4.35,z-.41,.24,pine);
+     cube(3.69*s,3.88,z-.35,.58,.88,.63,pine);
+   }
+   cube(0,y,z,9.52,.36,.33,beam);
+   cube(0,(y+peak)/2,z+.07,.24,peak-y,.23,beam)
+ }else if(!school){
+   for(const s of [-1,1]){
+     cube(s*4.92,1.62,d+1.13,.19,2.95,.19,beam);
+     bar(s*4.92,2.03,d+1.13,s*3.98,2.86,d+1.13,.16,pine)
+   }
+   cube(0,2.86,d+.82,10.6,.19,1.68,beam,.11);
+   cube(0,3.04,d+.82,10.63,.19,1.75,white,.11);
+   // The projecting left wing has a shallow asymmetric gable.
+   const l=-8.86,r=2.83,m=-4.76,z=d+1.61;
+   triangle([l,3.14,z],[r,3.14,z],[m,4.91,z],0x78503a);
+   for(const x of [l,r]){
+     bar(x,3.15,z-1.14,m,4.91,z-1.14,.2,iron,2.43);
+     bar(x,3.36,z-1.14,m,5.12,z-1.14,.24,white,2.48)
+   }
+   // Takeout service ledges flanking entry.
+   for(const s of [-1,1])cube(2.36*s,1.03,d+.87,2.15,.13,.6,pine)
+ }
+ // Billboard integrated with the frontage, legible against both fog and snow.
+ const sw=lodge?7.15:school?7.3:9.11,sh=lodge?1.05:school?.59:.85,sx=lodge?0:school?-.84:-3.14;
+ const sy=lodge?4.13:school?3.04:3.61,sz=d+(lodge?2.89:school?.55:1.87);
+ if(!lodge&&!school)for(const s of [-1,1])cube(sx+s*sw*.42,sy-.22,sz-.14,.12,1.33,.15,iron);
+ cube(sx,sy,sz,sw+.17,sh+.15,.21,school?iron:pine);
+ cube(sx,sy+sh*.5+.11,sz,sw+.2,.105,.26,white);
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=160;
+ const c=canvas.getContext('2d');
+ c.fillStyle=signBg;c.fillRect(0,0,1024,160);
+ c.fillStyle='#fff8e5';c.textAlign='center';c.textBaseline='middle';
+ c.font='bold 94px Arial, sans-serif';
+ if(lodge){
+   c.fillStyle='#f7c372';c.fillText('REVELATION',421,85,695);
+   c.font='bold 58px Arial, sans-serif';c.fillText('LODGE',881,91,202)
+ }else if(school)c.fillText(name.toUpperCase(),512,85,968);
+ else{
+   c.fillStyle='#c7eee3';c.fillText(name.toUpperCase(),586,85,828);
+   // Burger-and-mug pictogram.
+   c.fillStyle='#ffcd83';c.beginPath();c.arc(62,79,36,Math.PI,2*Math.PI);c.fill();
+   c.fillRect(22,84,80,11);c.fillRect(27,101,70,13);c.fillRect(113,55,34,62);
+   c.fillStyle='#f7f2e9';c.fillRect(110,48,40,13);c.fillRect(147,62,13,6);
+   c.fillRect(154,62,6,30);c.fillRect(147,89,13,6)
+ }
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+ const plate=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:tex}));
+ plate.position.set(sx,sy,sz+.111);group.add(plate);
+ // Terrace, steps and snow-capped railings. Leave a gap for the entrance.
+ cube(0,-.86,d+deck/2-.52,W-.5,2.29,deck-1.03,beam);
+ cube(0,.316,d+deck/2-.52,W-.47,.096,deck-1.04,0x946744);
+ for(let i=0;i<(school?2:4);i++)cube(0,.37,d+.29+i*.86,W-.6,.018,.025,beam);
+ for(let i=0;i<3;i++)cube(school?3.46:0,-.85+i*.122,zMax-.18-.35*i,3,.922*2,.36,i===2?pine:0xa69d8d);
+ const railZ=zMax-1.16;
+ for(const s of [-1,1]){
+   const open=school?3.46:0,run=w-2-s*open,x=(w+1.4)*s/2+open/2,n=Math.ceil(run/1.9);
+   for(let j=0;j<=n;j++)cube(open+s*(1.65+run*j/n),.89,railZ,.117,1.13,.117,beam);
+   for(const y of [.8,1.36,1.465]){
+     const col=y>1.4?white:y>1?pine:beam;
+     cube(x,y,railZ,run,.11,.15,col);
+     cube((w-.36)*s,y,(railZ+d)/2,.15,.11,railZ-d,col)
+   }
+   cube((w-.36)*s,.89,d+.2,.13,1.13,.13,beam)
+ }
+ function table(x,z){
+   const paint=lodge?0x935438:red;
+   for(const s of [-1,1]){
+     cube(x, .82,z+s*.68,1.92,.096,.29,paint);
+     for(const side of [-1,1])bar(x+s*.66,.36,z+side*.59,x+s*.66,1.08,z-side*.16,.095,beam)
+   }
+   cube(x,1.104,z,2.1,.125,.81,paint);
+   cube(x,1.182,z,2.08,.042,.78,white)
+ }
+ for(const s of [-1,1]){
+   if(!school)table(s*(lodge?6.3:6.14),d+2.23);
+   if(lodge)table(s*10.04,d+2.23);
+   // Ski racks, paired skis with colored tips and bindings.
+   const x=(school?3.55:lodge?w-1.9:3.44)*s,z=d+(school?1.07:2.47);
+   if(school&&s===1)continue;
+   cube(x,1.39,z,2.34,.14,.135,iron);
+   for(const end of [-1,1])bar(x+end*1.04,.36,z-.25,x+end*1.04,1.44,z,.094,iron);
+   const coats=[0xf15732,0x358cbd,0x23364b,0xffad13,0x00897e];
+   for(let i=0;i<5;i++){
+     const skiX=x-.81+i*.395,h=(school?1.22:1.56)+(i*7%5)*.054,drift=.15*Math.cos(i*4);
+     for(const dx of [-.055,.055]){
+       const a=skiX+dx,b=a+drift;
+       bar(a,.37,z+.37,b,h+.37,z-.065,.09,coats[(i+(s===1?2:0))%5],.035);
+       cube((a+b)/2,.35+h/2,z+.18,.079,.225,.09,iron)
+     }
+   }
+ }
+ if(!school)for(let i=0;i<Math.round(W*2);i++){
+   const x=(i-W)*.493;
+   if(Math.abs(x)<5.3)continue;
+   const len=.09+.34*Math.sin(i*4.07)**4;
+   cube(x,H-R*eave/d-.13-len/2,depth+.01,.046,len,.057,ice)
+ }
+ boxGeo.dispose();
+ const geo=new T.BufferGeometry();
+ for(const [a,v] of [['position',vertices],['normal',normals],['color',colors]])geo.setAttribute(a,new T.Float32BufferAttribute(v,3));
+ geo.setIndex(indices);geo.computeBoundingSphere();
+ const shell=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true}));
+ shell.castShadow=shell.receiveShadow=true;group.add(shell);
+ return group
+}
+
+</script>
+<script>
+/* Interpretive resort scenery. Coordinates are in the projected metre system
+   used by the game. These are play areas, not surveyed routes or footprints. */
+const RESORT=(()=>{
+  const buildings=[
+    {kind:'lodge',name:'Revelation Lodge',search:'food cafe restaurant lunch mid mountain',x:-1437,z:598,y:790,face:1,w:16,d:8,front:13,h:8,carpet:'Little Bit',points:[[-1444,641],[-1437,620]]},
+    {kind:'outpost',name:'Mackenzie Outpost',search:'food cafe restaurant burger lunch top gondola',x:222,z:-997,y:1690,face:-1,w:8.5,d:5,front:10,h:6,carpet:'Cupcake',points:[[231,-1039],[223,-1016]]},
+    {kind:'school',name:'Mountain Sports School',search:'kids zone mountain school snow school ski school lessons',x:200,z:-1004,y:1690,face:-1,w:6,d:3.5,front:6.5,h:4.3,carpet:'Cupcake',points:[[206,-1038],[200,-1018]]}
+  ];
+  const practice=ROUTES.lifts.filter(l=>l.type==='carpet').map(l=>{
+    const [[a,b],[x,z]]=l.points, length=Math.hypot(x-a,z-b);
+    const dx=(a-x)/length,dz=(b-z)/length,side=dz>0?1:-1;
+    const point=(d,s)=>[x+d*dx+side*dz*s,z+d*dz-side*dx*s];
+    const lower=l.name==='Little Bit';
+    const points=[[0,14],[.24,18],[.49,14],[.78,19],[1,14]].map(([f,s])=>point(f*length,s));
+    return {name:l.name+' Bunny Hill',difficulty:'green',carpet:l.name,learn:true,points,point,dx,dz,x,z,side,span:length,top:lower?792:1689,drop:lower?10:22}
+  });
+  // Only the centre lines of the new slopes participate in normal route
+  // selection. A lodge visit must never attract a rider from a through trail.
+  ROUTES.runs.push(...practice);
+  // Bridge the unsurveyed crossover below Little Bit for free riding too.
+  const middle=ROUTES.runs.find(r=>r.name==='The Last Spike'&&r.points[0][0]<500);
+  const lower=ROUTES.runs.find(r=>r.name==='The Last Spike (Lower)');
+  middle.points.push([-1448,686],lower.points[0]);
+  function terrain(area){
+    for(const r of practice){
+      area(r.x+r.dx*r.span/2,r.z+r.dz*r.span/2,r.span/2+72,(x,z)=>{
+        const ax=x-r.x,az=z-r.z,d=ax*r.dx+az*r.dz,s=r.side*(ax*r.dz-az*r.dx);
+        const edge=Math.hypot(Math.max(-8-d,d-r.span-8,0),Math.max(-6-s,s-34,0));
+        const t=Math.max(0,Math.min(1,d/r.span));
+        const ramp=t<.1?5*t*t:t>.9?.9-5*(1-t)**2:t-.05;
+        return [r.top-r.drop*ramp/.9,edge,34];
+      })
+    }
+    for(const b of buildings){
+      area(b.x,b.z,85,(x,z)=>{
+        const forward=(z-b.z)*b.face;
+        const edge=Math.hypot(Math.max(0,Math.abs(x-b.x)-b.w-6), Math.max(0,-forward-b.d-5,forward-b.front-10));
+        return [b.y,edge,44]
+      })
+    }
+  }
+  function build(scene,H,obstacles){
+    const T=THREE,groups=[];
+    for(const b of buildings){
+      const g=buildLodge(b.kind);
+      g.position.set(b.x,H(b.x,b.z),b.z);g.rotation.y=b.face<0?Math.PI:0;
+      scene.add(g);groups.push([g,b.x,b.z]);
+      // Closed footprint around foundation and raised terrace. Avoid a
+      // building-sized circle which would block adjacent runs at the sides.
+      function edge(x,z,u,v,h){
+        const n=Math.ceil(Math.hypot(u-x,v-z)/1.16);
+        for(let i=0;i<=n;i++)obstacles.push({kind:'lodge',height:h,radius:.7,x:b.x+x+(u-x)*i/n,z:b.z+b.face*(z+(v-z)*i/n)})
+      }
+      const w=b.w-.56;
+      for(const s of [-w,w]){
+        edge(s,-b.d+.56,s,b.d-.56,b.h);
+        edge(s,b.d-.56,s,b.front-.56,1.65)
+      }
+      edge(-w,-b.d+.56,w,-b.d+.56,b.h);edge(-w,b.d-.56,w,b.d-.56,b.h);
+      edge(-w,b.front-.56,w,b.front-.56,1.65)
+    }
+    for(const r of practice){
+      const g=new T.Group(),mesh=new T.BufferGeometry(),verts=[],uv=[],idx=[];
+      const tube=new T.CylinderGeometry(.044,.044,1.36,6);
+      const poles=new T.InstancedMesh(tube,new T.MeshLambertMaterial({color:0xe43f12}),64);
+      let n=0;
+      // An orange woven snow fence with a small sag between each pair of poles.
+      for(const s of [4,31]){
+        let last=-1;
+        for(let d=8;d<=r.span-10;d+=1){
+          let [x,z]=r.point(d,s),y=H(x,z),v=verts.length/3;
+          if((d-8)%6===0)poles.setMatrixAt(n++,new T.Matrix4().makeTranslation(x,y+.57,z));
+          const sag=.095*Math.sin(Math.PI*(d-8)/6)**2;
+          verts.push(x,y+.12-sag,z,x,y+1.05-sag,z);uv.push(d,0,d,1);
+          if(last>=0)idx.push(last,last+1,v,v,last+1,v+1);
+          last=v
+        }
+      }
+      poles.count=n;poles.castShadow=true;
+      mesh.setAttribute('position',new T.Float32BufferAttribute(verts,3));mesh.setAttribute('uv',new T.Float32BufferAttribute(uv,2));mesh.setIndex(idx);
+      const net=document.createElement('canvas');net.width=128;net.height=128;const ctx=net.getContext('2d');
+      ctx.fillStyle='#ff5216';ctx.fillRect(0,0,128,5);ctx.fillRect(0,123,128,5);
+      for(let j=0;j<128;j+=16){ctx.fillRect(j,0,2,128);ctx.fillRect(0,j,128,2)}
+      const map=new T.CanvasTexture(net);map.wrapS=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;
+      const panel=new T.Mesh(mesh,new T.MeshBasicMaterial({map,side:T.DoubleSide,transparent:true,depthWrite:false,opacity:.84}));
+      g.name=r.name;g.add(poles,panel);groups.push([g,r.x,r.z]);scene.add(g)
+    }
+    return (x,z)=>{for(const [g,u,v] of groups)g.visible=(x-u)**2+(z-v)**2<700**2}
+  }
+  return {buildings,practice,terrain,build}
+})();
+
+</script>
+<script>
+/* The mapped Last Spike stops by the village gondola, above 500 m.
+   This extra runout and the graded finish are game scenery. */
+const FINISH=(()=>{
+  const alt=500,gate=[-2436,136],grade=.13;
+  const {abs,min,max,sin,exp}=Math;
+  function edge(z){
+    const u=z-gate[1],f=1-exp(-((u/515)**2));
+    return gate[0]-f*(165+12*sin(.011*u)+9*sin(.024*u))
+  }
+  const line=[];
+  for(let z=-3392;z<=1504;z+=16)line.push([edge(z),z]);
+  const lower=ROUTES.runs.find(r=>r.name==='The Last Spike (Lower)');
+  lower.points.push(gate,[-2500,136]);
+
+  // Keep the line, the skier and the map on the same 500 m datum on both
+  // elevation sources. Blend back into the surrounding valley beyond play.
+  function terrain(x,z,y,edgeX){
+    const d=x-edgeX,width=130+min(610,abs(z-gate[1])*.52);
+    const t=min(1,max(0,(d-45)/width));
+    const ramp=alt+grade*max(-105,d);
+    const graded=ramp+(max(y,alt+min(14,d*.067))-ramp)*t*t*(3-2*t);
+    const f=min(1,(x+3072)/302,(z+4096)/600,(2048-z)/460);
+    return y+(graded-y)*f*f*(3-2*f)
+  }
+  function build(scene,M,obstacles=[]){
+    const T=THREE,H=M.height,[x,z]=gate,groups=[];
+    const ink=0x122338,red=0xf44719,white=0xfaffff,steel=0x8294a2,ice=0xcbe4f0;
+    const cube=new T.BoxGeometry(),material=new T.MeshLambertMaterial();
+    const matrix=new T.Matrix4(),pos=new T.Vector3(),scale=new T.Vector3(),q=new T.Quaternion(),rot=new T.Euler();
+    // One draw per visible sector, including poles, cloth squares and snow caps.
+    let boxes=[];
+    function box(u,y,v,a,b,c,col,roll=0,yaw=0,pitch=0){
+      boxes.push([u,y,v,a,b,c,col,roll,yaw,pitch])
+    }
+    function batch(name,u,v,r){
+      const mesh=new T.InstancedMesh(cube,material,boxes.length);
+      boxes.forEach(([a,b,c,w,h,d,color,roll,yaw,pitch],i)=>{
+        q.setFromEuler(rot.set(pitch,yaw,roll));
+        mesh.setMatrixAt(i,matrix.compose(pos.set(a,b,c),q,scale.set(w,h,d)));
+        mesh.setColorAt(i,new T.Color(color))
+      });
+      boxes=[];mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;mesh.visible=false;
+      scene.add(mesh);groups.push([mesh,u,v,r])
+    }
+
+    // A pair of padded truss towers with an open span, lit header and
+    // bright approach markers. The timing plane is just ahead of the truss.
+    const sx=x-1.6;
+    for(const s of [-1,1]){
+      const v=z+s*9.8;
+      obstacles.push({x:sx,z:v,kind:'sign',height:6.8,radius:.87});
+      box(sx,alt+.09,v,2.05,.38,2.05,ink);
+      box(sx,alt+1.2,v,1.66,2.25,1.64,red);
+      box(sx,alt+1.92,v,1.7,.23,1.67,white);
+      box(sx,alt+2.28,v,1.7,.15,1.67,ink);
+      for(const a of [-.51,.51]){
+        for(const b of [-.49,.49])box(sx+a,alt+4.76,v+b,.115,5.11,.115,steel);
+        for(let k=0;k<5;k++){
+          const y=alt+2.77+k*.98,t=(k%2?1:-1)*.79;
+          box(sx+a,y,v,.079,.079,1.385,steel,0,0,t);
+          box(sx,y,v+a,1.39,.079,.079,steel,t)
+        }
+      }
+      box(sx,alt+7.18,v,1.46,.16,1.47,ink);
+      box(sx,alt+7.71,v,.5,.99,2.31,ink);
+      for(let i=-1;i<=1;i++){
+        box(sx+.27,alt+7.73,v+i*.74,.07,.68,.68,steel);
+        box(sx+.32,alt+7.73,v+i*.74,.06,.57,.56,0xfff6ca)
+      }
+      for(let i=0;i<9;i++){
+        const u=x+5+7*i,w=z+s*(10.1+i*.36),y=H(u,w);
+        box(u,y+.69,w,.067,1.69,.067,ink);
+        box(u,y+1.18,w,.109,.74,.109,red);
+        box(u,y+1.39,w,.113,.11,.113,white);
+        if(i<8)box(u+3.5,H(u+3.5,w)+.71,w+s*.18,7.1,.18,.036,red,.13,-s*.051)
+      }
+    }
+    box(sx,alt+6.17,z,1.3,1.91,20.9,ink);
+    box(sx,alt+7.12,z,1.42,.095,21.04,white);
+    box(sx,alt+5.22,z,1.38,.095,21.03,red);
+    batch('Village timing arch',x,z,800);
+    const banner=document.createElement('canvas');banner.width=2048;banner.height=192;
+    const ctx=banner.getContext('2d');
+    ctx.fillStyle='#10243c';ctx.fillRect(0,0,2048,192);
+    ctx.fillStyle='#ffffff';ctx.textBaseline='middle';ctx.textAlign='center';
+    ctx.font='italic 900 158px Arial, sans-serif';ctx.fillText('FINISH',955,108,690);
+    ctx.font='bold 86px Arial, sans-serif';ctx.fillText('500 m',1495,103);
+    for(const s of [0,1]){
+      for(let i=0;i<6;i++)for(let j=0;j<4;j++)if((i+j)%2===s)ctx.fillRect(1760*s+i*48,j*48,48,48);
+    }
+    ctx.fillStyle='#ff511d';ctx.fillRect(1282,39,10,114);
+    for(let i=0;i<3;i++){
+      const a=375+i*61;
+      ctx.beginPath();ctx.moveTo(a,30);ctx.lineTo(a+42,30);ctx.lineTo(a+99,96);ctx.lineTo(a+42,161);ctx.lineTo(a,161);ctx.lineTo(a+57,96);ctx.fill()
+    }
+    const tex=new T.CanvasTexture(banner);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+    const head=new T.Mesh(new T.PlaneGeometry(20.88,1.81),new T.MeshBasicMaterial({map:tex}));
+    head.rotation.y=Math.PI/2;head.position.set(sx+.665,alt+6.17,z);head.visible=false;
+    scene.add(head);groups.push([head,x,z,800]);
+
+    // Beyond the finish, a compact alpine village with stepped snow roofs,
+    // timbered balconies, dark panes and occasional warm windows.
+    function house(u,v,floors,w,shade){
+      const y=H(u,v),h=3.15*floors,d=14;
+      box(u,y+h/2-2,v,d,h+4,w,shade);
+      box(u,y+.25,v,d+.33,1.48,w+.23,0x716e6a);
+      for(let f=0;f<floors;f++){
+        const b=y+f*3.15;
+        for(let a=-w/2+2;a<w/2;a+=3.72){
+          box(u+7.12,b+1.63,v+a,.29,2.31,2.44,ink);
+          box(u+7.28,b+1.67,v+a,.1,2,2.16,(f*3+Math.floor(a))%4?0x577688:0xffc773);
+          box(u+7.36,b+1.65,v+a,.15,2.2,.11,ink)
+        }
+        box(u+7.57,b+.41,v,1.19,.24,w,0x4d392e);
+        box(u+8.12,b+1.23,v,.09,.08,w,ink);
+        for(let a=-w/2;a<=w/2;a+=1.2)box(u+8.12,b+.8,v+a,.08,.82,.08,ink);
+        for(const s of [-1,1])for(let a=-5;a<=5;a+=3.33){
+          box(u+a,b+1.65,v+s*w/2,2.16,2.25,.24,ink);
+          box(u+a,b+1.68,v+s*(w/2+.14),1.87,1.93,.09,0x55738a)
+        }
+      }
+      for(let k=0;k<8;k++)box(u,y+h+.35*k,v,14-1.77*k,.37,w,shade);
+      for(const s of [-1,1]){
+        box(u+3.98*s,y+h+1.08,v,8.68,.48,w+2,ink,-s*.374);
+        box(u+3.98*s,y+h+1.36,v,8.71,.28,w+2.04,white,-s*.374)
+      }
+      box(u+2.84,y+h+2,v+w*.32,1.27,4.3,1.46,0x674b41);
+      box(u+2.84,y+h+4.2,v+w*.32,1.5,.26,1.72,ice)
+    }
+    house(x-76,z-24,4,20,0x9f6b43);house(x-89,z+27,3,24,0xa98f74);
+    house(x-114,z+1,5,23,0x764431);house(x-44,z+32,2,13,0x995831);
+    house(x-42,z-31,2,14,0x723e2c);
+    batch('Snowbound village',x-80,z,1060);
+
+    // Keep off-piste finishes legible, even where the valley bends around
+    // the woods. Checkered flags sit just past the painted timing stripe.
+    for(let v=-3392;v<1504;v+=224){
+      for(let w=v;w<v+224&&w<=1504;w+=28){
+        if(abs(w-z)<16)continue;
+        const u=edge(w)-.73,y=H(u,w);
+        box(u,y+2.21,w,.091,4.84,.091,ink);
+        box(u,y+.77,w,.24,1.74,.24,red);
+        box(u,y+4.6,w,.135,.24,.135,red);
+        box(u,y+4.47,w+.97,.052,.08,1.95,red);
+        for(let i=0;i<6;i++)for(let j=0;j<4;j++){
+          box(u,y+4.28-j*.32,w+.16+i*.32,.047,.32,.32,(i+j)%2?ink:white)
+        }
+      }
+      batch('Valley finish flags',edge(v+112),v+112,570)
+    }
+    return (u,v)=>{for(const [g,a,b,r] of groups)g.visible=(u-a)**2+(v-b)**2<r*r}
+  }
+  return {alt,grade,gate,edge,line,terrain,build}
+})();
+
+</script>
+<script>
 /* Shared metric terrain and trail raster. X east, Z south, Y elevation ASL. */
 function makeMountain(scene) {
   const T=THREE, {lifts,runs}=ROUTES, N=1537, S=4, X=-3072, Z=-4096,
@@ -838,7 +1403,7 @@ function makeMountain(scene) {
     r.dist=[0];
     for(let i=1;i<r.points.length;i++){
       let u=r.points[i-1],v=r.points[i];
-      const w=r.type?6:r.difficulty==='green'?8.5:r.difficulty==='blue'?15:10.5;
+      const w=r.learn?17:r.type?6:r.difficulty==='green'?8.5:r.difficulty==='blue'?15:10.5;
       line(u,v,w);
       L+=hypot(u[0]-v[0],u[1]-v[1]);r.dist.push(L)
     }
@@ -865,6 +1430,42 @@ function makeMountain(scene) {
         heights[k]=mix(y,heights[k],smooth((d-11)/14))
       }
     }
+  // Grade the practice strips and level only the immediate lodge aprons.
+  // The height, snow material, canopy and collision systems share this grid.
+  RESORT.terrain((cx,cz,r,sample)=>{
+    const a=Math.floor((cx-X-r)/S),b=Math.ceil((cx-X+r)/S);
+    for(let j=Math.floor((cz-Z-r)/S);j<=Math.ceil((cz-Z+r)/S);j++)for(let i=a;i<=b;i++){
+      const k=j*N+i,[h,edge,feather]=sample(X+i*S,Z+j*S);
+      if(edge<feather)heights[k]=mix(h,heights[k],smooth(edge/feather));
+      if(edge<10){paths[k]=min(paths[k],edge-8);canopy[k]*=smooth(edge/10)}
+    }
+  });
+  // Keep trees and overhanging boughs out of each arrival camera's path.
+  for(const b of RESORT.buildings){
+    const [[x,z],[u,v]]=b.points;
+    line([x+(x-u)*.65,z+(z-v)*.65],[u,v],10)
+  }
+  // Join every approach to the same finish. Open a clearing along the line
+  // and a wider apron from the village gondola to the timing arch.
+  for(let j=0;j<N;j++){
+    const z=Z+j*S,edge=FINISH.edge(z),village=Math.abs(z-FINISH.gate[1]);
+    for(let i=0;X+i*S<edge+800;i++){
+      const x=X+i*S,k=j*N+i;
+      heights[k]=FINISH.terrain(x,z,heights[k],edge);
+      const apron=max(village-40,abs(x-FINISH.gate[0])-122);
+      const d=min(abs(x-edge)-24,apron);
+      // Planted spruces frame the village in the offline model, where
+      // the regional forest estimate fades out on the valley floor.
+      if(village<168 && x<FINISH.gate[0]+110 && x>FINISH.gate[0]-246){
+        const border=min(168-village,246+x-FINISH.gate[0],110-x+FINISH.gate[0]);
+        canopy[k]=max(canopy[k],140*smooth(border/46))
+      }
+      if(d<16){
+        paths[k]=min(paths[k],d);
+        canopy[k]*=smooth(d/16)
+      }
+    }
+  }
   for(let k=0;k<count;k++){
     mask[k*4]=255*sat(.5-paths[k]/34);
     mask[k*4+1]=canopy[k];
@@ -964,6 +1565,17 @@ function makeMountain(scene) {
       float ao=mix(1.,clamp(.22+.94*lightMap,.41,1.08),.25+.75*farSnow);
       base*=vec3(ao,ao*.87+.13,ao*.66+.34);
       base+=trail*vec3(.026,.024,.021);
+      // Snow paint follows the mesh, avoiding z-fighting and floating
+      // decals. The first row of checks starts at the timing altitude.
+      if(p.x < -2300. && p.x > -2700. && p.y > -3420. && p.y < 1520.){
+        float row=(${FINISH.alt.toFixed(1)}-vGround.y)/${(FINISH.grade*1.2).toFixed(4)};
+        if(row>-.24 && row<4.24){
+          float check=mod(floor(row)+floor(p.y/1.2),2.);
+          float paint=mix(check,.45,smoothstep(48.,160.,d));
+          vec3 ink=mix(vec3(.009,.021,.038),vec3(1.),paint);
+          base=mix(base,row<0.||row>=4.?vec3(1.,.087,.013):ink,.97);
+        }
+      }
       diffuseColor.rgb*=base;
       `)
       .replace('#include <fog_fragment>',`
@@ -1411,7 +2023,57 @@ function makeMountain(scene) {
     p.box(-.98,4.075,.3,.74,.15,.74,shadow);
   }
 
-  function carpetLine(p,route,i,sign) {
+  // Cupcake's covered conveyor. Trace every rib against the local belt instead
+  // of stretching one straight tube between the ends of the learning hill.
+  function carpetGallery(group,p,route) {
+    const panels=new Parts(), start=3.8, finish=route.len-4.6;
+    const bays=Math.ceil((finish-start)/2.35),blue=0x1662b6;
+    let last;
+    for(let j=0;j<=bays;j++){
+      const d=start+(finish-start)*j/bays, f=route.flat(d), h=route.cable(d);
+      const v=(x,y)=>[f.x+f.dz*x,h+y,f.z-f.dx*x], end=j===0||j===bays;
+      const ring=[v(-1.32,-.19)];
+      for(let k=0;k<=12;k++){
+        const a=k*Math.PI/12;
+        ring.push(v(-1.32*Math.cos(a),.76+2.32*Math.sin(a)))
+      }
+      ring.push(v(1.32,-.19));
+      for(let k=1;k<ring.length;k++){
+        p.beam(ring[k-1],ring[k],end?.091:.032,end?blue:alloy,4);
+        if(last)panels.face(k===1||k===14?0x599bcb:k>=5&&k<=10?0xceefff:0x95cbeb,
+          last[k-1],ring[k-1],ring[k],last[k]);
+      }
+      if(last)for(const s of sides){
+        const edge=s===-1?0:ring.length-1;
+        for(const [rise,r,c] of [[.26,.11,steel],[.58,.064,blue],[.75,.032,blue]]){
+          const a=last[edge],b=ring[edge];
+          p.beam([a[0],a[1]+rise,a[2]],[b[0],b[1]+rise,b[2]],r,c,4)
+        }
+      }
+      last=ring;
+    }
+    // The landing and takeoff lanes are open. Only the outside walls and
+    // cushioned portal posts have a solid footprint.
+    const n=Math.ceil((finish-start)/.99);
+    for(let j=0;j<=n;j++){
+      const d=start+(finish-start)*j/n, f=route.flat(d);
+      p.frame(f.x,route.cable(d),f.z,f.dx,f.dz);
+      for(const s of sides){
+        p.obstacle(s*1.4,0,.42,2.5,'gallery');
+        if(j===0||j===n){
+          p.beam([s*1.32,-.2,0],[s*1.32,1.22,0],.19,bright,8,.19,true);
+          p.beam([s*1.32,.91,0],[s*1.32,1.00,0],.195,snow,8)
+        }
+      }
+    }
+    const skin=new T.Mesh(panels.geometry(),new T.MeshPhongMaterial({
+      vertexColors:true,transparent:true,opacity:.32,depthWrite:false,
+      side:T.DoubleSide,specular:0x8caabd,shininess:72
+    }));
+    skin.name='Cupcake • translucent gallery';skin.receiveShadow=true;group.add(skin);
+  }
+
+  function carpetLine(p,route,i,sign,group,covered) {
     const n=Math.ceil(route.len/1.6);
     for(let j=0;j<n;j++) {
       const d=j*route.len/n, D=(j+1)*route.len/n;
@@ -1421,9 +2083,10 @@ function makeMountain(scene) {
       p.beam(v(a,y,-.9),v(a,y,.9),.022,steel,4);
       for(const s of sides) {
         p.beam(v(a,y,.88*s),v(b,h,.88*s),.112,j%3===0?yellow:red,4);
-        if(j%4===0)p.beam(v(a,y-.22,s),v(a,y+.79,s),.04,red,5);
+        if(!covered&&j%4===0)p.beam(v(a,y-.22,s),v(a,y+.79,s),.04,red,5);
       }
     }
+    if(covered)carpetGallery(group,p,route);
     const a=route.flat(0);p.frame(a.x,route.ground(0),a.z,a.dx,a.dz);
     p.box(-2.7,1.81,0,3.05,.58,.13,ink);sign(p,i,-2.7,1.81,-.07,0,-1,3);
     for(const s of sides) {
@@ -1465,7 +2128,7 @@ function makeMountain(scene) {
           const f=b.flat(t);return Math.hypot(a.x-f.x,a.z-f.z)<16;
         }));
       };
-      if(route.carpet)carpetLine(p,route,i,signs.sign);
+      if(route.carpet)carpetLine(p,route,i,signs.sign,group,lifts[i].name==='Cupcake');
       else ropeway(p,route,i,signs.sign,shared);
       const mesh=new T.Mesh(p.geometry(),material);
       mesh.name=lifts[i].name;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
@@ -2614,7 +3277,7 @@ function effects(scene,M,A,p){
  }
  function guides(r,d){
    for(const root of signs)root.visible=hypot(root.position.x-p.x,root.position.z-p.z)<220;
-   gates.length=0;posts.count=flags.count=0;if(!r||r.type)return;
+   gates.length=0;posts.count=flags.count=0;if(!r||r.type||r.visit||r.learn)return;
    let n=0,step=r.difficulty==='green'?32:43;
    for(let i=max(0,Math.floor((d-45)/step)*step);i<min(r.length-2,d+580);i+=step){
      let [x,z]=A.at(r,i),[u,v]=A.at(r,i+2),a=Math.atan2(u-x,z-v);
@@ -3190,7 +3853,7 @@ function makeAudio(obstacles=[]){
 function makeAtlas(M,player,pick){
   const $=id=>document.getElementById(id),cv=$('chart'),radar=$('radar').getContext('2d'),
     c=cv.getContext('2d'),{runs,lifts}=ROUTES,places=[],{abs,hypot,max,min,round}=Math;
-  const colors={green:'#009762',blue:'#0076d6',black:'#192d40',double:'#192d40',lift:'#ef481e'};
+  const colors={green:'#009762',blue:'#0076d6',black:'#192d40',double:'#192d40',lift:'#ef481e',place:'#077881'};
   let center=[200,-940],zoom=1,scale,selected,hover=null,base,press=null,W,H;
   const meter=x=>round(x).toLocaleString('en-US')+' m';
   function at(r,d){
@@ -3218,24 +3881,39 @@ function makeAtlas(M,player,pick){
   const critical=runs.filter(r=>r.name==='Critical Path').sort((a,b)=>b.length-a.length)[0];
   const stoke=start(critical,'Stoke Summit',34);stoke.alt=2225;
   const sections=runs.filter(q=>q.name?.startsWith('The Last Spike')).sort((a,b)=>b.points[0][0]-a.points[0][0]);
-  const tour={name:'The Last Spike',difficulty:'green',points:sections.flatMap(q=>q.points),dist:[0],length:0,tour:true};
+  // Use the shared intersection instead of turning around at the gondola.
+  const [upper,mid,low]=sections;
+  const junction=upper.points.find(pt=>mid.points.some(b=>b[0]===pt[0]&&b[1]===pt[1]));
+  const trail=[...upper.points.slice(0,upper.points.indexOf(junction)),...mid.points.slice(mid.points.findIndex(b=>b[0]===junction[0]&&b[1]===junction[1])),...low.points.slice(1)];
+  const tour={name:'The Last Spike',difficulty:'green',points:trail,dist:[0],length:0,tour:true};
   for(let i=1;i<tour.points.length;i++){
     const [x,z]=tour.points[i], [u,v]=tour.points[i-1];
     tour.length+=hypot(x-u,z-v);tour.dist.push(tour.length)
   }
   const featured=[stoke,start(tour,'Summit to village',18)];
   featured[1].alt=2225;
-  for(const [name,title,n] of [['Snow Rodeo','Snow Rodeo',66],['Sally Alley','Ripper Summit',34],['The Last Spike','Mackenzie Outpost',30],['The Last Spike (Lower)','Mid Mountain',12]]){
+  for(const [name,title,n] of [['Snow Rodeo','Snow Rodeo',66],['Sally Alley','Ripper Summit',34]]){
     let list=runs.filter(r=>r.name===name).sort((a,b)=>M.height(...b.points[0])-M.height(...a.points[0]));
-    let r=list[name==='The Last Spike'?1:0];if(r)featured.push(start(r,title,n))
+    if(list.length)featured.push(start(list[0],title,n))
   }
+  // A quick practice start above the timing arch. It cannot rank.
+  featured.push({...start(low,'Finish straight',low.length-212),search:'finish line end zone 500 m village base',info:'Practice · 148 m to the finish'});
+  const learners=RESORT.practice.map(r=>({...start(r),search:'bunny hills beginner learning area practice magic carpet kids '+(r.carpet==='Cupcake'?'zone upper gondola':'mid mountain')}));
+  const sites=RESORT.buildings.map(b=>{
+    const [[x,z],[u,v]]=b.points,length=hypot(u-x,v-z);
+    // Only the short approach is skiable. Keep it out of the trail network
+    // and anchor the map pin at the building rather than the player's start.
+    const approach={...b,visit:true,difficulty:'place',dist:[0,length],length};
+    const info={lodge:'Cafeteria · Mid-mountain',outpost:'Burgers · Upper gondola',school:'Kids Zone · Upper gondola'}[b.kind];
+    return {...start(approach),alt:b.kind==='lodge'?790:1690,info,search:b.search+' '+info+(b.kind==='school'?'':' lodges dining eat')}
+  });
   const boarding=lifts.map((r,index)=>{let [x,z]=r.points[0];return {name:r.name,x,z,r,index,alt:M.height(x,z),difficulty:'lift',lift:true}});
-  const tracks=runs.filter(r=>r.name&&r.length>20).map(r=>start(r,r.name,min(5,r.length*.02))).sort((a,b)=>a.name.localeCompare(b.name)||b.alt-a.alt);
+  const tracks=runs.filter(r=>!r.learn&&r.name&&r.length>20).map(r=>start(r,r.name,min(5,r.length*.02))).sort((a,b)=>a.name.localeCompare(b.name)||b.alt-a.alt);
   for(let a of tracks){
     const group=tracks.filter(b=>b.name===a.name);
     if(group.length>1) a.label=a.name+' · '+(group.indexOf(a)+1);
   }
-  for(const [group,list] of [['Drop points',featured],['Ride a lift',boarding],['Trails',tracks]]){
+  for(const [group,list] of [['Drop points',featured],['Bunny hills',learners],['Lodges & school',sites],['Ride a lift',boarding],['Trails',tracks]]){
     for(let s of list){s.group=group;places.push(s)}
   }
   function raster(){
@@ -3259,7 +3937,17 @@ function makeAtlas(M,player,pick){
     g.setLineDash([7/ratio,3/ratio]);
     for(const r of lifts)stroke(r,colors.lift,mini?5:3);
     g.setLineDash([]);
+    if(typeof FINISH!=='undefined'&&FINISH.line){
+      const edge={points:FINISH.line};
+      g.lineCap='butt';stroke(edge,'white',mini?8:5);
+      g.setLineDash([5/ratio,5/ratio]);stroke(edge,'#172636',mini?8:5);
+      g.setLineDash([]);g.lineCap='round';
+    }
     if(!mini&&selected?.r){stroke(selected.r,'white',8);stroke(selected.r,'#ff582c',4.7)}
+    if(mini||ratio>.5)for(const {r} of sites){
+      g.fillStyle=colors.place;g.fillRect(r.x-r.w,r.z-r.d,2*r.w,2*r.d);
+      g.strokeStyle='white';g.lineWidth=1/ratio;g.strokeRect(r.x-r.w,r.z-r.d,2*r.w,2*r.d)
+    }
     for(const r of lifts)for(const p of [r.points[0],r.points.at(-1)]){
       g.beginPath();g.arc(...p,(mini?8:5)/ratio,0,7);g.fillStyle=colors.lift;g.fill();g.lineWidth=2/ratio;g.strokeStyle='white';g.stroke()
     }
@@ -3279,50 +3967,93 @@ function makeAtlas(M,player,pick){
   }
   function pos(x,z){return [(x-center[0])*scale+W/2,(z-center[1])*scale+H/2-25]}
   function world(x,y){return [(x-W/2)/scale+center[0],(y-H/2+25)/scale+center[1]]}
+  const anchor=p=>p.r?.visit?p.r:p;
+  const local=p=>p?.r?.visit||p?.r?.learn||p?.r?.type==='carpet';
+  const fitScale=()=>min((W-35)/5650,(H-88)/4720);
+  function pins(){
+    // Merge the two neighbouring upper buildings in the overview. Zoom in
+    // to pick the school and reveal the practice runs beside the carpets.
+    return [...sites.filter(s=>s.r.kind!=='school'||scale>=1||s===selected),...(scale>=.28?learners:[])]
+  }
+  function marker(p){
+    const {x,z}=anchor(p),[u,v]=pos(x,z);
+    const size=scale<.28?6:10;
+    c.save();c.translate(u,v);c.scale(size/10,size/10);c.lineWidth=2;
+    c.beginPath();c.arc(0,0,10,0,7);c.fillStyle=p===selected?'#ee461d':colors[p.difficulty];c.fill();
+    c.strokeStyle='white';c.stroke();
+    c.beginPath();
+    if(p.r.visit){
+      c.moveTo(-5.5,0);c.lineTo(0,-5);c.lineTo(5.5,0);
+      c.moveTo(-4,-1);c.lineTo(-4,4);c.lineTo(4,4);c.lineTo(4,-1)
+    }else{
+      c.moveTo(-3,5);c.lineTo(-3,-5);c.lineTo(4,-3);c.lineTo(-3,0)
+    }
+    c.stroke();c.restore()
+  }
   function draw(){
     if($('atlas').hidden)return;
     if(!base)raster();
     W=cv.clientWidth;H=cv.clientHeight;
     if(!W||!H)return;
     cv.width=W*2;cv.height=H*2;
-    c.scale(2,2);scale=min((W-35)/5650,(H-88)/4720)*zoom;
+    c.scale(2,2);scale=fitScale()*zoom;
     c.fillStyle='#b2cddd';c.fillRect(0,0,W,H);
     c.save();c.translate(...pos(0,0));c.scale(scale,scale);
     c.drawImage(base,-3072,-4096,6144,6144);lines(c,scale);c.restore();
-    const labels=[];
-    function label(str,x,z,color,force){
+    const labels=[],icons=pins(),reserved=icons.map(p=>pos(anchor(p).x,anchor(p).z));
+    function label(str,x,z,color,force,side=0){
       const [u,v]=pos(x,z);c.font='bold 13px Arial';
       const w=c.measureText(str).width+16,h=24;
-      let l=min(W-w-2,max(2,u-w/2)),t=v-h-11;
-      if(!force&&(u<0||u>W||v>H-48||t<1||labels.some(([a,b,d])=>l<a+d+6&&a<l+w+6&&abs(b-t)<28)))return;
+      let l=min(W-w-2,max(2,side<0?u-w-14:side>0?u+14:u-w/2)),t=side?v-h/2:v-h-12;
+      if(!force&&(u<0||u>W||v>H-48||t<1))return;
       t=max(3,min(t,H-106));
+      if(!force&&labels.some(([a,b,d])=>l<a+d+6&&a<l+w+6&&abs(b-t)<28))return;
+      if(!force&&reserved.some(([a,b])=>a>l-11&&a<l+w+11&&b>t-11&&b<t+h+11))return;
       labels.push([l,t,w]);c.fillStyle=color;c.beginPath();c.roundRect(l,t,w,h,5);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(str,l+w/2,t+17)
     }
-    for(const item of [stoke,...boarding.filter(i=>i.r.type!=='carpet'),...featured.slice(2)]){
+    if(selected){
+      const {x,z}=anchor(selected),[a,b]=pos(x,z);
+      if(!icons.includes(selected)){
+        c.beginPath();c.arc(a,b,8,0,7);c.fillStyle='#ff5024';c.fill();c.strokeStyle='white';c.lineWidth=3;c.stroke();
+      }
+      if(a>=0&&a<W&&b>=0&&b<H)label(selected.name,x,z,'#ee461d',true)
+    }
+    if(scale>=.28)for(const p of icons)if(p!==selected){
+      const {x,z}=anchor(p);
+      label(p.name,x,z,colors[p.difficulty],false,p.r.kind==='school'?-1:p.r.kind==='outpost'?1:0)
+    }
+    if(typeof FINISH!=='undefined'&&FINISH.gate)label('Finish · 500 m',...FINISH.gate,'#172636');
+    for(const item of [stoke,...boarding.filter(i=>i.r.type!=='carpet'),...featured.slice(2,4)]){
       label(item.name,item.x,item.z,'#132c47e8')
     }
     if(zoom>1.35)for(const item of tracks)label(item.name,...at(item.r,item.r.length*.45),colors[item.difficulty]);
-    if(selected){
-      const [a,b]=pos(selected.x,selected.z);
-      c.beginPath();c.arc(a,b,8,0,7);c.fillStyle='#ff5024';c.fill();c.strokeStyle='white';c.lineWidth=3;c.stroke();
-      if(a>=0&&a<W&&b>=0&&b<H)label(selected.name,selected.x,selected.z,'#ee461d',true)
-    }
+    for(const p of icons)marker(p);
     dot(c,...pos(player.x,player.z),player.angle,1);
-    if(hover&&hover!==selected)label(hover.name,hover.x,hover.z,'#16263d',true)
+    if(hover&&hover!==selected)label(hover.name,anchor(hover).x,anchor(hover).z,'#16263d',true)
   }
   function choose(p,centerOn=false){
-    selected=p;
-    if(centerOn&&zoom>1)center=[p.x,p.z];
+    if(centerOn&&local(p)){
+      W=cv.clientWidth;H=cv.clientHeight;
+      const {x,z}=anchor(p);
+      const detail=p.r.visit?max(1.3,min(3,(H-98)/180)):max(.6,min(3,(H-98)/210));
+      zoom=min(64,detail/fitScale());
+      center=p.r.visit?[x,z]:at(p.r,p.r.length*.5)
+    }else if(centerOn&&local(selected)){
+      center=[200,-940];zoom=1
+    }else if(centerOn&&zoom>1)center=[p.x,p.z];
+    selected=p;hover=null;
     $('routeName').textContent=p.label||p.name;
-    $('routeSub').textContent=p.lift?'Ride from '+meter(p.alt)+' · '+meter(p.r.length)+' long':meter(p.alt)+' elevation'+(p.r?' · '+meter(p.r.length-p.d)+' left':'');
+    $('routeSub').textContent=p.info||(p.r?.learn?'Beginner · '+meter(p.r.length-p.d)+' · Magic carpet':
+      p.lift?'Ride from '+meter(p.alt)+' · '+meter(p.r.length)+' long':meter(p.alt)+' elevation'+(p.r?' · '+meter(p.r.length-p.d)+' left':''));
     $('travel').textContent=p.lift?'Ride lift':'Drop in';
     for(const b of $('places').querySelectorAll('button'))b.classList.toggle('on',b.point===p);
     draw()
   }
   function list(){
-    let group='';const q=$('filter').value.toLowerCase().trim(),box=$('places');box.replaceChildren();
+    let group='';const terms=$('filter').value.toLowerCase().split(/[\s-]+/),box=$('places');box.replaceChildren();
     for(let p of places){
-      if(!p.name.toLowerCase().includes(q))continue;
+      const words=[p.name,p.group,p.label,p.search,p.r?.type,p.difficulty].join(' ').toLowerCase();
+      if(!terms.every(q=>words.includes(q)))continue;
       if(group!==p.group){
         group=p.group;let h=document.createElement('span');h.className='tag';h.textContent=group;box.append(h)
       }
@@ -3330,21 +4061,28 @@ function makeAtlas(M,player,pick){
       b.point=p;b.classList.toggle('on',p===selected);i.className='dot '+p.difficulty;s.textContent=meter(p.alt);
       b.append(i,document.createTextNode(p.label||p.name),s);b.onclick=()=>choose(p,true);box.append(b)
     }
-    if(!box.children.length)box.textContent='No matching trails or lifts.';
+    if(!box.children.length)box.textContent='No matching places.';
     box.scrollTop=0
   }
   function findPoint(x,y){
     let [u,v]=world(x,y),n=near(u,v);
-    for(const a of boarding)if(hypot(u-a.x,v-a.z)<12/scale)return a;
+    let closest,limit=13/scale;
+    if(hypot(u-FINISH.gate[0],v-FINISH.gate[1])<max(12,8/scale))return featured[4];
+    for(const p of [...pins(),...boarding]){
+      const a=anchor(p),d=hypot(u-a.x,v-a.z);
+      if(d<limit){closest=p;limit=d}
+    }
+    if(closest)return closest;
+    if(M.height(u,v)<FINISH.alt)return featured[4];
     if(n.dist<max(18,7/scale))return start(n.r,n.r.name||'Connector',min(n.d,max(0,n.r.length-10)));
     if(u< -2460||u>2910||v< -3320||v>1390||n.dist>250)return null;
     let angle=Math.atan2(M.height(u-6,v)-M.height(u+6,v),M.height(u,v+6)-M.height(u,v-6));
     return {name:'Free ride',x:u,z:v,angle,difficulty:'wild',alt:M.height(u,v)}
   }
   function magnify(f,x=W/2,y=H/2-25){
-    const [u,v]=world(x,y);zoom=min(8,max(1,zoom*f));
+    const [u,v]=world(x,y);zoom=min(64,max(1,zoom*f));
     if(zoom===1)center=[200,-940];
-    else{scale=min((W-35)/5650,(H-88)/4720)*zoom;let [a,b]=world(x,y);center=[center[0]+u-a,center[1]+v-b]}
+    else{scale=fitScale()*zoom;let [a,b]=world(x,y);center=[center[0]+u-a,center[1]+v-b]}
     draw()
   }
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);press={x:e.offsetX,y:e.offsetY,c:center};hover=null};
@@ -3359,7 +4097,7 @@ function makeAtlas(M,player,pick){
   };
   cv.onpointerup=e=>{
     if(press&&hypot(press.x-e.offsetX,press.y-e.offsetY)<6){
-      let p=findPoint(e.offsetX,e.offsetY);if(p)choose(p)
+      let p=findPoint(e.offsetX,e.offsetY);if(p)choose(p,local(p)&&scale<1)
     }
     press=null
   };
@@ -3367,8 +4105,8 @@ function makeAtlas(M,player,pick){
   cv.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)};
   $('plus').onclick=()=>magnify(1.6);$('minus').onclick=()=>magnify(1/1.6);$('fit').onclick=()=>magnify(.001);
   $('filter').oninput=list;$('travel').onclick=()=>pick(selected);
-  function open(initial){zoom=1;center=[200,-940];$('filter').value='';hover=null;list();choose(initial)}
-  return {stoke,open,mini,near,start,at,draw,boarding,places,raster,tour}
+  function open(initial){zoom=1;center=[200,-940];$('filter').value='';hover=null;list();choose(initial,local(initial))}
+  return {stoke,spike:{upper,mid,low,junction,turn:upper.dist[upper.points.indexOf(junction)]},open,mini,near,start,at,draw,boarding,places,raster,tour,summitTour:featured[1],sites,learners}
 }
 
 </script>
@@ -3568,7 +4306,7 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
     p.angle=atan2(vx,-vz);
     if(cooldown<=0){
       contacts++;
-      if(power>7.8)wipe(side,hit.kind==='tree'?'Tree hit':hit.kind==='sign'?'Sign hit':'Lift hit',min(1,power/16+.25),hit.kind);
+      if(power>7.8)wipe(side,hit.kind==='tree'?'Tree hit':hit.kind==='sign'?'Sign hit':hit.kind==='lodge'?'Building hit':hit.kind==='arch'?'Finish gate hit':'Lift hit',min(1,power/16+.25),hit.kind);
       else{
         p.speed*=max(.32,.93-.49*inward);
         knock=min(.64,.12+power*.07);sway=side;cooldown=.72;sound.hit(knock,hit.kind,side);
@@ -3584,56 +4322,122 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
 
 </script>
 <script>
+/* A suggested fast line made from shared junctions in the trail database.
+   It has no mandatory gates. Leave it and the same clock keeps running. */
+function raceStart(A){
+  const runs=ROUTES.runs,byName=name=>runs.filter(r=>r.name===name).sort((a,b)=>b.points[0][0]-a.points[0][0]);
+  const [upper,lower]=byName('Snow Rodeo'),sun=byName('Sunshine')[0],middle=byName('The Last Spike')[1],
+    green=byName('The Last Spike (Lower)')[0],loco=byName('Locomotion')[0],home=byName('Home Run')[0];
+  const r={name:'Snow Rodeo',difficulty:'black',points:[],dist:[],length:0,legs:[],race:true};
+  function add(q,from=0,to=q.length){
+    r.legs.push({at:r.length,trail:q});
+    function point(p){
+      const v=r.points.at(-1);
+      if(v){
+        const d=Math.hypot(p[0]-v[0],p[1]-v[1]);
+        if(d<.05)return;
+        r.length+=d
+      }
+      r.points.push(p);r.dist.push(r.length)
+    }
+    point(A.at(q,from));
+    q.points.forEach((p,i)=>{if(q.dist[i]>from&&q.dist[i]<to)point(p)});
+    point(A.at(q,to))
+  }
+  function onto(q,at){return A.near(...at,[q]).d}
+  add(upper);add(lower);add(sun,onto(sun,lower.points.at(-1)));
+  add(middle,onto(middle,sun.points.at(-1)));
+  add(green,0,onto(green,loco.points[0]));
+  add(loco,0,onto(loco,home.points[0]));add(home);
+  add(green,onto(green,home.points.at(-1)));
+  return A.start(r,'Snow Rodeo',66)
+}
+function raceClock(ms){
+  const t=Math.max(0,Math.round(ms)),pad=n=>String(n).padStart(2,'0');
+  return Math.floor(t/60000)+':'+pad(Math.floor(t/1000)%60)+'.'+String(t%1000).padStart(3,'0')
+}
+function makeRunTimer(){
+  let elapsed=0,started=false,done=false,eligible=false,racing=false,travel=0;
+  function reset(s,y){
+    elapsed=travel=0;started=false;done=y<=FINISH.alt;
+    // A map drop, lift ride or restart always creates a new run. Only the
+    // summit area around the upper Stoke station qualifies for public ranks.
+    eligible=!done&&Math.hypot(s.x-1962,s.z+324)<=100;
+    racing=!!s.r?.race
+  }
+  function move(dt,delta,before,after){
+    if(done)return;
+    if(!started&&delta<1e-7)return;
+    started=true;
+    const hit=before>=FINISH.alt&&after<FINISH.alt;
+    const fraction=hit?(before-FINISH.alt)/(before-after):1;
+    elapsed+=dt*1000*fraction;travel+=delta*fraction;
+    if(!hit)return;
+    done=true;
+    return {ms:Math.round(elapsed),travel,eligible}
+  }
+  return {reset,move,get elapsed(){return elapsed},get racing(){return racing&&!done},get done(){return done},get eligible(){return eligible}}
+}
+
+</script>
+<script>
 function makeLeaderboard(){
-  const endpoint='https://ride-revy-stats.luckybeech2048.chatgpt.site/scores';
+  const endpoint='https://ride-revy-stats.luckybeech2048.chatgpt.site';
   const list=$('scoreList'),input=$('nickname'),post=$('postScore'),note=$('scoreNote');
-  const format=n=>n.toLocaleString('en-US')+' pts';
+  const points=n=>n.toLocaleString('en-US')+' pts';
   const storage='rideRevy.leaderboard.';
   function read(k){try{return localStorage.getItem(storage+k)}catch{return null}}
   function write(k,v){try{localStorage.setItem(storage+k,v)}catch{}}
-  let best=Number(read('best')),key=read('key'),version=0,saving=false;
-  if(!Number.isSafeInteger(best)||best<0)best=0;
+  const boards={
+    scores:{path:'/scores',field:'points',format:points,best:Number(read('best')),empty:'No scores yet. Be the first to land a trick!'},
+    times:{path:'/times',field:'ms',format:raceClock,best:Number(read('time')),empty:'No times yet. Set the pace!'}
+  };
+  for(const b of Object.values(boards))if(!Number.isSafeInteger(b.best)||b.best<0)b.best=0;
+  let key=read('key'),version=0,kind='scores';
   input.value=read('name')||'';
-
-  function record(points){
-    const text=format(points);
+  function record(n){
+    const text=points(n);
     $('pointTotal').textContent=text;
     $('points').setAttribute('aria-label','Leaderboard · '+text);
-    if(points>best){best=points;write('best',best)}
+    if(n>boards.scores.best){boards.scores.best=n;write('best',n)}
+  }
+  function finish(ms){
+    if(ms<60000||ms>86400000||boards.times.best&&ms>=boards.times.best)return false;
+    boards.times.best=ms;write('time',ms);return true
   }
   function empty(text){
     const li=document.createElement('li');
     li.className='empty';li.textContent=text;list.replaceChildren(li)
   }
-  function render(rows,namePosted,bestPosted){
+  function render(rows,b,namePosted,bestPosted){
     list.replaceChildren();list.scrollTop=0;
-    if(!rows.length){empty('No scores yet. Be the first to land a trick!');return}
+    if(!rows.length){empty(b.empty);return}
     let rank=0;
     for(const [i,row] of rows.slice(0,50).entries()){
       const li=document.createElement('li'),pos=document.createElement('small');
-      const name=document.createElement('span'),total=document.createElement('b');
-      if(!i||row.points!==rows[i-1].points)rank=i+1;
-      pos.textContent=rank;name.textContent=row.name;total.textContent=format(row.points);
-      if(row.name===namePosted&&row.points===bestPosted){li.className='mine';namePosted=null}
+      const name=document.createElement('span'),total=document.createElement('b'),value=row[b.field];
+      if(!i||value!==rows[i-1][b.field])rank=i+1;
+      pos.textContent=rank;name.textContent=row.name;total.textContent=b.format(value);
+      if(row.name===namePosted&&value===bestPosted){li.className='mine';namePosted=null}
       li.append(pos,name,total);list.append(li)
     }
   }
   async function request(entry){
-    const current=++version,controller=new AbortController();
+    const current=++version,controller=new AbortController(),which=kind,b=boards[which];
     const timer=setTimeout(()=>controller.abort(),9000);
-    if(entry){saving=true;post.disabled=true;note.textContent='Posting…'}
-    else empty('Loading scores…');
+    if(entry){b.saving=true;post.disabled=true;note.textContent='Posting…'}
+    else empty('Loading leaderboard…');
     try{
       const options={credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal};
       if(entry)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(entry)});
-      const response=await fetch(endpoint,options),result=await response.json();
+      const response=await fetch(endpoint+b.path,options),result=await response.json();
       if(current!==version)return;
       if(!response.ok&&entry&&typeof result.error==='string'){note.textContent=result.error;return}
-      if(!response.ok||!Array.isArray(result.scores))throw Error('Invalid scores');
-      render(result.scores,entry?.name,result.best);
+      if(!response.ok||!Array.isArray(result[which]))throw Error('Invalid scores');
+      render(result[which],b,entry?.name,result.best);
       if(entry){
         write('name',entry.name);
-        note.textContent='Rank #'+result.rank+' · '+format(result.best)+' on the leaderboard.'
+        note.textContent='Rank #'+result.rank+' · '+b.format(result.best)+' on the leaderboard.'
       }
     }catch{
       if(current!==version)return;
@@ -3641,35 +4445,41 @@ function makeLeaderboard(){
       else empty('Leaderboard unavailable. Reopen to try again.')
     }finally{
       clearTimeout(timer);
-      if(entry){saving=false;post.disabled=!best}
+      if(entry){b.saving=false;if(which===kind)post.disabled=!b.best}
     }
   }
-  function show(){
-    $('localBest').textContent=format(best);
-    list.focus?.({preventScroll:true});
-    if(saving)return;
-    post.disabled=!best;
-    note.textContent=best?'Post your best run under a nickname. No account needed.':'Land a spin or flip to post a score.';
-    return request()
+  function show(which='scores'){
+    kind=which;
+    const b=boards[kind],time=kind==='times';
+    $('scoreTitle').textContent=time?'Race times':'Leaderboard';
+    $('localBest').textContent=b.best?b.format(b.best):time?'No finish yet':points(0);
+    list.setAttribute('aria-label',time?'Fastest summit times':'Top trick scores');
+    $('raceIntro').hidden=!time;
+    $('shareScore').hidden=time&&!b.best;
+    post.textContent=time?'Post time':'Post score';
+    post.disabled=!b.best||!!b.saving;
+    note.textContent=b.best?'Post your best '+(time?'time':'run')+' under a nickname. No account needed.':'Land a spin or flip to post a score.';
+    if(!b.saving)return request();
+    note.textContent='Posting…'
   }
   $('shareScore').onsubmit=e=>{
     e.preventDefault();
-    if(saving||!best)return;
+    const b=boards[kind];
+    if(b.saving||!b.best)return;
     const name=input.value.normalize('NFC').trim().replace(/ +/g,' ');
     if(!/^[\p{L}\p{N} _-]{2,16}$/u.test(name)||!/[\p{L}\p{N}]/u.test(name)){
       note.textContent='Use 2–16 letters, numbers, spaces, dashes or underscores.';
       input.focus();return
     }
-    // A private per-browser update key, separate from the playtime identifier.
     if(!/^[0-9a-f]{32}$/.test(key)){
-      if(!window.crypto?.getRandomValues){note.textContent='Open riderevy.com to post your score.';return}
+      if(!window.crypto?.getRandomValues){note.textContent='Open riderevy.com to post your best.';return}
       key=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
       write('key',key)
     }
     input.value=name;
-    return request({name,points:best,key})
+    return request({name,[b.field]:b.best,key})
   };
-  return {record,show}
+  return {record,finish,show}
 }
 
 </script>
@@ -3719,6 +4529,7 @@ function makeLeaderboard(){
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+  flag:'<path d="M4 21V3m0 1c6-4 10 4 17 0v11c-7 4-11-4-17 0"/><path fill="currentColor" stroke="none" d="M4 4q3-1.8 5.6-.8v5.5Q7 7.7 4 9.5Zm5.6 4.7 5.7 1.5v5.5l-5.7-1.5Zm5.7 1.5V4.7Q18 6 21 4v5.5q-3 2-5.7.7Z"/>',
   trophy:'<path d="M6 3h12v5a6 6 0 0 1-12 0Zm0 2H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 14v4m-4 3h8m-7 0 3-3 3 3"/>',
   person:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-1a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v1z"/>',
   mute:'<path d="m11 4-6 5H2v6h3l6 5Z M16 9l6 6m0-6-6 6"/>',
@@ -3756,6 +4567,8 @@ function launch(){
  const weather=buildWeather(scene,M,sun,hemi,renderer);
  const p={x:0,y:0,z:0,speed:0,angle:0,carve:0,air:0,vy:0,tuck:0,brake:0};
  const A=makeAtlas(M,p,select),F=buildForest(scene,H,M.cover,M.clearance),L=buildLifts(scene,ROUTES.lifts,H);
+ const resort=RESORT.build(scene,H,L.obstacles),finishZone=FINISH.build(scene,M,L.obstacles);
+ const race=raceStart(A),timer=makeRunTimer();
  const actors=[makeRider(false),makeRider(true)],fx=effects(scene,M,A,p),sound=makeAudio(L.obstacles);
  scene.add(...actors);
  const scores=makeLeaderboard(),action=makeFreestyle(p,F,L,fx,notify,sound,scores.record);
@@ -3769,7 +4582,7 @@ function launch(){
  sizes.forEach((id,i)=>$(id).onclick=()=>{setRider(i);previewGear()});setRider(0);
  let mode='home',board=0,start=A.stoke,modal='',returnTo='',ride=-1,traveled=0,nearLift=-1;
  let course,along=0,gameTime=0,frame=0,tipUntil=0,cam=0,camAngle=0,camPitch=0,camYaw=0,overrideTime=0,stick=0,drag=null,dragBoost=false;
- let lapStart=0,topSpeed=0,autoDrive=true;
+ let topSpeed=0,autoDrive=true,edgeTip=0;
  // Measure visible downhill play, independent of frame rate and simulation steps.
  let rideStarted=false,rideTick=null,playMs=0;
  function report(name,seconds){
@@ -3793,7 +4606,7 @@ function launch(){
  }
  window.addEventListener('pagehide',()=>trackRide(true));
  window.addEventListener('offline',()=>trackRide(true));
- window.addEventListener('visibilitychange',()=>trackRide());
+ window.addEventListener('visibilitychange',()=>{last=0;trackRide()});
  function toggleDrive(){
    autoDrive=!autoDrive;overrideTime=0;
    $('pauseDrive').setAttribute('aria-checked',String(autoDrive));
@@ -3821,7 +4634,7 @@ function launch(){
  if(!document.fullscreenEnabled)$('full').hidden=true;
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('full').hidden=true}};
  function clearKeys(){activeKeys.clear();stick=0;drag=null;dragBoost=false;document.querySelectorAll('.down').forEach(b=>b.classList.remove('down'))}
- function open(id='',back=''){
+ function open(id='',back='',ranking='scores'){
    if(modal==='outfit'||id==='outfit'){
      const changing=id==='outfit';
      $(changing?'riderSlot':'homeRider').append($('riderSize'));
@@ -3831,12 +4644,14 @@ function launch(){
    if(modal&&!id)last=0;
    clearKeys();weather.expand(false);document.activeElement?.blur();modal=id;returnTo=back;
    trackRide();
+   $('overlay').classList.toggle('finished',id==='finish');
    $('overlay').hidden=!id;$('top').hidden=!!id;
    $('hud').inert=$('home').inert=!!id;
    for(let el of $('overlay').children)el.hidden=id!==el.id;
-   if(id==='leaderboard')scores.show();
+   if(id==='leaderboard')scores.show(ranking);
    if(id==='atlas')A.open(start);
-   if(id==='outfit')previewGear()
+   if(id==='outfit')previewGear();
+   else if(id==='finish')render(0)
  }
  for(const dlg of document.querySelectorAll('.dialog')){
    const close=document.createElement('button');close.className='close round';close.setAttribute('aria-label','Close');close.innerHTML=icon('close');
@@ -3845,6 +4660,8 @@ function launch(){
  $('overlay').onclick=e=>{if(e.target===$('overlay'))open(returnTo)};
  $('pause').onclick=()=>open('menu');$('resume').onclick=()=>open();
  $('points').onclick=$('finishScores').onclick=()=>open('leaderboard',modal);
+ $('race').onclick=$('finishTimes').onclick=()=>open('leaderboard',modal,'times');
+ $('startRace').onclick=()=>begin(race);
  $('controls').onclick=()=>open('help');$('how').onclick=()=>open('help','menu');$('about').onclick=()=>open('info');
  for(const id of ['map','spawn','badge','mini','openMap'])$(id).onclick=()=>open('atlas',modal);
  function notify(msg,t=3){$('tip').textContent=msg;tipUntil=gameTime+t}
@@ -3871,7 +4688,9 @@ function launch(){
    $(mode==='home'?'homeWeather':'weather').append($('weatherOptions'));
    $('top').classList.toggle('riding',mode!=='home');$('switchRider').hidden=mode==='home';
    $('home').hidden=mode!=='home';$('hud').hidden=$('pause').hidden=mode==='home';$('progress').hidden=mode!=='lift';
-   $('points').hidden=$('pauseDrive').hidden=mode!=='ski';
+   $('results').hidden=$('pauseDrive').hidden=mode!=='ski';
+   $('race').classList.toggle('timed',timer.racing);
+   $('raceLabel').textContent=timer.racing?'0:00.0':'Race';
    $('velocity').hidden=mode!=='ski';$('touch').hidden=mode!=='ski';$('lap').hidden=true;$('tip').hidden=$('prompt').hidden=true;
  }
  function locate(s){
@@ -3883,7 +4702,10 @@ function launch(){
    frame=0;hud()
  }
  function begin(s=start){
-   open();mode='ski';start=s;locate(s);p.speed=4.8;lapStart=gameTime;topSpeed=0;
+   open();mode='ski';start=s;timer.reset(s,H(s.x,s.z));locate(s);p.speed=4.8;topSpeed=0;edgeTip=0;
+   if(s.r?.visit){p.speed=3.2;notify(s.info,3);return}
+   if(s.name==='Finish straight'){notify('Practice · Cross the checkered line at 500 m',4);return}
+   if(timer.racing){notify(touch?'Race to 500 m · Drag up to tuck':'Race to 500 m · Hold W to tuck',4);return}
    notify(touch?'Hold to turn · Drag up to tuck':'A / D  carve   ·   S  brake   ·   Space  jump   ·   Z  spin   ·   X / V  flip',5)
  }
  function home(){open();mode='home';start=A.stoke;cam=0;locate(start)}
@@ -3909,9 +4731,10 @@ function launch(){
    if(r.type==='gondola'&&ROUTES.lifts[ride+1]?.type==='gondola'){
      boardLift(ride+1);return;
    }
-   if(/stoke/i.test(r.name)&&!/gondola|revelation/i.test(r.name))drop=A.stoke;
+   if(r.type==='carpet')drop=A.learners.find(q=>q.r.carpet===r.name);
+   else if(/stoke/i.test(r.name)&&!/gondola|revelation/i.test(r.name))drop=A.stoke;
    else{
-     const candidates=ROUTES.runs.filter(q=>q.length>110&&hypot(q.points[0][0]-x,q.points[0][1]-z)<115);
+     const candidates=ROUTES.runs.filter(q=>!q.learn&&q.length>110&&hypot(q.points[0][0]-x,q.points[0][1]-z)<115);
      const score=q=>hypot(q.points[0][0]-x,q.points[0][1]-z)+(q.difficulty==='green'?0:25);
      let q=candidates.sort((a,b)=>score(a)-score(b))[0];
      if(q)drop=A.start(q,q.name||'Connector',min(28,q.length*.23));
@@ -3975,20 +4798,37 @@ function launch(){
  }};
  canvas.onpointerup=canvas.onpointercancel=()=>{stick=0;drag=null;dragBoost=false};
  const pressed=(a,b)=>activeKeys.has(a)||activeKeys.has(b);
- function ski(dt){
+ function finishRun(result){
+   const {ms,travel,eligible}=result;
+   const best=eligible&&scores.finish(ms);
+   $('finishLabel').textContent=best?'500 m · Personal best':eligible?'Summit · 500 m finish':'500 m finish';
+   $('finalTime').textContent=raceClock(ms);
+   $('summary').textContent=(travel/1000).toFixed(2)+' km · '+round(topSpeed*3.6)+' km/h top speed · '+action.score+' pts'+
+     (eligible?'':' · Start at Stoke Summit to rank.');
+   $('finishTimes').textContent=best?'Post your time':'Race times';
+   course=null;p.speed=0;
+   $('raceLabel').textContent='Race';$('race').classList.remove('timed');$('lap').hidden=true;
+   open('finish')
+ }
+ function ski(dt,clockStep=dt){
    action.tick(dt);
    const turn=action.falling?0:clamp(+pressed('KeyD','ArrowRight')-(+pressed('KeyA','ArrowLeft'))+stick,-1,1);
    const boost=+!!(pressed('KeyW','ArrowUp')||dragBoost),braking=+pressed('KeyS','ArrowDown');
    if(abs(turn)>.06){overrideTime=2.25}else overrideTime=max(0,overrideTime-dt);
    if(course){
      const n=A.near(p.x,p.z,[course]);along=n.d;
-     if(course.tour&&along>course.length-4&&n.dist<21){
-       let elapsed=round(gameTime-lapStart),clock=Math.floor(elapsed/60)+' min '+elapsed%60+' sec';
-       $('summary').textContent=((course.length-start.d)/1000).toFixed(1)+' km along the trail in '+clock+'. Your top speed was '+round(topSpeed*3.6)+' km/h. Tricks earned '+action.score+' points.';
-       course=null;p.speed=0;open('finish');return
+     // Preserve the green route across junctions shared with faster trails.
+     if(course===A.spike.upper&&along>=A.spike.turn-3&&along<A.spike.turn+3&&n.dist<13){
+       course=A.spike.mid;along=A.near(p.x,p.z,[course]).d
+     }else if(course===A.spike.mid&&along>course.length-2.4&&n.dist<13){
+       course=A.spike.low;along=0
      }
-     if(n.dist>29||along>course.length-2.4){
-       const next=A.near(p.x,p.z,ROUTES.runs.filter(q=>q!==course&&q.length>25&&hypot(p.x-q.points.at(-1)[0],p.z-q.points.at(-1)[1])>10));
+     const local=course.visit||course.learn;
+     if(local&&autoDrive&&!boost&&!overrideTime&&n.dist<2&&along>course.length-.4&&!p.air){
+       p.speed=p.carve=p.tuck=0;p.brake=1;return
+     }
+     if(n.dist>29||along>course.length-2.4&&(!local||!autoDrive||boost||overrideTime||n.dist>5)){
+       const next=A.near(p.x,p.z,ROUTES.runs.filter(q=>q!==course&&!q.learn&&q.length>25&&hypot(p.x-q.points.at(-1)[0],p.z-q.points.at(-1)[1])>10));
        if(next&&next.dist<20){course=next.r;along=next.d}
        else course=null
      }
@@ -4021,33 +4861,55 @@ function launch(){
        accel=max(accel,(cruise*(1-.19*weather.depth)-p.speed)*.75);
        if(abs(correction)>.5)accel-=max(0,p.speed-8)*.95
      }
+     if(follow&&(course.learn||course.visit)&&!boost&&!braking){
+       const goal=min(course.visit?3.2:5.7,max(0,course.length-along)*.92);
+       accel=(goal-p.speed)*4
+     }
      if(p.speed<3&&boost&&!braking)accel=max(2,accel);
      p.speed=clamp(p.speed+dt*accel,0,34)
    }
    topSpeed=max(topSpeed,p.speed);
    // p.speed is measured along the slope. Project that length into map space.
    const dist=p.speed*dt/hypot(1,slope);
-   const x=p.x+fx*dist,z=p.z+fz*dist;
-   if(x< -2690||x>3020||z< -3390||z>1490){
-     const n=A.near(p.x,p.z);begin(A.start(n.r,n.r.name||'Connector',max(0,n.d-35)));notify('Back on the mountain');return
+   const fromX=p.x,fromZ=p.z,h=H(p.x,p.z);
+   // Carry the current clock through a boundary recovery. Steer back in
+   // without teleporting a racer or starting a different descent.
+   const x=clamp(p.x+fx*dist,-2690,3020),z=clamp(p.z+fz*dist,-3390,1490);
+   if(x===3020||x===-2690||z===-3390||z===1490){
+     p.angle=atan2(-2400-p.x,p.z-136);course=null;overrideTime=1.3;
+     if(gameTime>=edgeTip){notify('Trail boundary · Follow the valley to 500 m');edgeTip=gameTime+5}
    }
    if(action.contact(p.x,p.z,x-p.x,z-p.z,turn))overrideTime=action.falling?1.43:.67;
    p.air+=p.vy*dt;p.vy-=9.81*dt;
    if(p.air<=0){p.air=0;p.vy=0;action.finish()}
-   p.y=H(p.x,p.z)+p.air+.038;
+   const ground=H(p.x,p.z);
+   p.y=ground+p.air+.038;
+   const result=timer.move(clockStep,hypot(p.x-fromX,p.z-fromZ,ground-h),h,ground);
+   if(result)finishRun(result)
    
  }
  function updateHUD(){
    if(mode==='home')return;
    if(mode==='ski'){
-     $('lap').hidden=!course?.tour;
-     if(course?.tour){$('left').textContent=((course.length-along)/1000).toFixed(1)+' km to the village';$('runbar').value=along/course.length}
+     if(timer.racing)$('raceLabel').textContent=raceClock(timer.elapsed).slice(0,-2);
+     $('lap').hidden=!course?.tour&&!timer.racing;
+     if(timer.racing){
+       const left=max(0,H(p.x,p.z)-FINISH.alt);
+       $('left').textContent=Math.ceil(left).toLocaleString('en-US')+' m to descend';
+       $('runbar').value=clamp(1-left/(H(race.x,race.z)-FINISH.alt))
+     }
+     if(course?.tour&&!timer.racing){
+       const goal=course.dist[course.dist.length-2];
+       $('left').textContent=(max(0,goal-along)/1000).toFixed(1)+' km to the finish';$('runbar').value=clamp(along/goal)
+     }
      let n=A.near(p.x,p.z),r=course||(n.dist<15?n.r:null);
+     if(r?.legs)r=r.legs.filter(l=>l.at<=along).at(-1).trail;
      const nearby=A.boarding.map(q=>({...q,d:hypot(q.x-p.x,q.z-p.z)})).sort((a,b)=>a.d-b.d)[0];
      nearLift=nearby&&nearby.d<62?nearby.index:-1;
-     if(course?.tour&&along>course.length-65)nearLift=-1;
+     if(course?.carpet)nearLift=(course.learn||course.visit)&&along>course.length-18?A.boarding.find(q=>q.name===course.carpet).index:-1;
+     if(timer.racing||course===A.spike.low&&along>course.length-230||course?.tour&&along>course.length-160)nearLift=-1;
      $('prompt').hidden=nearLift<0;
-     if(nearLift>=0)$('prompt').textContent=(touch?'':'E  ·  ')+'Ride '+nearby.name;
+     if(nearLift>=0)$('prompt').textContent=(touch?'':'E  ·  ')+'Ride '+ROUTES.lifts[nearLift].name;
      $('loc').textContent=r?r.name||'Connector':M.cover(p.x,p.z)>.4?'Glades':'Open terrain';
      $('rating').className='dot '+(r?.difficulty||'wild');
      $('alt').textContent=round(p.y).toLocaleString('en-US')+' m';
@@ -4059,8 +4921,8 @@ function launch(){
  const direction=new V(),normal=new V(),right=new V(),matrix=new T.Matrix4(),eye=new V(),aim=new V();
  function render(dt){
    const {x,y,z,angle:a}=p,menu=mode==='home',lifting=mode==='lift',portrait=camera.aspect<=.8;
-   M.update(x,z);F.update(x,z);L.update(gameTime,x,z);
-   const first=!menu&&cam===1&&!action.active&&!action.falling;
+   M.update(x,z);F.update(x,z);L.update(gameTime,x,z);resort(x,z);finishZone(x,z);
+   const finishing=modal==='finish',first=!menu&&!finishing&&cam===1&&!action.active&&!action.falling;
    actors.forEach((r,i)=>{r.visible=i===board&&!first&&(!lifting||ROUTES.lifts[ride].type==='carpet')});
    const avatar=actors[board];
    const hx=(H(x+1,z)-H(x-1,z))*.5,hz=(H(x,z+1)-H(x,z-1))*.5;
@@ -4071,10 +4933,15 @@ function launch(){
    avatar.preview=menu;action.pose(avatar,gameTime);
    if(!drag)camYaw=damp(camYaw,0,dt*3);
    let fov=61;
-   if(lifting){
-     const belt=ROUTES.lifts[ride].type==='carpet',q=a+camYaw;
-     let back=first?-1.6:belt?5:9,side=first?0:belt?1.5:4.7;
-     eye.set(x-back*sin(q)+side*cos(q),y+(first?(belt?1.55:-2.34):belt?2.35:1.5),z+back*cos(q)+side*sin(q));
+   if(finishing){
+     // Leave the checkered line and the rider visible alongside the result.
+     const d=portrait?max(24,14/camera.aspect):19;
+     eye.set(x+d,y+5.4,z+3.5);aim.set(x,y+(portrait?1.0:2.8),z);
+     fov=portrait?68:54
+   }else if(lifting){
+     const belt=ROUTES.lifts[ride].type==='carpet',tunnel=belt&&ROUTES.lifts[ride].name==='Cupcake',q=a+(tunnel?clamp(camYaw,-.16,.16):camYaw);
+     let back=first?-1.6:tunnel?3.4:belt?5:9,side=first?0:tunnel?.18:belt?1.5:4.7;
+     eye.set(x-back*sin(q)+side*cos(q),y+(first?(belt?1.55:-2.34):tunnel?1.98:belt?2.35:1.5),z+back*cos(q)+side*sin(q));
      let look=first?19:4;aim.set(x+sin(q)*look,y+(first?3:belt?1.33:-1.2),z-cos(q)*look);
    }else if(menu){
      const q=a+camYaw-.115+.043*sin(gameTime*.22),back=(portrait?4.15:3.74)*(.47+.53*size)*(size<.6&&!portrait?.81:1);
@@ -4096,6 +4963,7 @@ function launch(){
    }
    camera.position.copy(eye);camera.fov=fov;camera.clearViewOffset();
    if(menu&&!portrait)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*.125,-innerHeight*.023,innerWidth,innerHeight);
+   else if(finishing)camera.setViewOffset(innerWidth,innerHeight,portrait?0:-innerWidth*.217,portrait?innerHeight*.21:0,innerWidth,innerHeight);
    else camera.updateProjectionMatrix();
    camera.lookAt(aim);if(!menu&&!lifting)camera.rotateZ(-p.carve*(first?.075:.027)+action.shake*.073*sin(gameTime*49));
    M.sky.position.copy(eye);
@@ -4107,12 +4975,14 @@ function launch(){
  function step(now){
    // Split slow frames into short simulation steps. Bound only long stalls.
    const real=last?(now-last)/1000:1/60,dt=clamp(real,0,.25);last=now;
-   if(!modal){
+   if(!modal&&!document.hidden){
      gameTime+=dt;
      if(mode==='ski'){
        trackRide();
        let sub=Math.max(1,Math.ceil(dt*60-1e-6));
-       for(let j=0;j<sub&&!modal;j++)ski(dt/sub);
+       // Use actual active frame duration even on slower devices. Pauses
+       // and background tabs stop the clock, braking and crashes do not.
+       for(let j=0;j<sub&&!modal;j++)ski(dt/sub,max(0,real)/sub);
        const speed=String(round(p.speed*3.6));
        if($('speed').textContent!==speed)$('speed').textContent=speed
      }else if(mode==='lift')stepLift(dt);
