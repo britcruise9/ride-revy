@@ -6473,19 +6473,47 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
   const {abs,min,max,hypot,atan2,PI}=Math;
   const clamp=x=>min(1,max(0,x)),ease=x=>x*x*(3-2*x);
   const obstacles=[...lifts.obstacles,...fx.obstacles];
-  let trick=null,knock=0,sway=0,fall=0,cooldown=0,score=0,callout=0,slide=0,contacts=0;
+  // Keep the rider's total between drops, lift rides and reloads. Trick state still resets.
+  const scoreKey='rideRevy.score';
+  function parseScore(value){
+    if(value==null||value==='')return null;
+    const text=String(value);
+    if(!/^\d+$/.test(text))return null;
+    const n=+text;
+    return Number.isSafeInteger(n)?n:null
+  }
+  function cookieScore(){
+    try{
+      const hit=document.cookie.match(/(?:^|; )rideRevy\.score=([^;]*)/);
+      return hit?decodeURIComponent(hit[1]):null
+    }catch{return null}
+  }
+  function saveScore(n){
+    const value=String(n);
+    try{localStorage.setItem(scoreKey,value)}catch{}
+    try{document.cookie=scoreKey+'='+value+';path=/;max-age=34560000;samesite=lax'+(location.protocol==='https:'?';secure':'')}catch{}
+  }
+  function loadScore(){
+    let local=null,cookie=null;
+    try{local=parseScore(localStorage.getItem(scoreKey))}catch{}
+    cookie=parseScore(cookieScore());
+    const n=max(local??0,cookie??0);
+    if(n)saveScore(n);
+    return n
+  }
+  let trick=null,knock=0,sway=0,fall=0,cooldown=0,score=loadScore(),callout=0,slide=0,contacts=0;
   let scale=1,board=false;
   const skiGrabs={mute:'Mute',indy:'Safety',melon:'Japan',stalefish:'Philippine',nose:'Tip',tail:'Tail'};
   const boardGrabs={mute:'Mute',indy:'Indy',melon:'Melon',stalefish:'Stalefish',nose:'Nose',tail:'Tail'};
   const grabValue={mute:360,indy:300,melon:300,stalefish:480,nose:360,tail:360};
   const text=$('stunt');
   function label(name,amount=0){
-    if(amount){score+=amount;onScore(score,amount)}
+    if(amount){score+=amount;saveScore(score);onScore(score,amount)}
     text.textContent=name+(amount?'  +'+amount:'');text.hidden=false;callout=1.55;
   }
   function reset(){
-    trick=null;fall=knock=sway=slide=cooldown=callout=contacts=score=0;
-    text.hidden=true;onScore(0);
+    trick=null;fall=knock=sway=slide=cooldown=callout=contacts=0;
+    text.hidden=true;onScore(score);
   }
   function tick(dt){
     cooldown=max(0,cooldown-dt);callout-=dt;
