@@ -2,10 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>First Tracks · Revelstoke</title>
-<meta name="description" content="An independent 3D ski and snowboard game on Mount Mackenzie. Ride the lifts, choose your line and turn up the powder.">
-<meta property="og:title" content="First Tracks · Ride Revelstoke">
-<meta property="og:description" content="Ski or snowboard Mount Mackenzie in your browser. Pick a lift, a trail and your weather.">
+<title>Ride Revy | Revelstoke Ski &amp; Snowboard Game</title>
+<meta name="description" content="Play a free 3D ski and snowboard game on Revelstoke’s Mount Mackenzie. Explore the trail map, race Snow Rodeo and check today’s upper mountain forecast.">
+<link rel="canonical" href="https://riderevy.com/">
+<link rel="icon" href="revy.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1e30">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:site_name" content="Ride Revy">
+<meta property="og:locale" content="en_CA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ride Revy · How fast can you ski Revelstoke?">
+<meta property="og:description" content="Race from the Stoke Chair to the 500 m finish, lap the park or cruise The Last Spike. Play free in your browser.">
+<meta property="og:url" content="https://riderevy.com/">
+<meta property="og:image" content="https://riderevy.com/ride-revy.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1734">
+<meta property="og:image:height" content="907">
+<meta property="og:image:alt" content="Ride Revy poster with a skier carving through powder above the Columbia Valley">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://riderevy.com/ride-revy.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://riderevy.com/#website","url":"https://riderevy.com/","name":"Ride Revy","inLanguage":"en-CA"},
+ {"@type":"VideoGame","@id":"https://riderevy.com/#game","name":"Ride Revy","alternateName":"First Tracks","url":"https://riderevy.com/","image":"https://riderevy.com/ride-revy.jpg","description":"An independent 3D ski and snowboard game based on the trails of Mount Mackenzie in Revelstoke, British Columbia.","author":{"@type":"Person","name":"Brit Cruise","url":"https://www.britcruise.com/"},"genre":["Sports","Skiing","Snowboarding"],"gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"inLanguage":"en-CA","isPartOf":{"@id":"https://riderevy.com/#website"}}
+]}
+</script>
 <style>
 :root{--red:#ff4e24;--deep:#0d1e30;--safe-x:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--safe-bottom:env(safe-area-inset-bottom,0px);
  --bar-top:max(clamp(16px,3vw,40px),env(safe-area-inset-top,0px) + 4px);
@@ -540,16 +561,202 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
  #nearbyActions{max-width:37vw;bottom:max(5px,var(--safe-bottom))}
 }
 </style>
+<style>
+/* Hide only chrome. Keep the live clock, race exit, lift prompts and trick feedback. */
+#top.riding #pause{order:1}
+#showHUD{position:absolute;right:53px;top:0;height:44px;border-radius:22px;gap:6px;padding:0 13px;
+ background:#0b233bcc;color:#fff;font-size:13px;white-space:nowrap;font-weight:700;border:1px solid #ffffff52}
+#showHUD svg{width:19px;height:19px}
+#showHUD:hover,#showHUD:focus-visible{background:#132d47}
+#top.riding #pause{transition:opacity .18s}
+#top.quiet{pointer-events:none}
+#top.quiet #pause,#top.quiet #showHUD{pointer-events:auto}
+#top.quiet #pause:not(:hover,:focus-visible){opacity:.8}
+#top.riding>:not(#pause,#showHUD),#hud :is(#lineControls,#readout,#mini),#touch button{
+ transition:opacity .14s,background .15s,transform .15s}
+#top.quiet>:not(#pause,#showHUD),#hud.quiet :is(#readout,#mini,#lineControls:not(:has(#race.timed))){
+ opacity:0;transition-duration:.48s;pointer-events:none}
+#top.quiet>:not(#pause,#showHUD) *,#hud.quiet :is(#readout,#mini,#lineControls:not(:has(#race.timed))) *{pointer-events:none}
+/* Touch controls stay usable at the same coordinates, even with the HUD tucked away. */
+#hud.quiet #touch:not(:has(.down,#grabs:not([hidden]),:focus-visible)) button{opacity:.52;transition-duration:.44s}
+@media(max-width:780px){
+ #showHUD{height:38px;right:44px;font-size:12px;padding:0 10px}
+ #showHUD::after{content:"";position:absolute;inset:-3px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ #top.riding>*,#hud :is(#lineControls,#readout,#mini),#touch button{transition:none!important}
+}
+</style>
+<style>
+#home .brand,h1,#links{text-shadow:0 2px 12px #102c4999}
+#home h1 span:last-child{margin-left:0}
+#home h1{margin-left:.05em}
+#mountainNow{position:absolute;top:calc(var(--bar-top) + 59px);right:var(--pad);background:#0a2138e0;
+ width:253px;border-radius:13px;pointer-events:auto;overflow:hidden;font-variant-numeric:tabular-nums}
+#mountainNow a{color:#fff;text-decoration:none}
+#mountainNow a:focus-visible{outline:2px solid #ffc588;outline-offset:-3px}
+#trailGuide{display:block;padding:15px 17px 13px}
+#trailGuide:hover{background:#ffffff12}
+#trailGuide .outsideTitle{font-size:11px;font-weight:800;color:#bed7ef;letter-spacing:.09em;text-transform:uppercase}
+#currentForecast{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:2px;margin:8px 0 12px}
+#outsideTemp{grid-row:1/3;font:italic 900 37px/1 var(--bold)}
+#outsideSky{font-size:15px;font-weight:750}
+#outsideWind,#outsideSnow{color:#d9e8f9;font-size:13px}
+#outsideSnow{grid-column:1/-1;margin-top:6px}
+.wxLink,#wxFallback{display:block;font-size:14px;font-weight:700}
+.wxLink{color:#ffb896;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.wxLink span{font-size:18px;line-height:1}
+#wxFallback{margin:9px 0 13px}
+.wxMeta{display:flex;gap:6px;justify-content:space-between;align-items:center;font-size:11px;color:#bed7ef;border-top:1px solid #ffffff29;padding:0 17px}
+#mountainNow .wxMeta a{padding:9px 0;text-decoration:underline;text-underline-offset:2px;color:inherit}
+
+#home #shareGame svg,#shareFinish svg{width:17px;height:17px}
+#finishActions{display:flex;gap:6px;margin-top:8px;align-items:center}
+#finishActions button{flex:1;width:auto;font-size:14px;font-weight:bold;margin:0;padding:11px 3px;gap:5px;border-radius:7px}
+#finishActions #shareFinish{color:#ffd1bc}
+
+@media(min-width:761px) and (min-height:571px) and (min-aspect-ratio:4/5){
+ #home #launch{left:var(--pad)}
+ #home h1{font-size:clamp(78px,min(13vw,15vh),175px)}
+}
+@media(max-width:930px){
+ #links{gap:10px}#links button{font-size:13px;gap:5px}
+ #links #about>span span{display:none}
+ #about>span::first-letter{text-transform:uppercase}
+}
+@media(max-width:760px),(max-height:570px),(max-aspect-ratio:4/5){
+ #home .brand{display:none}
+ #mountainNow{width:auto;max-width:calc(100vw - var(--pad)*2 - 55px);left:var(--pad);right:auto;top:var(--bar-top);background:#0c233cd9;border-radius:9px}
+ #mountainNow .wxLong{display:none}
+ #trailGuide{display:flex;align-items:center;gap:6px;padding:6px 10px 4px}
+ #trailGuide .outsideTitle{font-size:10px;letter-spacing:.06em}
+ #currentForecast{display:flex;margin:0;gap:6px}
+ #outsideTemp{font:750 14px/1.25 'Avenir Next',Arial,sans-serif}
+ #outsideSky,#wxFallback{font-size:12px;margin:0}
+ .wxLink{font-size:12px;gap:4px}
+ .wxLink span{font-size:15px}
+ .wxMeta{border:0;justify-content:flex-start;padding:0 10px;font-size:10px;gap:5px}
+ #mountainNow .wxMeta a{padding:0 0 4px}
+ .wxMeta time{padding-bottom:4px}
+ #mountainNow.ready .wxMeta time:after{content:' ·'}
+ #home h1{margin-left:2vw}
+}
+@media(max-width:680px){
+ #links{gap:3px}
+ #links button{font-size:12px;padding-inline:2px}
+ #byline{font-size:11px}
+}
+@media(max-width:560px),(max-aspect-ratio:4/5){
+ #trailGuide{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;padding:6px 10px}
+ #trailGuide .outsideTitle{grid-column:1;grid-row:1;font-size:10px}
+ .wxLink{grid-row:2;grid-column:1/-1;font-size:12px;justify-content:start}
+ #currentForecast,#wxFallback{justify-self:end;margin:0}
+ #mountainNow{width:min(331px,calc(100vw - var(--pad)*2 - 47px))}
+ .wxMeta{position:absolute;right:10px;bottom:7px;padding:0;font-size:10px;pointer-events:none}
+ #mountainNow .wxMeta a,.wxMeta time{pointer-events:auto;padding:0}
+ #home #launch{top:max(12%,var(--bar-top) + 63px)}
+ #links{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;bottom:max(3px,var(--safe-bottom));gap:0}
+ #byline{grid-column:1/-1;margin:0;font-size:12px}
+ #byline a{height:36px}
+ #launch{bottom:max(83px,var(--safe-bottom) + 79px)}
+ #links button{padding-inline:2px;font-size:clamp(11px,3.15vw,14px)}
+ #links button svg{display:none}
+}
+@media(max-width:380px) and (orientation:portrait){
+ #trailGuide .wxLink span{display:none}
+ #trailGuide .wxLink{font-size:11px}
+ #mountainNow .wxMeta time{display:none}
+}
+@media(max-width:366px){
+ #outsideSky{display:none}
+ #trailGuide{gap:2px}
+ .wxMeta{font-size:9px;gap:2px}
+ #wxFallback{font-size:10px}
+ #home #launch h1 span{display:inline;margin:0}
+ #home #launch h1{font-size:13vw}
+}
+@media(orientation:landscape) and (max-height:570px){
+ #home #mountainNow{top:var(--bar-top);left:auto;right:calc(var(--pad) + 49px);max-width:calc(100vw - 2 * var(--pad) - 226px)}
+ #home #outsideSky{display:none}
+ #home #launch{top:48%;transform:translateY(-50%);bottom:auto}
+ #home #launch h1{margin-left:6px}
+ #home #launch h1 span{display:inline}
+ #home #launch h1 span:last-child{margin-left:0}
+ #home #links button{font-size:12px}
+ #home #links{bottom:max(3px,var(--safe-bottom))}
+ #finishActions button{padding:7px 2px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:570px) and (min-width:781px){
+ #home #mountainNow{right:calc(var(--pad) + 111px)}
+}
+@media(orientation:landscape) and (max-height:570px) and (max-width:650px){
+ #home #mountainNow .outsideTitle{font-size:9px;letter-spacing:.01em}
+ #home #mountainNow .wxLink{font-size:11px}
+ #home #wxFallback{font-size:10px}
+}
+</style>
+<style>
+/* Keep the weather readout separate from the game weather selector. */
+#trailGuide .outsideTitle{font-size:10px;letter-spacing:.055em}
+#mountainNow{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+#mountainNow #outsideTemp{letter-spacing:.01em}
+#home #links #shareGame{font-variant-numeric:tabular-nums}
+#home #links #shareGame span{white-space:nowrap}
+#hud.quiet #lap,#hud.quiet #lineControls:has(#race.timed) #badge,#hud.quiet #lineControls:has(#race.timed) #points{display:none}
+#hud.quiet #lineControls:has(#race.timed){max-width:calc(100vw - 2 * var(--pad) - 157px)}
+#top.quiet #showHUD{animation:revealHUD .2s .33s both;z-index:1}
+@keyframes revealHUD{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#top.quiet #showHUD{animation:none}}
+@media(max-width:390px){
+ #hud.quiet #lineControls:has(#race.timed) #results{gap:4px}
+ #hud.quiet #lineControls:has(#race.timed) #race,#hud.quiet #freeRide{font-size:12px;gap:3px;padding-inline:7px}
+ #hud.quiet #lineControls:has(#race.timed) svg{display:none}
+}
+@media(max-width:363px){
+ #top.quiet #showHUD{width:38px;overflow:hidden;padding:0;font-size:0;gap:0}
+}
+@media(max-width:560px),(max-aspect-ratio:4/5){
+ #mountainNow #currentForecast,#mountainNow #wxFallback{grid-column:2;grid-row:1}
+ #mountainNow #outsideSky{white-space:nowrap}
+ #mountainNow #wxFallback{font-size:10px}
+ #mountainNow #trailGuide{row-gap:4px;padding-block:7px}
+}
+@media(max-width:400px){
+ #mountainNow #trailGuide{gap:4px}
+ #mountainNow #outsideSky{font-size:11px}
+ #mountainNow .wxMeta{font-size:9px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #home #mountainNow #trailGuide{display:grid;grid-template-columns:auto auto;padding-block:6px;gap:5px 10px}
+ #mountainNow #currentForecast,#mountainNow #wxFallback{grid-column:2;grid-row:1;justify-self:end}
+ #home #mountainNow .wxMeta{position:static;display:flex;justify-content:space-between;padding:0 10px 6px}
+ #home #mountainNow .wxMeta a,#home #mountainNow .wxMeta time{padding-bottom:0}
+ #home #mountainNow .wxMeta time:after{content:''}
+ #home #mountainNow .wxLink{grid-row:2;grid-column:1/-1}
+}
+@media(min-width:561px) and (max-width:760px) and (min-height:571px) and (min-aspect-ratio:4/5){
+ #home #launch{top:54%}
+ #home h1{font-size:10vw}
+}
+@media(max-width:560px) and (min-aspect-ratio:4/5) and (orientation:portrait){
+ #home #launch{bottom:82px;transform:none}
+ #home #launch h1{font-size:12vw;white-space:nowrap}
+ #home #launch h1 span{display:inline}
+}
+</style>
 </head>
 <body>
 <canvas id="game" aria-label="3D Revelstoke mountain"></canvas>
-<div id="load"><div><h2 style="margin:0 0 9px">First Tracks</h2>Loading Mount Mackenzie<div class="loading"></div></div></div>
+<noscript><style>#load,#game,#top,#home{display:none}body{overflow:auto;touch-action:auto;padding:10vh 8vw;line-height:1.6}</style><h2>Ride Revy</h2><p>Turn on JavaScript and WebGL to ski or snowboard Mount Mackenzie in a free 3D game. Visit the <a href="revelstoke-trails.html">Revelstoke mountain trails and conditions guide</a> for official lift, snow and grooming reports.</p></noscript>
+<div id="load"><div><h2 style="margin:0 0 9px">Ride Revy</h2>Loading Mount Mackenzie<div class="loading"></div></div></div>
 <div id="top">
+<button type="button" id="showHUD" aria-keyshortcuts="B" aria-controls="hud" title="Show HUD (B)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Show HUD</button>
+
 <div id="weather">
-<button type="button" class="round" id="weatherButton" aria-controls="weatherOptions" aria-expanded="false" aria-label="Weather"><span id="weatherGlyph"></span><span id="weatherName"></span></button>
-<div class="glass" id="weatherOptions" role="group" aria-label="Weather">
+<button type="button" class="round" id="weatherButton" aria-controls="weatherOptions" aria-expanded="false" aria-label="Game weather"><span id="weatherGlyph"></span><span id="weatherName"></span></button>
+<div class="glass" id="weatherOptions" role="group" aria-label="Game weather">
   <div id="weatherLabels"><button id="sunny" type="button" title="Sunny (1)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3m11.4 11.4L20 20M4 20l2.3-2.3M17.7 6.3L20 4"/></svg><span class="wxLabel">Sunny</span></button><button id="foggy" type="button" title="Fog (2)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a3.2 3.2 0 0 1 3.2-5.3A5.5 5.5 0 0 1 17.5 7a3 3 0 0 1 2.6 4M2 14h17M6 18h16M3 22h12"/></svg><span class="wxLabel">Fog</span></button><button id="powder" type="button" title="Powder (3)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22m-9.5-16L21.5 17m0-10L2.5 17M8.7 3.5 12 6.7l3.3-3.2M8.7 20.5l3.3-3.2 3.3 3.2M3 11l4.3-1.6L6.6 5m10.8 14-.7-4.4L21 13M3 13l4.3 1.6-.7 4.4M17.4 5l-.7 4.4L21 11"/></svg><span class="wxLabel">Powder</span></button><button id="mega" type="button" title="Mega Powder (4)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a3.5 3.5 0 1 1 1.8-6.5A5.6 5.6 0 0 1 17.5 6a3 3 0 1 1 1 6H5ZM6 15l-2 3m8-3-2 3m8-3-2 3M7 21l-.5.7M13 21l-.5.7M19 21l-.5.7"/></svg><span class="wxLabel">Mega Powder</span></button></div>
-  <div class="wxLine"><i style="--x:0%"></i><i style="--x:33.333%"></i><i style="--x:66.667%"></i><i style="--x:100%"></i><input type="range" id="conditions" aria-label="Weather" min="0" max="3" step="1" value="0" aria-valuetext="Sunny"></div>
+  <div class="wxLine"><i style="--x:0%"></i><i style="--x:33.333%"></i><i style="--x:66.667%"></i><i style="--x:100%"></i><input type="range" id="conditions" aria-label="Game weather" min="0" max="3" step="1" value="0" aria-valuetext="Sunny"></div>
 </div>
 </div>
 <button id="switchRider" class="round" data-icon="person" aria-label="Change rider" title="Change rider (G)" hidden><span id="riderName">Adult</span></button>
@@ -560,8 +767,17 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <main id="home" class="screen">
 <div class="shade"></div>
 <div class="brand"><svg viewBox="0 0 65 38" fill="white"><path d="M0 35 22 5 29 15 25 21 22 16 9 35ZM19 35 40 1 64 35 55 35 40 14 34 24 39 22 48 35 41 35 35 29 31 35Z"/></svg>Revelstoke, BC</div>
+<aside id="mountainNow" class="glass" aria-label="Mount Mackenzie weather">
+  <a id="trailGuide" href="revelstoke-trails.html" title="Revelstoke mountain trails, forecast and snow report">
+   <span class="outsideTitle">Stoke <span class="wxLong">Chair </span>forecast <span class="wxLong">· 2,225&nbsp;m</span></span>
+   <span id="wxFallback">Checking weather…</span>
+   <span id="currentForecast" hidden><b id="outsideTemp"></b><span id="outsideSky"></span><span class="wxLong" id="outsideWind"></span><span class="wxLong" id="outsideSnow"></span></span>
+   <span class="wxLink">Trails &amp; conditions <span aria-hidden="true">→</span></span>
+  </a>
+  <div class="wxMeta"><time id="outsideTime"></time> <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></div>
+</aside>
 <div id="launch">
-<h1><span>First</span> <span>Tracks</span></h1>
+<h1><span>Ride</span> <span>Revy</span></h1>
 <div id="selection">
 <div id="homeWeather"></div>
 <div id="homeRider"><div id="riderSize" role="group" aria-label="Rider size"><button class="active" id="adult" aria-pressed="true">Adult</button><button id="youth" aria-pressed="false">Youth</button><button id="child" aria-pressed="false">Child</button><button id="baby" aria-pressed="false">Baby</button></div></div>
@@ -570,6 +786,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <button id="spawn" data-icon="pin" title="Change starting point"><b id="startName">Stoke Summit</b> <span class="elevation" id="startAlt"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button>
 </div></div>
 <nav id="links"><button id="map" data-icon="map">Mountain map</button><button id="controls" data-icon="keys">Controls</button><button id="about" data-icon="info" aria-label="About the terrain"><span><span>About the </span>terrain</span></button>
+<button type="button" id="shareGame" data-icon="share" title="Share Ride Revy"><span aria-live="polite">Share</span></button>
 <div id="byline">
  <a href="https://www.britcruise.com/" target="_blank" rel="noopener noreferrer" title="Visit Brit Cruise’s website">Made by <b>Brit Cruise</b></a>
  <a href="mailto:britjcruise@gmail.com" aria-label="Email Brit Cruise" title="Email Brit Cruise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg></a>
@@ -609,7 +826,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
  <p id="summary"></p>
  <button class="start" id="finishTimes" data-icon="flag">Race times</button>
  <div id="finishLinks"><button class="glass" data-icon="trophy" id="finishScores">Tricks</button><button class="glass" id="rideBack">Ride the gondola</button></div>
- <button id="again">Another run</button>
+ <div id="finishActions"><button id="again">Another run</button><button id="shareFinish" data-icon="share"><span aria-live="polite">Share run</span></button></div>
 </section>
 <section class="dialog" id="leaderboard" role="dialog" aria-modal="true" aria-labelledby="scoreTitle" hidden>
  <header><h2 id="scoreTitle">Leaderboard</h2><p>Personal best · <b id="localBest">0 pts</b></p>
@@ -630,6 +847,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <h3>Riding</h3>
 <dl>
 <div><dt>Carve</dt><dd><span class="keyHint"><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></span><span class="touchHint">Hold arrows or drag</span></dd></div>
+<div id="pushHint"><dt id="pushVerb">Pole push</dt><dd><span class="keyHint">Click snow or <kbd>P</kbd></span><span class="touchHint">Tap the snow</span></dd></div>
 <div><dt>Tuck or push</dt><dd><span class="keyHint"><kbd>W</kbd> <kbd>↑</kbd></span><span class="touchHint">Drag up</span></dd></div>
 <div><dt>Brake</dt><dd><span class="keyHint"><kbd>S</kbd> <kbd>↓</kbd></span><span class="touchHint">Hold Brake</span></dd></div>
 <div><dt>Jump</dt><dd><span class="keyHint"><kbd>Space</kbd></span><span class="touchHint">Tap Jump</span></dd></div>
@@ -639,6 +857,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <dl>
 <div><dt>Board or skip lift</dt><dd><span class="keyHint"><kbd>E</kbd></span><span class="touchHint">Ride / Skip ride</span></dd></div>
 <div><dt>Enter Outpost</dt><dd><span class="keyHint"><kbd>F</kbd></span><span class="touchHint">Tap at the door</span></dd></div>
+<div><dt>Show HUD</dt><dd><span class="keyHint"><kbd>B</kbd> or hover at edge</span><span class="touchHint">Tap Show HUD</span></dd></div>
 <div><dt>Auto Drive</dt><dd><span class="keyHint"><kbd>T</kbd></span><span class="touchHint">Pause → Auto Drive</span></dd></div>
 <div><dt>Weather</dt><dd><span class="keyHint"><kbd>1</kbd> – <kbd>4</kbd></span><span class="touchHint">Weather icon</span></dd></div>
 <div><dt>Rider and gear</dt><dd><span class="keyHint"><kbd>G</kbd></span><span class="touchHint">Rider icon</span></dd></div>
@@ -672,6 +891,9 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 </div></section>
 <section class="dialog" id="info" hidden><h2>The terrain</h2>
 <p>Explore Mount Mackenzie in British Columbia. This independent game uses mapped winter trails and a scaled mountain landscape.</p>
+<p>Ride Revy is a free, independent ski and snowboard game on Mount Mackenzie in Revelstoke, British Columbia. Explore The Last Spike, race Snow Rodeo or take SWF into Revy Park.</p>
+<p>The Stoke Chair forecast is a model estimate for 2,225 m. Snowfall is the full day’s forecast. The weather selector only changes the game. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> data under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Values rounded and weather codes translated.</p>
+<p><a href="revelstoke-trails.html">Revelstoke mountain trails, weather and conditions</a></p>
 <p id="dataText"></p><p id="sourceStatus"></p>
 <p id="dataRefs"></p>
 <p>For play only. This map doesn’t show hazards, closures, current conditions or safe routes. See the <a href="https://www.revelstokemountainresort.com/discover/about/trail-maps/" target="_blank" rel="noopener">resort maps</a> for official information.</p>
@@ -687,6 +909,202 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 </div>
 <script>
 window.addEventListener('error',e=>{const el=document.getElementById('load');el.hidden=false;el.innerText='Could not start the game. '+(e.message||'Check that all game files are present.')+' '+(e.lineno||'')});
+</script>
+<script>
+// Open-Meteo model forecast (CC BY 4.0), separate from the in-game snow simulation.
+// The Last Spike trailhead in data/pistes.json, at the resort's 2,225 m Stoke Chair.
+// https://open-meteo.com/en/docs  https://www.revelstokemountainresort.com/mountain/mountain-stats/
+function watchMountainWeather(show){
+ 'use strict';
+ const url='https://api.open-meteo.com/v1/forecast?latitude=50.9629&longitude=-118.1021&elevation=2225'+
+   '&current=temperature_2m,wind_speed_10m,weather_code&daily=snowfall_sum&timezone=America%2FVancouver&forecast_days=1&timeformat=unixtime';
+ const names={
+   0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',
+   51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',
+   61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',
+   71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',
+   80:'Rain showers',81:'Rain showers',82:'Heavy showers',85:'Snow showers',86:'Heavy flurries',
+   95:'Thunderstorm',96:'Storm with hail',97:'Heavy storm',99:'Storm with hail'
+ };
+ const key='revy.stokeForecast.v1',minute=60000,day=86400000;
+ const between=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
+ function read(data,now){
+   const c=data?.current,u=data?.current_units;
+   if(!c||data.elevation!==2225||data.timezone!=='America/Vancouver'||
+      ![-25200,-28800].includes(data.utc_offset_seconds)||!Number.isInteger(c.time)||
+      u?.time!=='unixtime'||u.temperature_2m!=='°C'||u.wind_speed_10m!=='km/h'||
+      !between(c.temperature_2m,-75,55)||!between(c.wind_speed_10m,0,400)||
+      !Number.isInteger(c.weather_code)||!names[c.weather_code])return null;
+   // Use the source's Pacific offset even on phones set to a different time zone.
+   const stamp=c.time*1000,offset=data.utc_offset_seconds*1000;
+   const midnight=Math.floor((now+offset)/day)*day-offset;
+   if(stamp<midnight||stamp>now+2*minute||now-stamp>=45*minute)return null;
+   const local=new Date(stamp+offset),h=local.getUTCHours(),snow=data.daily?.snowfall_sum?.[0];
+   const snowOK=data.daily?.time?.[0]===midnight/1000&&data.daily_units?.snowfall_sum==='cm'&&between(snow,0,500);
+   return {
+     tempC:Math.round(c.temperature_2m)||0,windKmh:Math.round(c.wind_speed_10m),
+     snowCm:snowOK?Math.round(snow*10)/10:null,description:names[c.weather_code],code:c.weather_code,
+     time:(h%12||12)+':'+String(local.getUTCMinutes()).padStart(2,'0')+(h<12?' AM':' PM'),
+     iso:new Date(stamp).toISOString(),elevation:data.elevation,
+     expires:Math.min(stamp+45*minute,midnight+day)
+   }
+ }
+ if(typeof document==='undefined'||!document.addEventListener||typeof fetch!=='function'||typeof AbortController!=='function'){
+   show(null);return ()=>{}
+ }
+ let forecast=null,timer,pending,stopped=false,next=0;
+ try{
+   forecast=read(JSON.parse(sessionStorage.getItem(key)),Date.now());
+   if(forecast)next=Date.parse(forecast.iso)+15*minute
+ }catch{} // Private windows may block storage.
+ async function refresh(){
+   clearTimeout(timer);
+   if(stopped||document.hidden||pending)return;
+   const now=Date.now();
+   if(forecast&&now>=forecast.expires){forecast=null;next=0;show(null)}
+   if(now>=next){
+     const request=pending=new AbortController(),timeout=setTimeout(()=>request.abort(),10000);
+     try{
+       const response=await fetch(url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+         signal:request.signal,cache:'no-store'});
+       if(response.ok){
+         const data=await response.json(),value=read(data,Date.now());
+         if(value&&!request.signal.aborted){
+           forecast=value;
+           try{sessionStorage.setItem(key,JSON.stringify(data))}catch{}
+         }
+       }
+     }catch{}finally{clearTimeout(timeout);pending=null}
+     if(stopped)return;
+     next=Date.now()+15*minute;
+     if(forecast&&Date.now()>=forecast.expires)forecast=null
+   }
+   if(document.hidden)return;
+   show(forecast);
+   timer=setTimeout(refresh,Math.max(1,Math.min(next,forecast?.expires??Infinity)-Date.now()))
+ }
+ document.addEventListener('visibilitychange',refresh);
+ refresh();
+ return ()=>{
+   stopped=true;clearTimeout(timer);pending?.abort();
+   document.removeEventListener('visibilitychange',refresh)
+ }
+}
+
+</script>
+<script>
+// Only the forecast panel uses real weather. The game slider is always the rider's choice.
+function showMountainReport(forecast){
+ const get=id=>document.getElementById(id);
+ const root=get('mountainNow');
+ root.classList.toggle('ready',!!forecast);
+ get('currentForecast').hidden=!forecast;
+ get('wxFallback').hidden=!!forecast;
+ if(!forecast){
+   get('wxFallback').textContent='Forecast unavailable';
+   return
+ }
+ get('outsideTemp').textContent=forecast.tempC+'°C';
+ get('outsideSky').textContent=forecast.description;
+ get('outsideWind').textContent=forecast.windKmh+' km/h wind';
+ const snow=get('outsideSnow');
+ snow.hidden=forecast.snowCm===null;
+ snow.textContent=snow.hidden?'':forecast.snowCm+' cm snow today';
+ const time=get('outsideTime');
+ time.dateTime=forecast.iso;
+ time.textContent=forecast.time+' PT'
+}
+if(typeof document!=='undefined'&&document.addEventListener)watchMountainWeather(showMountainReport);
+
+</script>
+<script>
+// Public links can only select a mapped game start. Wait for Drop in before moving.
+function sharedStart(hash,atlas,race){
+ const name=String(hash).replace(/^#run=/,'');
+ if(!hash?.startsWith('#run='))return null;
+ switch(name){
+   case 'race':return race;
+   case 'last-spike':return atlas.summitTour;
+   case 'critical-path':return atlas.stoke;
+   case 'ripper':return atlas.places.find(q=>q.name==='Ripper Summit');
+   case 'park':return atlas.parks[0];
+   case 'rails':return atlas.parks[1];
+   case 'gnome':return atlas.parks[2];
+   case 'little-bit':return atlas.learners.find(q=>q.r.carpet==='Little Bit');
+   default:return null
+ }
+}
+async function shareRide(button,text,hash=''){
+ const url='https://riderevy.com/'+hash;
+ const status=button.querySelector('span');
+ const label=button.id==='shareGame'?'Share':'Share run';
+ if(navigator.share){
+   try{await navigator.share({title:'Ride Revy',text,url});return}
+   catch(err){if(err.name==='AbortError')return}
+ }
+ try{
+   await navigator.clipboard.writeText(url);
+   status.textContent='Link copied';
+   setTimeout(()=>{status.textContent=label},2100)
+ }catch{
+   window.prompt('Copy this Ride Revy link',url)
+ }
+}
+
+</script>
+<script>
+// Event-driven so the HUD does no work on ordinary animation frames.
+function setupImmersion(){
+  const hud=$('hud'),bar=$('top'),show=$('showHUD');
+  let active=false,quiet=false,idle;
+  function setQuiet(on){
+    quiet=on;
+    hud.classList.toggle('quiet',on);
+    bar.classList.toggle('quiet',on);
+    show.hidden=!on
+  }
+  function fade(){
+    // Never dismiss an open chooser, a held button or keyboard navigation.
+    if(bar.querySelector('[aria-expanded="true"],:active,:focus-visible')||
+       hud.querySelector('button:focus-visible,#lineControls :active,#mini:active,#rideControls:active')){
+      idle=setTimeout(fade,750);return
+    }
+    setQuiet(true)
+  }
+  function reveal(){
+    if(quiet)setQuiet(false);
+    clearTimeout(idle);
+    idle=setTimeout(fade,4000)
+  }
+  show.onclick=()=>{if(active)reveal()};
+  window.addEventListener('keydown',e=>{
+    if(!active)return;
+    if(e.code==='Tab'){reveal();return}
+    if(e.code!=='KeyB'||e.repeat||e.metaKey||e.altKey||e.ctrlKey||e.target.tagName==='INPUT')return;
+    if(quiet)reveal();
+    else{clearTimeout(idle);fade()}
+  });
+  window.addEventListener('focusin',e=>{
+    if(active&&e.target!==show&&e.target.matches(':focus-visible'))reveal()
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!active)return;
+    if(e.pointerType==='touch'||e.buttons||e.target.closest('#showHUD,#pause'))return;
+    const dx=Math.min(e.clientX,innerWidth-e.clientX),dy=Math.min(e.clientY,innerHeight-e.clientY);
+    if(dx<Math.min(86,innerWidth*.08)||dy<Math.min(92,innerHeight*.12)||e.target.closest('#top,#lineControls,#mini,#rideControls'))reveal()
+  });
+  window.addEventListener('pointerdown',e=>{
+    if(!active)return;
+    if(!quiet&&e.target.closest('#top,#lineControls,#mini,#rideControls'))reveal()
+  });
+  return (mode,modal)=>{
+    clearTimeout(idle);
+    active=mode!=='home'&&!modal;
+    setQuiet(false);
+    if(active)reveal()
+  }
+}
+
 </script>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -4101,6 +4519,9 @@ function makeMountain(scene) {
   const red=0xe32a11, orange=0xff4117, sun=0xff6220, shadow=0xa91c12;
   const white=0xf8fcff, ice=0xc0d6e2, teal=0x11c3c7, lime=0xd8ff46;
   const sign=[-1,1];
+  function smooth(t){
+    t=clamp(t);return t*t*(3-2*t)
+  }
 
   // Shared, mipmapped swatches. A fine ripstop check resolves only at close range.
   let ripstop,mirror;
@@ -4648,10 +5069,10 @@ function makeMountain(scene) {
     cub.grab=grabRig(board,true,suitBody,head,null,decks,
       limbs.map(l=>({boot:l.shoe,calf:l.shin,thigh:l.thigh})),
       limbs.map(l=>({hand:l.mitten,upper:l.upper,lower:l.lower})));
-    cub.pose=function(turn,tuck,air,time,brake,speed,fall,trick,preview){
+    cub.pose=function(turn,tuck,air,time,brake,speed,fall,trick,preview,stride){
       cub.rotation.y=preview?Math.PI-.38+.06*sin(time*1.82):0;
       const down=abs(fall),side=fall<0?-1:1,fold=trick*(1-down),go=clamp(speed/12);
-      const sway=(.04+.025*go)*sin(time*(preview?2.5:4.7))*(1-down)*(1-air);
+      const sway=(.04+.025*go)*sin(time*(preview?2.5:4.7))*(1-down)*(1-air)+.068*stride;
       const crouch=.112*tuck+.07*brake+.094*air+.043*fold;
       const h=.602+.013*cos(time*5.1)-crouch-.05*abs(turn);
       suitBody.position.set(.184*turn+sway,h,.047+crouch*.34);
@@ -4671,6 +5092,10 @@ function makeMountain(scene) {
           const wedge=.19+.087*brake-.102*go-.05*air;
           deck.position.set(s*(.224+.051*brake),.01+.036*abs(turn)+.06*air+.14*fold,.057*s*(air-turn));
           deck.rotation.set(.16*air,s*wedge-.07*turn,-.36*turn-.55*fall,'YXZ');
+          // The toddler shuffles on alternate skis without poles.
+          const step=Math.max(0,-s*stride);
+          deck.position.x+=s*.057*step;deck.position.y+=.031*step;
+          deck.position.z-=s*.114*stride;deck.rotation.y-=s*.21*step
         }
         l.shoe.position.set(0,0,board?s*.217:0).applyQuaternion(deck.quaternion).add(deck.position);
         l.shoe.quaternion.copy(deck.quaternion);
@@ -4682,6 +5107,7 @@ function makeMountain(scene) {
         bone(l.shin,ankle,knee,.211);bone(l.thigh,knee,hip,.248);
         shoulder.set(s*.248,.338,0).applyQuaternion(suitBody.quaternion).add(suitBody.position);
         wrist.set(s*(.574+.072*air),.24+.09*sin(4.1*time+s)+.104*air,-.197-.086*tuck);
+        wrist.z+=s*.136*stride;
         if(preview&&s===-1)wrist.set(-.533-.092*sin(time*6.3),.565+.057*cos(time*6.3),-.122);
         wrist.applyQuaternion(suitBody.quaternion).add(suitBody.position);
         wrist.lerp(v.copy(knee).add(hint.set(s*.146,.033,-.056)),fold);
@@ -4697,6 +5123,7 @@ function makeMountain(scene) {
 
   window.makeRider=function(board=false) {
     const root=new T.Group();
+    root.pushPhase=-1;
     root.name=board?'Snowboarder':'Skier';
     Object.assign(root.userData,gear());
     const torso=jacket(root), head=helmet(root);
@@ -4714,7 +5141,9 @@ function makeMountain(scene) {
     const viewLimbs=[adultLimbs,cub.viewLimbs];
     root.eyeView=on=>{
       for(const mesh of inner)mesh.layers.set(on?1:0);
+      for(const deck of root.decks)deck.layers.set(0);
       for(const rig of viewLimbs)for(const l of rig){
+        l.thigh.layers.set(0);l.calf.layers.set(0);(l.boot||l.shoe).layers.set(0);
         l.upper.layers.set(0);l.lower.layers.set(0);l.hand.layers.set(0);l.pole?.layers.set(0)
       }
     };
@@ -4722,6 +5151,22 @@ function makeMountain(scene) {
     // foreshortening puts elbows near the frame edges and knees below.
     const anchor=V(),centre=V(),local=new T.Quaternion(),hinge=V();
     root.viewLimbs=(camera,id)=>{
+      if(!id){
+        // Only the forward stroke enters the goggles. The rest of the rider
+        // stays hidden so the feet don't flash in and out with each push.
+        for(const deck of root.decks)deck.layers.set(1);
+        for(const l of viewLimbs[+cub.visible]){
+          l.thigh.layers.set(1);l.calf.layers.set(1);l.upper.layers.set(1);
+          (l.boot||l.shoe).layers.set(1);
+          if(l.pole&&camera.aspect<1){
+            const reach=clamp((-l.hand.position.z-.25)/.34);
+            const dx=l.hand.position.x*(1-camera.aspect)*reach;
+            l.hand.position.x-=dx;l.pole.position.x-=dx;
+            bone(l.lower,l.hand.position,l.upper.position,.294)
+          }
+        }
+        return
+      }
       local.copy(root.quaternion).invert();
       centre.subVectors(camera.position,root.position).applyQuaternion(local).divideScalar(root.scale.x);
       local.multiply(camera.quaternion);
@@ -4789,8 +5234,10 @@ function makeMountain(scene) {
     // The same path in reverse puts weight on the planted hand during recovery.
     root.pose=function(turn=0,tuck=0,air=0,time=0,brake=0,speed=0,fall=0,trick=0) {
       turn=clamp(turn,-1,1); tuck=clamp(tuck); air=clamp(air); brake=clamp(brake);
+      const phase=board||root.preview?0:clamp(root.pushPhase);
+      const stroke=smooth(phase/.18)*smooth((1-phase)/.31)*(1-air)*(1-clamp(Math.abs(fall)+trick));
       if(cub.visible){
-        cub.pose(turn,tuck,air,time,brake,speed,fall,trick,root.preview);
+        cub.pose(turn,tuck,air,time,brake,speed,fall,trick,root.preview,stroke*Math.sin(phase*2*Math.PI));
         return root;
       }
       const down=clamp(Math.abs(fall)), side=fall<0?-1:1;
@@ -4798,7 +5245,11 @@ function makeMountain(scene) {
       const fold=clamp(trick)*(1-brace);
       air*=1-brace;turn*=(1-down)*(1-fold*.75);brake*=(1-brace)*(1-fold);
       const moving=clamp(speed/16), carve=turn*(.49+.51*moving), edge=Math.abs(carve);
-      const crouch=(tuck*(1-.73*brake))*(1-air*.52);
+      // Rise and reach, plant beside the boots, drive through the handles,
+      // then lift the baskets clear as the hands swing forward.
+      const drive=smooth((phase-.25)/.43);
+      const planted=smooth((phase-.18)/.1)*smooth((.74-phase)/.095);
+      const crouch=(tuck*(1-.73*brake))*(1-air*.52)*(1-stroke)+stroke*(.06+.78*drive);
       const idle=.005*Math.sin(time*2.3);
       const flex=moving*(.011*Math.sin(9*time)+.006*Math.sin(17*time))*(1-air);
       const rise=(board?.891:.944)-.102*edge-.155*crouch-.125*air-.071*brake+idle+flex;
@@ -4806,6 +5257,7 @@ function makeMountain(scene) {
       const lean=carve*(.293-.095*air)+(board?-.064:0);
       const yaw=(board?-1.16:0)-.105*turn;
       pelvis.position.set(lean,rise,back);
+      pelvis.position.z-=stroke*.075*(1-drive);
       pelvis.rotation.set(-.11,yaw,-carve*.104,'YXZ');
       torso.position.copy(pelvis.position);
       torso.rotation.set(-.264-.52*crouch-.202*air+.124*brake+idle,
@@ -4878,6 +5330,8 @@ function makeMountain(scene) {
           wrist.set(lean+s*(.412-.232*crouch+.223*air+.127*brake+.086*edge),
               rise+.04+.127*crouch+.191*air-.13*s*carve+.063*brake+swing,
               back-.395-.191*crouch+.131*air+.08*brake+.084*s*carve+swing);
+          if(stroke)wrist.lerp(spill.set(lean+s*(.31+.091*drive),
+            1.274-.199*planted-.276*drive,-.64+.82*drive+.036*s*carve),stroke);
         }
         if(fold){
           // Gather the arms toward the knees as the legs draw up.
@@ -4903,8 +5357,10 @@ function makeMountain(scene) {
         arm.hand.position.copy(wrist);
         if(board) arm.hand.quaternion.copy(arm.lower.quaternion);
         else {
-          const dy=clamp(wrist.y-(.064+.19*crouch+.151*air+.047*s*carve),.34*(1-brace),1.09);
-          const dx=s*(.261-.071*crouch+.084*air+.413*down)+.076*carve;
+          const carry=.064+.19*crouch+.151*air+.047*s*carve;
+          const clearance=carry*(1-stroke)+stroke*(.16-.182*planted);
+          const dy=clamp(wrist.y-clearance,.34*(1-brace),1.09+.018*stroke);
+          const dx=(s*(.261-.071*crouch+.084*air+.413*down)+.076*carve)*(1-stroke)+s*(.208-.091*drive)*stroke;
           const dz=Math.sqrt(Math.max(.026,1.134*1.134-dx*dx-dy*dy));
           tip.set(-dx,dy,-dz).normalize();
           arm.pole.position.copy(wrist);
@@ -5453,6 +5909,15 @@ function makeAudio(obstacles=[]){
    if(tone)src.start(t);else src.start(t,random()*(src.buffer.duration-decay-.05));
    src.stop(t+decay+.01)
  }
+ function plant(skate){
+   if(!enabled||quiet)return;
+   if(!skate)for(const side of [-1,1]){
+     const delay=side<0?0:.018;
+     strike(2350-snow*800,.22-.095*snow,.11,side*.46,delay,'grit');
+     strike(474,.044,.10,side*.46,delay,'tone')
+   }
+   strike(950-420*snow,.27,.32+.11*snow,0,.024)
+ }
  function serve(){
    if(!enabled||quiet)return;
    // Short clapper transient, then the counter bell's three ringing modes.
@@ -5607,7 +6072,7 @@ function makeAudio(obstacles=[]){
    // Mobile browsers may interrupt the context on lock or app switching.
    for(const name of ['pointerdown','touchend','keydown'])document.addEventListener(name,resume,{passive:true})
  }
- return {toggle,update,hit,serve}
+ return {toggle,update,hit,serve,plant}
 }
 
 </script>
@@ -6421,6 +6886,7 @@ function makeLeaderboard(){
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+  share:'<path d="M12 15V2M7 7l5-5 5 5M5 10H3v11h18V10h-2"/>',
   park:'<path d="M2 20h20M2 18q7-1 11-8l3 8M8 8l4-4h6m-2-2 3 2-3 3M20 11v6m-2-6h4"/>',
   flag:'<path d="M4 21V3m0 1c6-4 10 4 17 0v11c-7 4-11-4-17 0"/><path fill="currentColor" stroke="none" d="M4 4q3-1.8 5.6-.8v5.5Q7 7.7 4 9.5Zm5.6 4.7 5.7 1.5v5.5l-5.7-1.5Zm5.7 1.5V4.7Q18 6 21 4v5.5q-3 2-5.7.7Z"/>',
   trophy:'<path d="M6 3h12v5a6 6 0 0 1-12 0Zm0 2H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 14v4m-4 3h8m-7 0 3-3 3 3"/>',
@@ -6480,8 +6946,11 @@ function launch(){
    $('grabs').hidden=!on;$('showGrabs').setAttribute('aria-expanded',String(on))
  }
  $('showGrabs').onclick=()=>grabMenu($('grabs').hidden);
+ let stroke=-1;
  const sizes=['adult','youth','child','baby'];let size=1;
  function setRider(index){
+   stroke=-1;
+   $('pushVerb').textContent=index===3?'Skate push':'Pole push';
    for(const rider of actors)size=rider.setAge(index);
    action.setScale(size);fx.setScale(size);
    $('riderName').textContent=['Adult','Youth','Child','Baby'][index];
@@ -6542,6 +7011,7 @@ function launch(){
  if(!document.fullscreenEnabled)$('full').hidden=true;
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('full').hidden=true}};
  function clearKeys(){activeKeys.clear();stick=0;drag=null;dragBoost=false;document.querySelectorAll('.down').forEach(b=>b.classList.remove('down'))}
+ const syncImmersion=setupImmersion();
  function open(id='',back='',ranking='scores'){
    if(modal==='outfit'||id==='outfit'){
      const changing=id==='outfit';
@@ -6567,7 +7037,8 @@ function launch(){
    if(id==='leaderboard')scores.show(ranking);
    if(id==='atlas')A.open(mode==='ski'&&course?.park?A.parks.find(q=>q.r===course):start);
    if(id==='outfit')previewGear();
-   else if(id==='finish')render(0)
+   else if(id==='finish')render(0);
+   syncImmersion(mode,modal)
  }
  for(const dlg of document.querySelectorAll('.dialog')){
    const close=document.createElement('button');close.className='close round';close.setAttribute('aria-label','Close');close.innerHTML=icon('close');
@@ -6596,6 +7067,8 @@ function launch(){
  $('camera').onclick=()=>{open();cameraSwitch()};
  function equip(v){
    if(board!==v)fx.setScale(size);
+   if(board!==v)stroke=-1;
+   $('pushHint').hidden=!!v;
    board=v;action.setBoard(v);
    $('grabTitle').textContent=v?'Snowboard grabs':'Ski grabs';
    for(const [key,id] of Object.entries(grabKeys))$('hint'+key).textContent=$('grab'+key).textContent=action.grabs[id];
@@ -6622,11 +7095,12 @@ function launch(){
    $('freeRide').hidden=mode!=='ski'||!timer.racing;
    $('race').classList.toggle('timed',timer.racing);
    $('raceLabel').textContent=timer.racing?'0:00.0':'Race';
+   syncImmersion(mode,modal);
    $('velocity').hidden=mode!=='ski';$('touch').hidden=mode!=='ski';$('lap').hidden=true;$('tip').hidden=$('prompt').hidden=$('enterOutpost').hidden=true;
  }
  function locate(s){
    const {x,z,angle}=s;
-   slides.reset();grabMenu(false);
+   stroke=-1;slides.reset();grabMenu(false);
    Object.assign(p,{rail:null,slide:0,railTurn:0,x,z,y:H(x,z)+.038,speed:0,angle,carve:0,tuck:0,brake:0,air:0,vy:0});
    camAngle=angle;camPitch=0;camYaw=0;overrideTime=0;action.reset();nearLift=-1;tipUntil=0;
    L.ride(-1);fx.reset();F.update(x,z);course=s.r;along=s.d||0;fx.guides(course,along);
@@ -6644,9 +7118,28 @@ function launch(){
    if(s.r?.visit){p.speed=3.2;notify(s.info,3);return}
    if(s.name==='Finish straight'){notify('Practice · Cross the checkered line at 500 m',4);return}
    if(timer.racing){notify(touch?'Race to 500 m · Drag up to tuck':'Race to 500 m · Hold W to tuck',4);return}
-   notify(touch?'Hold to turn · Drag up to tuck':'A / D  carve   ·   S  brake   ·   Space  jump   ·   Z  spin   ·   X / V  flip',5)
+   notify(touch?(board?'Hold to turn · Drag up to tuck':'Tap snow to push · Drag to steer'):(board?'A / D  carve   ·   S  brake   ·   Space  jump   ·   Z  spin   ·   X / V  flip':'Click snow or P to push · A / D carve · Space jump'),4)
  }
  function home(){open();mode='home';start=A.stoke;cam=0;locate(start)}
+ // A shared link previews the start on the home screen. It never auto-plays.
+ const incoming=()=>sharedStart(window.location?.hash,A,race);
+ function previewStart(){
+   if(mode!=='home'||modal)return;
+   start=incoming()||A.stoke;
+   locate(start);
+   if(start===race)$('startName').textContent='Race · Snow Rodeo';
+   if(start===A.summitTour)$('startName').textContent='The Last Spike'
+ }
+ window.addEventListener('hashchange',previewStart);
+ function shareStart(button,finished){
+   const slug=['race','last-spike','critical-path','ripper','park','rails','gnome','little-bit'].find(k=>sharedStart('#run='+k,A,race)===start);
+   const challenge=finished&&timer.eligible;
+   const text=challenge?'I made it down Revelstoke in '+$('finalTime').textContent+'. Can you beat my time?':
+     finished?'I scored '+action.score+' points on Ride Revy. Can you beat my run?':'Ski or snowboard Mount Mackenzie for free in Ride Revy.';
+   shareRide(button,text,slug?'#run='+slug:challenge?'#run=race':'')
+ }
+ $('shareGame').onclick=e=>shareStart(e.currentTarget,false);
+ $('shareFinish').onclick=e=>shareStart(e.currentTarget,true);
  function select(s){
    open();
    if(s.lift)boardLift(s.index);
@@ -6673,7 +7166,7 @@ function launch(){
  }
  function boardLift(i,fraction=null){
    if(i<0)return;
-   mode='lift';slides.reset();p.rail=null;p.slide=p.railTurn=0;action.reset();ride=i;steppingOn=fraction!==null;traveled=fraction??0;clearKeys();hud();fx.reset();fx.guides(null,0);tipUntil=0;
+   mode='lift';stroke=-1;slides.reset();p.rail=null;p.slide=p.railTurn=0;action.reset();ride=i;steppingOn=fraction!==null;traveled=fraction??0;clearKeys();hud();fx.reset();fx.guides(null,0);tipUntil=0;
    const r=ROUTES.lifts[i];$('liftName').textContent=r.name+(steppingOn?' · Magic carpet':' · Fast ride');
    $('loc').textContent=r.name;$('rating').className='dot lift';$('bar').value=0;
    p.angle=atan2(r.points.at(-1)[0]-r.points[0][0],r.points[0][1]-r.points.at(-1)[1]);camYaw=0;
@@ -6728,6 +7221,7 @@ function launch(){
    if(modal)return;
    if(/^Digit[1-4]$/.test(k)){weather.set(+k.slice(-1)-1);return}
    if(mode==='home'){if(k==='Enter'||k==='Space'||k==='ArrowUp'||k==='KeyW')begin();return}
+   if(k==='KeyP'){pushOff();return}
    if(k==='KeyC')cameraSwitch();
    if(k==='KeyR')begin();
    if(k==='KeyE'){interact();return}
@@ -6756,13 +7250,44 @@ function launch(){
    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('down');down(b.dataset.key)};
    b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{b.classList.remove('down');activeKeys.delete(b.dataset.key)}
  }
- canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(drag){
-   if(mode==='ski'){stick=clamp((e.clientX-drag[0])/85,-1,1);dragBoost=e.clientY<drag[1]-31}
-   else camYaw=clamp((e.clientX-drag[0])*.005,-1.6,1.6)
- }};
- canvas.onpointerup=canvas.onpointercancel=()=>{stick=0;drag=null;dragBoost=false};
+ // A tap and a steering drag are mutually exclusive, even if a drag returns to its origin.
+ canvas.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary||drag||modal)return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,moved:false};
+   canvas.setPointerCapture(e.pointerId)
+ };
+ canvas.onpointermove=e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(hypot(dx,dy)>9)drag.moved=true;
+   if(!drag.moved)return;
+   if(mode==='ski'){stick=clamp(dx/85,-1,1);dragBoost=dy< -31}
+   else camYaw=clamp(dx*.005,-1.6,1.6)
+ };
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const tap=e.type==='pointerup'&&!drag.moved&&e.timeStamp-drag.at<390&&hypot(e.clientX-drag.x,e.clientY-drag.y)<=9;
+   stick=0;drag=null;dragBoost=false;
+   if(tap)pushOff()
+ };
  const pressed=(a,b)=>activeKeys.has(a)||activeKeys.has(b);
+ const planted=()=>mode==='ski'&&!board&&!p.rail&&p.air<=.001&&!action.active&&!action.falling;
+ function pushOff(){
+   if(!modal&&stroke<0&&planted()&&!pressed('KeyS','ArrowDown'))stroke=0
+ }
+ // Integrate only the propulsive part of the stroke, matching the hand animation.
+ // The same push gives less speed at a fast tuck, in deep snow or while carving.
+ function drivePoles(dt,braking){
+   if(stroke<0)return 0;
+   if(braking||!planted()){stroke=-1;return 0}
+   const previous=stroke;
+   stroke+=dt/.78;
+   if(previous<.25&&stroke>=.25)sound.plant(size<.6);
+   const force=t=>{const u=clamp((t-.25)/.41);return u*u*(3-2*u)};
+   const amount=force(stroke)-force(previous);
+   if(stroke>=1)stroke=-1;
+   return amount*2.75*clamp(1-p.speed/32)*(1-.23*weather.depth)*(1-.25*abs(p.carve))
+ }
  function finishRun(result){
    const {ms,travel,eligible}=result;
    const best=eligible&&scores.finish(ms);
@@ -6771,7 +7296,7 @@ function launch(){
    $('summary').textContent=(travel/1000).toFixed(2)+' km · '+round(topSpeed*3.6)+' km/h top speed · '+action.score+' pts'+
      (eligible?'':' · Start at Stoke Summit to rank.');
    $('finishTimes').textContent=best?'Post your time':'Race times';
-   course=null;p.speed=0;
+   stroke=-1;course=null;p.speed=0;
    $('freeRide').hidden=true;$('raceLabel').textContent='Race';$('race').classList.remove('timed');$('lap').hidden=true;
    open('finish')
  }
@@ -6781,6 +7306,7 @@ function launch(){
    if(standOnBelt())return;
    const turn=action.falling?0:clamp(+pressed('KeyD','ArrowRight')-(+pressed('KeyA','ArrowLeft'))+stick,-1,1);
    const boost=+!!(pressed('KeyW','ArrowUp')||dragBoost),braking=+pressed('KeyS','ArrowDown');
+   const impulse=drivePoles(dt,braking),pushing=stroke>=0;
    if(abs(turn)>.06){overrideTime=2.25}else overrideTime=max(0,overrideTime-dt);
    // Critical Path and SWF start only 30 m apart. Respect a turn onto
    // SWF before the usual 29 m trail tolerance pulls the rider back.
@@ -6797,10 +7323,10 @@ function launch(){
        course=A.spike.low;along=0
      }
      const local=course.visit||course.learn;
-     if(local&&autoDrive&&!boost&&!overrideTime&&n.dist<2&&along>course.length-.4&&!p.air){
+     if(local&&autoDrive&&!boost&&!pushing&&!overrideTime&&n.dist<2&&along>course.length-.4&&!p.air){
        p.speed=p.carve=p.tuck=0;p.brake=1;return
      }
-     if(n.dist>29||along>course.length-2.4&&(!local||!autoDrive||boost||overrideTime||n.dist>5)){
+     if(n.dist>29||along>course.length-2.4&&(!local||!autoDrive||boost||pushing||overrideTime||n.dist>5)){
        const next=A.near(p.x,p.z,ROUTES.runs.filter(q=>q!==course&&!q.learn&&q.length>25&&hypot(p.x-q.points.at(-1)[0],p.z-q.points.at(-1)[1])>10));
        if(next&&next.dist<20){course=next.r;along=next.d}
        else course=null
@@ -6834,12 +7360,12 @@ function launch(){
        accel=max(accel,(cruise*(1-(course.park?.05:.19)*weather.depth)-p.speed)*.75);
        if(abs(correction)>.5)accel-=max(0,p.speed-8)*.95
      }
-     if(follow&&(course.learn||course.visit)&&!boost&&!braking){
+     if(follow&&(course.learn||course.visit)&&!boost&&!braking&&!pushing){
        const goal=min(course.visit?3.2:5.7,max(0,course.length-along)*.92);
        accel=(goal-p.speed)*4
      }
      if(p.speed<3&&boost&&!braking)accel=max(2,accel);
-     p.speed=clamp(p.speed+dt*accel,0,34)
+     p.speed=clamp(p.speed+dt*accel+impulse,0,34)
    }
    topSpeed=max(topSpeed,p.speed);
    // p.speed is measured along the slope. Project that length into map space.
@@ -6906,8 +7432,9 @@ function launch(){
    const {x,y,z,angle:a}=p,menu=mode==='home',lifting=mode==='lift',portrait=camera.aspect<=.8;
    M.update(x,z);F.update(x,z);L.update(gameTime,x,z);resort(x,z);finishZone(x,z);parkArt(x,z);slides.draw(dt);
    const finishing=modal==='finish',first=!menu&&!finishing&&cam===1&&!action.falling;
+   actors[0].pushPhase=!finishing&&planted()?stroke:-1;
    actors.forEach((r,i)=>{
-     r.visible=i===board&&(!first||!!action.grabbing)&&(!lifting||ROUTES.lifts[ride].type==='carpet');
+     r.visible=i===board&&(!first||!!action.grabbing||r.pushPhase>=0)&&(!lifting||ROUTES.lifts[ride].type==='carpet');
      if(i===board)r.eyeView(first)
    });
    const avatar=actors[board];
@@ -6991,7 +7518,7 @@ function launch(){
  $('dataText').textContent=(DEM.note||'')+' '+(CANOPY.note||'')+' Individual trees, piste widths, gates, buildings, lift equipment, park features and snow slides are simulated. Lift rides are accelerated.';
  $('dataRefs').innerHTML='Runs from <a href="https://openskidata.org/#license" target="_blank" rel="noopener">OpenSkiData / OpenSkiMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. '+(ROUTES.note||'')+" Additional data from Skimap.org, Who’s On First and © Mapterhorn."+(CANOPY.worldCover?' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">WorldCover license</a>.':'');
  window.addEventListener('resize',resize);resize();
- home();render(.016);$('load').hidden=true;requestAnimationFrame(step);
+ home();render(.016);if(incoming())previewStart();$('load').hidden=true;requestAnimationFrame(step);
  setTimeout(A.raster,300)
 }
 async function boot(){
