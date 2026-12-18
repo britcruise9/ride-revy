@@ -506,7 +506,6 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 @media(max-width:780px){#freeRide{height:38px;padding:0 10px;font-size:13px}}
 @media(min-width:581px) and (max-width:1060px), (min-width:520px) and (max-height:570px) and (orientation:landscape){
  #freeRide{position:absolute;left:calc(100% + 7px);top:0}
- #results:has(#freeRide:not([hidden])) #points{display:none}
  #lineControls:has(#freeRide:not([hidden])){max-width:calc(100vw - 2 * var(--pad) - 572px)}
 }
 @media(min-width:520px) and (max-width:880px){
@@ -562,7 +561,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 }
 </style>
 <style>
-/* Hide only chrome. Keep the live clock, race exit, lift prompts and trick feedback. */
+/* Hide only chrome. Keep the live score, clock, race exit, lift prompts and trick feedback. */
 #top.riding #pause{order:1}
 #showHUD{position:absolute;right:53px;top:0;height:44px;border-radius:22px;gap:6px;padding:0 13px;
  background:#0b233bcc;color:#fff;font-size:13px;white-space:nowrap;font-weight:700;border:1px solid #ffffff52}
@@ -574,9 +573,11 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #top.quiet #pause:not(:hover,:focus-visible){opacity:.8}
 #top.riding>:not(#pause,#showHUD),#hud :is(#lineControls,#readout,#mini),#touch button{
  transition:opacity .14s,background .15s,transform .15s}
-#top.quiet>:not(#pause,#showHUD),#hud.quiet :is(#readout,#mini,#lineControls:not(:has(#race.timed))){
+#top.quiet>:not(#pause,#showHUD),#hud.quiet :is(#readout,#mini){
  opacity:0;transition-duration:.48s;pointer-events:none}
-#top.quiet>:not(#pause,#showHUD) *,#hud.quiet :is(#readout,#mini,#lineControls:not(:has(#race.timed))) *{pointer-events:none}
+#top.quiet>:not(#pause,#showHUD) *,#hud.quiet :is(#readout,#mini) *{pointer-events:none}
+#hud.quiet #badge,#hud.quiet #race:not(.timed){display:none}
+#hud.quiet #points{opacity:1;pointer-events:auto}
 /* Touch controls stay usable at the same coordinates, even with the HUD tucked away. */
 #hud.quiet #touch:not(:has(.down,#grabs:not([hidden]),:focus-visible)) button{opacity:.52;transition-duration:.44s}
 @media(max-width:780px){
@@ -702,7 +703,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #mountainNow #outsideTemp{letter-spacing:.01em}
 #home #links #shareGame{font-variant-numeric:tabular-nums}
 #home #links #shareGame span{white-space:nowrap}
-#hud.quiet #lap,#hud.quiet #lineControls:has(#race.timed) #badge,#hud.quiet #lineControls:has(#race.timed) #points{display:none}
+#hud.quiet #lap{display:none}
 #hud.quiet #lineControls:has(#race.timed){max-width:calc(100vw - 2 * var(--pad) - 157px)}
 #top.quiet #showHUD{animation:revealHUD .2s .33s both;z-index:1}
 @keyframes revealHUD{from{opacity:0}to{opacity:1}}
@@ -7119,7 +7120,8 @@ function launch(){
    $(mode==='home'?'homeWeather':'weather').append($('weatherOptions'));
    $('top').classList.toggle('riding',mode!=='home');$('switchRider').hidden=mode==='home';
    $('home').hidden=mode!=='home';$('hud').hidden=$('pause').hidden=mode==='home';$('progress').hidden=mode!=='lift';
-   $('results').hidden=$('pauseDrive').hidden=mode!=='ski';
+   $('results').hidden=mode==='home';$('pauseDrive').hidden=mode!=='ski';
+   $('race').hidden=mode!=='ski';
    $('freeRide').hidden=mode!=='ski'||!timer.racing;
    $('race').classList.toggle('timed',timer.racing);
    $('raceLabel').textContent=timer.racing?'0:00.0':'Race';
