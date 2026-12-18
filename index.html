@@ -506,7 +506,6 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 @media(max-width:780px){#freeRide{height:38px;padding:0 10px;font-size:13px}}
 @media(min-width:581px) and (max-width:1060px), (min-width:520px) and (max-height:570px) and (orientation:landscape){
  #freeRide{position:absolute;left:calc(100% + 7px);top:0}
- #results:has(#freeRide:not([hidden])) #points{display:none}
  #lineControls:has(#freeRide:not([hidden])){max-width:calc(100vw - 2 * var(--pad) - 572px)}
 }
 @media(min-width:520px) and (max-width:880px){
@@ -562,7 +561,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 }
 </style>
 <style>
-/* Hide only chrome. Keep the live clock, race exit, lift prompts and trick feedback. */
+/* Hide only chrome. Keep the live score, clock, race exit, lift prompts and trick feedback. */
 #top.riding #pause{order:1}
 #showHUD{position:absolute;right:53px;top:0;height:44px;border-radius:22px;gap:6px;padding:0 13px;
  background:#0b233bcc;color:#fff;font-size:13px;white-space:nowrap;font-weight:700;border:1px solid #ffffff52}
@@ -574,9 +573,11 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #top.quiet #pause:not(:hover,:focus-visible){opacity:.8}
 #top.riding>:not(#pause,#showHUD),#hud :is(#lineControls,#readout,#mini),#touch button{
  transition:opacity .14s,background .15s,transform .15s}
-#top.quiet>:not(#pause,#showHUD),#hud.quiet :is(#readout,#mini,#lineControls:not(:has(#race.timed))){
+#top.quiet>:not(#pause,#showHUD),#hud.quiet :is(#readout,#mini){
  opacity:0;transition-duration:.48s;pointer-events:none}
-#top.quiet>:not(#pause,#showHUD) *,#hud.quiet :is(#readout,#mini,#lineControls:not(:has(#race.timed))) *{pointer-events:none}
+#top.quiet>:not(#pause,#showHUD) *,#hud.quiet :is(#readout,#mini) *{pointer-events:none}
+#hud.quiet #badge,#hud.quiet #race:not(.timed){display:none}
+#hud.quiet #points{opacity:1;pointer-events:auto}
 /* Touch controls stay usable at the same coordinates, even with the HUD tucked away. */
 #hud.quiet #touch:not(:has(.down,#grabs:not([hidden]),:focus-visible)) button{opacity:.52;transition-duration:.44s}
 @media(max-width:780px){
@@ -702,7 +703,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 #mountainNow #outsideTemp{letter-spacing:.01em}
 #home #links #shareGame{font-variant-numeric:tabular-nums}
 #home #links #shareGame span{white-space:nowrap}
-#hud.quiet #lap,#hud.quiet #lineControls:has(#race.timed) #badge,#hud.quiet #lineControls:has(#race.timed) #points{display:none}
+#hud.quiet #lap{display:none}
 #hud.quiet #lineControls:has(#race.timed){max-width:calc(100vw - 2 * var(--pad) - 157px)}
 #top.quiet #showHUD{animation:revealHUD .2s .33s both;z-index:1}
 @keyframes revealHUD{from{opacity:0}to{opacity:1}}
@@ -6473,19 +6474,47 @@ function makeFreestyle(p,forest,lifts,fx,notify,sound,onScore=()=>{}) {
   const {abs,min,max,hypot,atan2,PI}=Math;
   const clamp=x=>min(1,max(0,x)),ease=x=>x*x*(3-2*x);
   const obstacles=[...lifts.obstacles,...fx.obstacles];
-  let trick=null,knock=0,sway=0,fall=0,cooldown=0,score=0,callout=0,slide=0,contacts=0;
+  // Keep the rider's total between drops, lift rides and reloads. Trick state still resets.
+  const scoreKey='rideRevy.score';
+  function parseScore(value){
+    if(value==null||value==='')return null;
+    const text=String(value);
+    if(!/^\d+$/.test(text))return null;
+    const n=+text;
+    return Number.isSafeInteger(n)?n:null
+  }
+  function cookieScore(){
+    try{
+      const hit=document.cookie.match(/(?:^|; )rideRevy\.score=([^;]*)/);
+      return hit?decodeURIComponent(hit[1]):null
+    }catch{return null}
+  }
+  function saveScore(n){
+    const value=String(n);
+    try{localStorage.setItem(scoreKey,value)}catch{}
+    try{document.cookie=scoreKey+'='+value+';path=/;max-age=34560000;samesite=lax'+(location.protocol==='https:'?';secure':'')}catch{}
+  }
+  function loadScore(){
+    let local=null,cookie=null;
+    try{local=parseScore(localStorage.getItem(scoreKey))}catch{}
+    cookie=parseScore(cookieScore());
+    const n=max(local??0,cookie??0);
+    if(n)saveScore(n);
+    return n
+  }
+  let trick=null,knock=0,sway=0,fall=0,cooldown=0,score=loadScore(),callout=0,slide=0,contacts=0;
   let scale=1,board=false;
   const skiGrabs={mute:'Mute',indy:'Safety',melon:'Japan',stalefish:'Philippine',nose:'Tip',tail:'Tail'};
   const boardGrabs={mute:'Mute',indy:'Indy',melon:'Melon',stalefish:'Stalefish',nose:'Nose',tail:'Tail'};
   const grabValue={mute:360,indy:300,melon:300,stalefish:480,nose:360,tail:360};
   const text=$('stunt');
   function label(name,amount=0){
-    if(amount){score+=amount;onScore(score,amount)}
+    if(amount){score+=amount;saveScore(score);onScore(score,amount)}
     text.textContent=name+(amount?'  +'+amount:'');text.hidden=false;callout=1.55;
   }
   function reset(){
-    trick=null;fall=knock=sway=slide=cooldown=callout=contacts=score=0;
-    text.hidden=true;onScore(0);
+    trick=null;fall=knock=sway=slide=cooldown=callout=contacts=0;
+    text.hidden=true;onScore(score);
   }
   function tick(dt){
     cooldown=max(0,cooldown-dt);callout-=dt;
@@ -7091,7 +7120,8 @@ function launch(){
    $(mode==='home'?'homeWeather':'weather').append($('weatherOptions'));
    $('top').classList.toggle('riding',mode!=='home');$('switchRider').hidden=mode==='home';
    $('home').hidden=mode!=='home';$('hud').hidden=$('pause').hidden=mode==='home';$('progress').hidden=mode!=='lift';
-   $('results').hidden=$('pauseDrive').hidden=mode!=='ski';
+   $('results').hidden=mode==='home';$('pauseDrive').hidden=mode!=='ski';
+   $('race').hidden=mode!=='ski';
    $('freeRide').hidden=mode!=='ski'||!timer.racing;
    $('race').classList.toggle('timed',timer.racing);
    $('raceLabel').textContent=timer.racing?'0:00.0':'Race';
