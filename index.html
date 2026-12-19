@@ -888,6 +888,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <p class="touchHint">Open <b>Grabs</b> before takeoff, then tap a grab in the air.</p>
 <p><b>Revy Park</b> is under the Stoke Chair. Turn left onto SWF from Stoke Summit. Ride straight up a jump to launch or onto a rail to slide. Jump to pop off.</p>
 <p>Cliff bands sit off the expert runs around Gracias Ridge, Discipline, Greely Bowl, Vertigo Ridge and Kill The Banker. Ride off a lip to drop, then land in the powder below. Hitting a rock face from below slows and turns you along the wall.</p>
+<p><b>Yam Town</b> is a gladed pocket beside mid Devil's Club. Drop in at Yam Town · Devil's Club and ski the Turbo Bambi cut-outs back onto the trail.</p>
 <p>Tap the trophy for trick scores or the flag for race times. The finish line is at 500 m.</p>
 </div>
 </div></section>
@@ -2064,6 +2065,470 @@ const PARK=(()=>{
 })();
 
 </script>
+
+<script>
+/* Yam Town · ROAM ski-through gallery beside Devil's Club.
+   Turbo Bambi's "The Yams Will Find You" is recreated as painted wooden
+   cut-outs on snowy evergreens. Coordinates follow the same metre grid as
+   the mapped Devil's Club centreline. */
+const YAMTOWN=(()=>{
+ const trail=ROUTES.runs.find(r=>r.name==="Devil's Club"&&r.difficulty==='black');
+ const {hypot,atan2,sin,cos,min,max}=Math;
+ const pts=trail.points;
+ function lengthOf(points){
+   let L=0;for(let i=1;i<points.length;i++)L+=hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
+   return L
+ }
+ const trailLen=lengthOf(pts);
+ function atTrail(d){
+   d=max(0,min(trailLen,d));
+   let i=1,acc=0;
+   while(i<pts.length){
+     const a=pts[i-1],b=pts[i],seg=hypot(b[0]-a[0],b[1]-a[1])||1;
+     if(acc+seg>=d||i===pts.length-1){
+       const t=max(0,min(1,(d-acc)/seg));
+       return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+     }
+     acc+=seg;i++
+   }
+   return pts.at(-1)
+ }
+ function frame(d){
+   const [x,z]=atTrail(d),[x2,z2]=atTrail(d+10);
+   const angle=atan2(x2-x,z-z2);
+   // Lateral offset from the Devil's Club centreline. Yam Town sits beside the
+   // mapped trail so the glade can rejoin the run after the installation.
+   return {x,z,angle,lx:cos(angle),lz:sin(angle),fx:sin(angle),fz:-cos(angle)}
+ }
+ // Mid-run glade, after Devil's Club drops into the trees.
+ const from=848,to=972,offset=17.2,half=6.05;
+ const pocket=[],entry=[],exit=[];
+ for(let d=from;d<=to;d+=8){
+   const f=frame(d),t=(d-from)/(to-from);
+   const side=offset+1.2*sin(t*Math.PI);
+   pocket.push([f.x+f.lx*side,f.z+f.lz*side,d,f.angle])
+ }
+ {
+   const a=frame(from-24),b=frame(from-12),c=pocket[0];
+   entry.push([a.x+a.lx*offset,a.z+a.lz*offset],[b.x+b.lx*offset,b.z+b.lz*offset],[c[0],c[1]]);
+   const e=frame(to+8),g=frame(to+26),last=pocket.at(-1);
+   exit.push([last[0],last[1]],[e.x+e.lx*7,e.z+e.lz*7],[g.x,g.z])
+ }
+ const routePts=[entry[0],entry[1],...pocket.map(p=>[p[0],p[1]]),exit[1],exit[2]];
+ const route={name:'Yam Town',difficulty:'blue',yamTown:true,points:routePts,dist:[0],length:0};
+ for(let i=1;i<routePts.length;i++){
+   route.length+=hypot(routePts[i][0]-routePts[i-1][0],routePts[i][1]-routePts[i-1][1]);
+   route.dist.push(route.length)
+ }
+ const startLook=routePts[1];
+ const start={
+   x:routePts[0][0],z:routePts[0][1],
+   angle:atan2(startLook[0]-routePts[0][0],routePts[0][1]-startLook[1]),
+   d:0
+ };
+ const trees=[];
+ function plant(d,side,h,kinds){
+   const f=frame(d);
+   const s=offset+side;
+   trees.push({x:f.x+f.lx*s,z:f.z+f.lz*s,h,kinds:[].concat(kinds),d,side,angle:f.angle,lx:f.lx,lz:f.lz})
+ }
+ // Entrance: Yam Town cloud over the ice-cream yam, Devil's Club arrow on the trail side.
+ plant(from+1, 6.55, 13.2, ['signYam','ice']);
+ plant(from+3, -6.45, 11.6, ['signClub']);
+ const arts=[
+   [from+14, 6.7, 'fox'],[from+16,-6.65,'drop'],
+   [from+26, 6.75, 'flower'],[from+28,-6.7,'treey'],
+   [from+38, 6.65, 'sprout'],[from+40,-6.75,'wave'],
+   [from+50,-6.6,'peek'],
+   [from+62, 6.75, 'bloom'],[from+64,-6.7,'shades'],
+   [from+76, 6.7, 'fox'],[from+78,-6.65,'drop'],
+   [from+90, 6.75, 'flower'],[from+92,-6.6,'wave']
+ ];
+ for(const [d,side,kind] of arts)plant(d,side,11.2+(Math.abs(side)%1.4),kind);
+ plant(from+52, 6.85, 14.8, 'mural');
+ // Extra framing spruces so the pocket reads as a glade, not a clearing.
+ for(let i=0;i<9;i++){
+   const d=from+8+i*12;
+   plant(d, i%2?-12.4:12.2, 11.2+(i%2), 'plain');
+   plant(d+5, i%2?13.6:-13.3, 10.2+(i%3)*0.4, 'plain');
+ }
+ function carve(line,paths,canopy,heights,N,X,Z,S){
+   const stroke=(points,w)=>{
+     for(let i=1;i<points.length;i++)line(points[i-1],points[i],w)
+   };
+   stroke(entry,half+1.6);stroke(pocket.map(p=>[p[0],p[1]]),half);stroke(exit,half+1.8);
+   // Open a ski-in from Devil's Club and keep the mapped corridor clear at the merge.
+   line(atTrail(from-10),entry[1],7.2);
+   line(atTrail(from+18),pocket[2],6.4);
+   for(let d=from-28;d<=to+32;d+=10){
+     const a=atTrail(d),b=atTrail(d+10);line(a,b,11.4)
+   }
+   const holes=trees.map(t=>[t.x,t.z,2.1]);
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+     const x=X+i*S,z=Z+j*S,k=j*N+i;
+     for(const [tx,tz,r] of holes){
+       const d=hypot(x-tx,z-tz);
+       if(d<r+2.4)canopy[k]*=Math.max(0,Math.min(1,(d-r)/2.4));
+     }
+     let best=1e9;
+     for(let n=1;n<pocket.length;n++){
+       const [x1,z1]=pocket[n-1],[x2,z2]=pocket[n],dx=x2-x1,dz=z2-z1;
+       const l=dx*dx+dz*dz||1,t=max(0,min(1,((x-x1)*dx+(z-z1)*dz)/l));
+       const dist=hypot(x-x1-t*dx,z-z1-t*dz);
+       if(dist<best)best=dist;
+     }
+     if(best<half+1.1)canopy[k]=0;
+     else if(best<30)canopy[k]=Math.max(canopy[k],160+80*Math.min(1,(best-half)/9));
+   }
+ }
+ return {trail,from,to,offset,half,pocket,entry,exit,trees,start,route,carve,atTrail,frame,trailLen}
+})();
+
+function buildYamTown(scene,H,obstacles=[]){
+ const T=THREE,{sin,cos,atan2,hypot,PI,min,max}=Math;
+ const group=new T.Group();group.name='Yam Town';scene.add(group);
+ const bark=new T.MeshLambertMaterial({color:0x5c4334});
+ const needle=new T.MeshLambertMaterial({color:0x243f3c});
+ const needleDark=new T.MeshLambertMaterial({color:0x1a302e});
+ const snow=new T.MeshLambertMaterial({color:0xeef6fb});
+ const trunkGeo=new T.CylinderGeometry(1,1,1,8);
+ const coneGeo=new T.ConeGeometry(1,1,8);
+ const capGeo=new T.SphereGeometry(1,8,6);
+
+ function canvas(w,h,draw){
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const g=c.getContext('2d');g.clearRect(0,0,w,h);draw(g,w,h);
+   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;tex.needsUpdate=true;
+   return tex
+ }
+ function outline(g,fill,stroke='#2a2430',width=10){
+   g.fillStyle=fill;g.strokeStyle=stroke;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';
+   g.fill();g.stroke()
+ }
+ function oval(g,x,y,rx,ry,fill,stroke,width){
+   g.beginPath();g.ellipse(x,y,rx,ry,0,0,PI*2);
+   if(stroke)outline(g,fill,stroke,width||8);else{g.fillStyle=fill;g.fill()}
+ }
+ function eye(g,x,y,s=1){
+   g.fillStyle='#2a2430';g.beginPath();g.ellipse(x,y,7*s,9*s,0,0,PI*2);g.fill();
+   g.fillStyle='#fff';g.beginPath();g.ellipse(x-2*s,y-3*s,2.4*s,3*s,0,0,PI*2);g.fill()
+ }
+ function closedEye(g,x,y,w=22){
+   g.strokeStyle='#2a2430';g.lineWidth=7;g.lineCap='round';
+   g.beginPath();g.arc(x,y,w,0.12*PI,0.88*PI);g.stroke()
+ }
+ function smile(g,x,y,w=18){
+   g.strokeStyle='#2a2430';g.lineWidth=5;g.lineCap='round';
+   g.beginPath();g.arc(x,y,w,0.15*PI,0.85*PI);g.stroke()
+ }
+ function blush(g,x,y){
+   g.fillStyle='rgba(255,120,150,.5)';g.beginPath();g.ellipse(x,y,14,7,0,0,PI*2);g.fill()
+ }
+ function fitFont(g,text,maxW,start,family){
+   let size=start;g.font='900 '+size+'px '+family;
+   while(size>28&&g.measureText(text).width>maxW){size-=2;g.font='900 '+size+'px '+family}
+   return size
+ }
+ function spray(g,x,y,rx,ry,color,n=28){
+   g.fillStyle=color;
+   for(let i=0;i<n;i++){
+     const a=i*2.399,r=((i*47)%97)/97;
+     g.globalAlpha=.18+(i%5)*.08;
+     g.beginPath();g.ellipse(x+cos(a)*rx*r,y+sin(a)*ry*r,2.2+(i%4),1.6+(i%3),a,0,PI*2);g.fill()
+   }
+   g.globalAlpha=1
+ }
+ function yamBody(g,cx,top,bot,wide,fill){
+   g.beginPath();
+   g.moveTo(cx,top);
+   g.bezierCurveTo(cx+wide*.92,top+18,cx+wide,top+(bot-top)*.42,cx+wide*.86,top+(bot-top)*.72);
+   g.bezierCurveTo(cx+wide*.7,bot-8,cx+wide*.28,bot,cx,bot);
+   g.bezierCurveTo(cx-wide*.28,bot,cx-wide*.7,bot-8,cx-wide*.86,top+(bot-top)*.72);
+   g.bezierCurveTo(cx-wide,top+(bot-top)*.42,cx-wide*.92,top+18,cx,top);
+   outline(g,fill,'#2a2430',16)
+ }
+
+ const art={
+   signYam:canvas(900,460,(g,w,h)=>{
+     g.translate(w/2,h/2+8);
+     g.beginPath();
+     g.moveTo(-268,42);
+     g.bezierCurveTo(-338,-22,-274,-138,-164,-122);
+     g.bezierCurveTo(-124,-206,48,-214,104,-128);
+     g.bezierCurveTo(196,-188,312,-98,274,16);
+     g.bezierCurveTo(338,78,248,164,148,132);
+     g.bezierCurveTo(84,196,-102,190,-160,124);
+     g.bezierCurveTo(-254,164,-328,110,-268,42);
+     outline(g,'#fff7fb','#f3b4cc',18);
+     const family='"Noto Sans Display","Liberation Sans",Arial,sans-serif';
+     fitFont(g,'YAMTOWN',500,118,family);
+     g.textAlign='center';g.textBaseline='middle';
+     g.lineJoin='round';g.lineWidth=18;g.strokeStyle='#ffe27a';g.fillStyle='#ff7a28';
+     g.strokeText('YAMTOWN',0,8);g.fillText('YAMTOWN',0,8);
+     g.lineWidth=5;g.strokeStyle='#ffb15a';g.strokeText('YAMTOWN',0,8);
+   }),
+   signClub:canvas(860,280,(g,w,h)=>{
+     g.fillStyle='#1768b8';g.fillRect(12,12,w-24,h-24);
+     g.strokeStyle='#f4fbff';g.lineWidth=12;g.strokeRect(26,26,w-52,h-52);
+     g.save();g.translate(86,h/2);g.rotate(PI/4);
+     g.fillStyle='#f4fbff';g.fillRect(-32,-32,64,64);
+     g.restore();
+     g.fillStyle='#fff';g.font='800 62px "Noto Sans Display","Liberation Sans",Arial,sans-serif';
+     g.textAlign='left';g.textBaseline='middle';
+     g.fillText("Devil's Club",142,h/2-10);
+     g.fillStyle='#d7ecff';g.font='700 28px "Liberation Sans",Arial,sans-serif';g.fillText('TRAIL',142,h/2+46);
+     g.save();g.translate(w-92,h/2);g.strokeStyle='#fff';g.lineWidth=18;g.lineCap='round';g.lineJoin='round';
+     g.beginPath();g.moveTo(-42,0);g.lineTo(34,0);g.moveTo(6,-30);g.lineTo(36,0);g.lineTo(6,30);g.stroke();
+     g.restore();
+   }),
+   ice:canvas(700,920,(g,w,h)=>{
+     yamBody(g,350,58,812,248,'#f3a4b8');
+     spray(g,350,430,180,250,'#ffd0dc',22);
+     closedEye(g,268,292,30);closedEye(g,432,292,30);smile(g,350,352,40);
+     blush(g,246,344);blush(g,454,344);
+     // Ice-cream cone with a tiny face, hugged against the yam.
+     g.beginPath();g.moveTo(286,548);g.lineTo(350,792);g.lineTo(414,548);outline(g,'#e0ad55','#2a2430',12);
+     g.strokeStyle='#c4893a';g.lineWidth=6;
+     for(let i=0;i<5;i++){g.beginPath();g.moveTo(304+i*8,578+i*34);g.lineTo(392-i*6,598+i*34);g.stroke()}
+     oval(g,350,508,92,78,'#fffdf8','#2a2430',12);
+     oval(g,318,492,16,12,'#2a2430');oval(g,382,492,16,12,'#2a2430');
+     smile(g,350,522,18);
+     g.strokeStyle='#2a2430';g.lineWidth=15;g.lineCap='round';
+     g.beginPath();g.moveTo(176,500);g.quadraticCurveTo(214,612,292,586);g.stroke();
+     g.beginPath();g.moveTo(524,500);g.quadraticCurveTo(486,612,408,586);g.stroke();
+     oval(g,292,586,16,16,'#f3a4b8','#2a2430',8);
+     oval(g,408,586,16,16,'#f3a4b8','#2a2430',8);
+   }),
+   fox:canvas(620,680,(g,w,h)=>{
+     g.beginPath();
+     g.moveTo(92,448);g.quadraticCurveTo(78,572,176,618);g.quadraticCurveTo(310,668,444,618);
+     g.quadraticCurveTo(542,572,528,448);g.lineTo(498,248);g.lineTo(392,168);g.lineTo(310,268);
+     g.lineTo(228,168);g.lineTo(122,248);g.closePath();
+     outline(g,'#f08a2a','#2a2430',16);
+     g.beginPath();g.moveTo(168,236);g.lineTo(214,292);g.lineTo(196,198);outline(g,'#f7d7a4','#2a2430',8);
+     g.beginPath();g.moveTo(452,236);g.lineTo(406,292);g.lineTo(424,198);outline(g,'#f7d7a4','#2a2430',8);
+     oval(g,310,430,108,86,'#f7d7a4','#2a2430',10);
+     oval(g,248,392,16,20,'#2a2430');oval(g,372,392,16,20,'#2a2430');
+     g.fillStyle='#2a2430';g.beginPath();g.moveTo(288,428);g.lineTo(310,452);g.lineTo(332,428);g.closePath();g.fill();
+     smile(g,310,468,20);
+     oval(g,214,612,46,22,'#2a2430');oval(g,406,612,46,22,'#2a2430');
+   }),
+   drop:canvas(600,840,(g,w,h)=>{
+     g.beginPath();g.moveTo(300,42);g.bezierCurveTo(468,188,546,360,512,536);
+     g.bezierCurveTo(484,700,392,792,300,798);g.bezierCurveTo(208,792,116,700,88,536);
+     g.bezierCurveTo(54,360,132,188,300,42);
+     outline(g,'#e2554a','#2a2430',16);
+     spray(g,300,430,150,230,'#ff8a7a',18);
+     closedEye(g,232,348,28);closedEye(g,368,348,28);
+     blush(g,196,406);blush(g,404,406);
+     smile(g,300,418,34);
+     g.strokeStyle='#2a2430';g.lineWidth=14;g.lineCap='round';
+     g.beginPath();g.moveTo(118,470);g.quadraticCurveTo(78,430,96,372);g.stroke();
+     oval(g,228,792,34,16,'#f4fbff','#2a2430',8);
+     oval(g,372,792,34,16,'#f4fbff','#2a2430',8);
+   }),
+   flower:canvas(700,860,(g,w,h)=>{
+     for(let i=0;i<6;i++){
+       const a=i*PI/3-PI/2;
+       oval(g,350+cos(a)*138,268+sin(a)*138,88,116,'#f4a0c8','#2a2430',12);
+     }
+     oval(g,350,268,108,108,'#ffe27a','#2a2430',12);
+     eye(g,316,256,1.5);eye(g,384,256,1.5);smile(g,350,292,22);
+     blush(g,292,286);blush(g,408,286);
+     g.beginPath();g.moveTo(324,370);g.quadraticCurveTo(262,580,286,808);
+     g.lineTo(414,808);g.quadraticCurveTo(438,580,376,370);outline(g,'#5fbf62','#2a2430',12);
+     oval(g,262,628,68,34,'#7dce78','#2a2430',8);
+   }),
+   treey:canvas(600,900,(g,w,h)=>{
+     const layers=[['#d7ecff',214],['#c5e4fb',372],['#b7dcf8',542],['#a9d3f4',712]];
+     layers.forEach(([c,y],i)=>{
+       g.beginPath();g.moveTo(300,y-162);g.lineTo(112+i*8,y+48);g.lineTo(488-i*8,y+48);g.closePath();
+       outline(g,c,'#2a2430',12);
+       g.beginPath();g.moveTo(300,y-162);g.quadraticCurveTo(206,y-70,154+i*10,y-4);
+       g.quadraticCurveTo(300,y-38,446-i*10,y-4);g.quadraticCurveTo(394,y-70,300,y-162);
+       outline(g,'#f7fcff','#d5e7f4',6);
+     });
+     closedEye(g,262,318,18);closedEye(g,338,318,18);
+     g.fillStyle='#7ec8ff';g.fillRect(268,836,64,32);
+   }),
+   sprout:canvas(580,800,(g,w,h)=>{
+     g.beginPath();g.moveTo(290,64);g.lineTo(124,312);g.lineTo(456,312);g.closePath();
+     outline(g,'#eaf6ff','#2a2430',12);
+     g.beginPath();g.moveTo(290,232);g.lineTo(90,512);g.lineTo(490,512);g.closePath();
+     outline(g,'#d5ecfb','#2a2430',12);
+     g.beginPath();g.moveTo(290,428);g.lineTo(62,728);g.lineTo(518,728);g.closePath();
+     outline(g,'#c3e3f7','#2a2430',12);
+     closedEye(g,250,560,18);closedEye(g,330,560,18);
+     smile(g,290,592,18);
+     g.fillStyle='#7ec8ff';g.fillRect(258,728,64,28);
+   }),
+   wave:canvas(620,840,(g,w,h)=>{
+     yamBody(g,286,52,772,214,'#ef6b62');
+     closedEye(g,226,328,26);closedEye(g,346,328,26);
+     smile(g,286,384,30);
+     blush(g,196,376);blush(g,376,376);
+     g.strokeStyle='#2a2430';g.lineWidth=16;g.lineCap='round';
+     g.beginPath();g.moveTo(478,372);g.quadraticCurveTo(574,248,548,156);g.stroke();
+     oval(g,546,136,28,28,'#ef6b62','#2a2430',8);
+     oval(g,214,786,36,16,'#f4fbff','#2a2430',8);
+     oval(g,358,786,36,16,'#f4fbff','#2a2430',8);
+   }),
+   peek:canvas(560,500,(g,w,h)=>{
+     oval(g,280,268,176,150,'#fff8fb','#2a2430',14);
+     eye(g,226,244,1.6);eye(g,334,244,1.6);smile(g,280,298,28);
+     blush(g,188,288);blush(g,372,288);
+     g.beginPath();g.moveTo(172,136);g.quadraticCurveTo(280,42,388,136);
+     outline(g,'#ffe27a','#2a2430',10);
+   }),
+   bloom:canvas(680,800,(g,w,h)=>{
+     yamBody(g,340,48,742,230,'#f7c1d6');
+     for(let i=0;i<5;i++){
+       const a=-PI/2+i*0.7-1.4;
+       oval(g,340+cos(a)*80,214+sin(a)*46,42,56,'#ff9ec4','#2a2430',8);
+     }
+     oval(g,340,224,40,40,'#ffe27a','#2a2430',8);
+     eye(g,292,372,1.55);eye(g,388,372,1.55);smile(g,340,422,32);
+     blush(g,256,414);blush(g,424,414);
+   }),
+   shades:canvas(660,860,(g,w,h)=>{
+     g.beginPath();g.moveTo(330,28);g.lineTo(108,792);g.lineTo(552,792);g.closePath();
+     outline(g,'#f4fbff','#2a2430',16);
+     g.save();
+     g.beginPath();g.moveTo(330,28);g.lineTo(108,792);g.lineTo(552,792);g.closePath();g.clip();
+     spray(g,330,420,150,220,'#d7ecff',20);
+     g.fillStyle='#f7a0c4';g.fillRect(176,268,308,30);
+     g.fillStyle='#7ad0ff';g.fillRect(196,312,268,22);
+     g.fillStyle='#ffe27a';g.fillRect(214,348,232,18);
+     g.restore();
+     g.fillStyle='#1b2430';
+     g.beginPath();g.roundRect(188,392,112,54,18);g.fill();
+     g.beginPath();g.roundRect(360,392,112,54,18);g.fill();
+     g.fillRect(294,412,72,14);
+     smile(g,330,500,34);
+     g.fillStyle='#7eb6de';g.font='800 48px "Noto Sans Display","Liberation Sans",Arial,sans-serif';g.textAlign='center';
+     g.fillText('YAM',330,620);
+   }),
+   mural:canvas(1200,1500,(g,w,h)=>{
+     const panel=()=>{
+       g.beginPath();g.moveTo(600,24);g.lineTo(48,1416);g.quadraticCurveTo(600,1486,1152,1416);g.closePath();
+     };
+     panel();outline(g,'#f4f8fc','#2a2430',20);
+     g.save();panel();g.clip();
+     spray(g,390,700,240,400,'#f7c1d6',34);
+     spray(g,820,520,200,320,'#c9b6ff',26);
+     // Rear sunglass yam, waving from the top of the panel.
+     g.beginPath();g.moveTo(612,86);g.lineTo(455,560);g.lineTo(790,568);g.closePath();
+     outline(g,'#eef6ff','#2a2430',12);
+     g.fillStyle='#1b2430';
+     g.beginPath();g.roundRect(528,248,74,34,12);g.fill();
+     g.beginPath();g.roundRect(626,252,74,34,12);g.fill();
+     g.fillRect(598,262,34,10);
+     g.save();
+     g.beginPath();g.moveTo(612,86);g.lineTo(455,560);g.lineTo(790,568);g.closePath();g.clip();
+     const bands=['#f4a0c8','#7ad0ff','#ffe27a','#c9b6ff'];
+     bands.forEach((c,i)=>{g.fillStyle=c;g.fillRect(500+i*62,300,52,78)});
+     g.restore();
+     // Front magnifying yam, kept left so the title stays readable.
+     g.beginPath();g.moveTo(455,300);g.lineTo(150,1248);g.lineTo(690,1248);g.closePath();
+     outline(g,'#fffdf8','#2a2430',14);
+     spray(g,360,780,150,240,'#f3a4b8',20);
+     g.strokeStyle='#2a2430';g.lineWidth=11;
+     g.beginPath();g.ellipse(368,572,72,28,-0.16,0,PI*2);g.stroke();
+     g.fillStyle='#d7ecff';g.beginPath();g.arc(478,648,92,0,PI*2);g.fill();
+     g.strokeStyle='#2a2430';g.lineWidth=14;g.stroke();
+     g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(448,616,26,0,PI*2);g.fill();
+     g.strokeStyle='#2a2430';g.lineWidth=16;g.lineCap='round';
+     g.beginPath();g.moveTo(524,716);g.lineTo(612,860);g.stroke();
+     g.beginPath();g.moveTo(230,860);g.quadraticCurveTo(276,960,356,922);g.stroke();
+     oval(g,356,922,18,18,'#fffdf8','#2a2430',8);
+     g.fillStyle='#5b97c8';g.font='800 52px "Noto Sans Display","Liberation Sans",Arial,sans-serif';
+     g.textAlign='center';g.textBaseline='middle';
+     g.fillText('THE YAMS',790,860);
+     g.fillText('WILL FIND',790,932);
+     g.fillText('YOU',790,1004);
+     [[250,1188],[980,1200]].forEach(([x,y])=>{
+       g.beginPath();g.moveTo(x,y-150);g.lineTo(x-70,y+16);g.lineTo(x+70,y+16);g.closePath();
+       outline(g,'#cfe8f8','#2a2430',10);
+       g.beginPath();g.moveTo(x,y-150);g.quadraticCurveTo(x-36,y-70,x-52,y-24);
+       g.quadraticCurveTo(x,y-50,x+52,y-24);g.quadraticCurveTo(x+36,y-70,x,y-150);
+       outline(g,'#f7fcff','#d5e7f4',6);
+       closedEye(g,x-16,y-66,10);closedEye(g,x+16,y-66,10);
+     });
+     oval(g,600,1364,268,86,'#243044','#2a2430',12);
+     oval(g,600,1364,86,42,'#f4fbff','#2a2430',10);
+     oval(g,600,1364,28,34,'#1b2430');
+     g.restore();
+     // The waving hand sits outside the rear yam, matching the mounted panel.
+     g.beginPath();
+     g.moveTo(700,292);g.quadraticCurveTo(742,214,772,258);
+     g.quadraticCurveTo(792,220,806,268);g.quadraticCurveTo(826,232,834,282);
+     g.quadraticCurveTo(798,324,700,314);g.closePath();
+     outline(g,'#f7fbff','#2a2430',8);
+     panel();g.strokeStyle='#2a2430';g.lineWidth=20;g.lineJoin='round';g.stroke();
+   })
+ };
+
+ function spruce(x,z,h,bare){
+   const y=H(x,z), root=new T.Group();
+   root.position.set(x,y,z);
+   const bole=new T.Mesh(trunkGeo,bark);
+   bole.scale.set(.28,.5*h,.28);bole.position.y=.25*h;bole.castShadow=true;root.add(bole);
+   const layers=8;
+   for(let i=0;i<layers;i++){
+     const t=i/(layers-1), yy=bare+t*(h-bare-.35), rad=(1.7-t*1.15)*(.4+.032*h);
+     const crown=new T.Mesh(coneGeo,i%2?needle:needleDark);
+     crown.scale.set(rad,1.05+.05*h*(1-t),rad);crown.position.y=yy;crown.castShadow=true;root.add(crown);
+     const cap=new T.Mesh(coneGeo,snow);
+     cap.scale.set(rad*1.02,.28+.024*h*(1-t),rad*1.02);cap.position.y=yy+.22;root.add(cap);
+   }
+   const tip=new T.Mesh(capGeo,snow);tip.scale.set(.3,.22,.3);tip.position.y=h*.98;root.add(tip);
+   const drift=new T.Mesh(capGeo,snow);drift.scale.set(.78,.2,.78);drift.position.y=.07;root.add(drift);
+   group.add(root);
+   obstacles.push({x,z,radius:.3,height:h,kind:'tree'});
+   return root
+ }
+
+ function board(tex,w,h){
+   const mat=new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.18,side:T.DoubleSide,fog:true});
+   const mesh=new T.Mesh(new T.PlaneGeometry(w,h),mat);
+   mesh.castShadow=false;mesh.receiveShadow=false;
+   return mesh
+ }
+
+ const sizes={
+   signYam:[2.95,1.5],signClub:[2.85,.92],ice:[2.45,3.15],fox:[2.25,2.46],
+   drop:[2.15,3.02],flower:[2.35,2.88],treey:[2.05,3.08],sprout:[1.98,2.72],
+   wave:[2.18,2.96],peek:[1.88,1.68],bloom:[2.28,2.68],shades:[2.22,2.9],mural:[4.55,5.7]
+ };
+
+ for(const tree of YAMTOWN.trees){
+   const mural=tree.kinds.includes('mural');
+   spruce(tree.x,tree.z,tree.h,mural?7.15:tree.kinds.includes('signYam')?5.9:tree.kinds[0]==='plain'?3.85:5.5);
+   if(tree.kinds[0]==='plain')continue;
+   const towardX=tree.lx*(tree.side>0?-1:1), towardZ=tree.lz*(tree.side>0?-1:1);
+   const upX=-sin(tree.angle), upZ=cos(tree.angle);
+   let faceX=upX*.5+towardX*.86, faceZ=upZ*.5+towardZ*.86;
+   const faceLen=hypot(faceX,faceZ)||1;faceX/=faceLen;faceZ/=faceLen;
+   const face=atan2(faceX,faceZ);
+   const y=H(tree.x,tree.z);
+   for(const kind of tree.kinds){
+     const [bw,bh]=sizes[kind]||[1.2,1.4];
+     const plaque=board(art[kind],bw,bh);
+     const underSign=kind==='ice'&&tree.kinds.includes('signYam');
+     const mount=kind==='signClub'?1.78:kind==='signYam'?3.92:kind==='mural'?3.15:underSign?1.52:1.28+bh*.5;
+     const reach=kind==='mural'?.82:.64;
+     plaque.position.set(tree.x+faceX*reach,y+mount,tree.z+faceZ*reach);
+     plaque.rotation.y=face;
+     group.add(plaque);
+   }
+ }
+
+ return function yamTown(x,z){
+   group.visible=hypot(x-YAMTOWN.start.x,z-YAMTOWN.start.z)<560
+ }
+}
+</script>
+
 <script>
 /* Revy Park • Original hand-drawn park murals, welded rails and ride-on boxes.
    All steel follows the same longitudinal profile the player slides on. */
@@ -3606,6 +4071,8 @@ function makeMountain(scene) {
       }
     }
   }
+  // Open a skiable gladed pocket for Yam Town and keep installation trunks clear.
+  if(typeof YAMTOWN!=='undefined')YAMTOWN.carve(line,paths,canopy,heights,N,X,Z,S);
   for(let k=0;k<count;k++){
     mask[k*4]=255*sat(.5-paths[k]/34);
     mask[k*4+1]=canopy[k];
@@ -5643,7 +6110,7 @@ function effects(scene,M,A,p){
  }
  function guides(r,d){
    for(const root of signs)root.visible=hypot(root.position.x-p.x,root.position.z-p.z)<220;
-   gates.length=0;posts.count=flags.count=0;if(!r||r.type||r.visit||r.learn||r.park)return;
+   gates.length=0;posts.count=flags.count=0;if(!r||r.type||r.visit||r.learn||r.park||r.yamTown)return;
    let n=0,step=r.difficulty==='green'?32:43;
    for(let i=max(0,Math.floor((d-45)/step)*step);i<min(r.length-2,d+580);i+=step){
      let [x,z]=A.at(r,i),[u,v]=A.at(r,i+2),a=Math.atan2(u-x,z-v);
@@ -6354,6 +6821,9 @@ function makeAtlas(M,player,pick){
   }
   // A quick practice start above the timing arch. It cannot rank.
   featured.push({...start(low,'Finish straight',low.length-212),search:'finish line end zone 500 m village base',info:'Practice · 148 m to the finish'});
+  if(typeof YAMTOWN!=='undefined'){
+    featured.push({name:"Yam Town · Devil's Club",x:YAMTOWN.start.x,z:YAMTOWN.start.z,angle:YAMTOWN.start.angle,r:YAMTOWN.route,d:0,difficulty:'blue',alt:M.height(YAMTOWN.start.x,YAMTOWN.start.z),search:'yam town yams turbo bambi roam art installation devil club glade find you',info:'ROAM · The Yams Will Find You'});
+  }
   const parks=PARK.routes.map(r=>({...start(r),info:r.info,search:'revy trick terrain park freestyle jumps rails stoke'}));
   const parkPin=$('parkPin');
   const learners=RESORT.practice.map(r=>({...start(r),search:'bunny hills beginner learning area practice magic carpet kids '+(r.carpet==='Cupcake'?'zone upper gondola':'mid mountain')}));
@@ -6511,6 +6981,7 @@ function makeAtlas(M,player,pick){
       label(item.name,item.x,item.z,'#132c47e8')
     }
     if(zoom>1.35)for(const item of tracks)label(item.name,...at(item.r,item.r.length*.45),colors[item.difficulty]);
+    if(typeof YAMTOWN!=='undefined')label('Yam Town',YAMTOWN.start.x,YAMTOWN.start.z,'#c45a2a');
     for(const p of icons)marker(p);
     dot(c,...pos(player.x,player.z),player.angle,1);
     if(hover&&hover!==selected&&(!hover.r?.park||parkPin.hidden))label(hover.name,anchor(hover).x,anchor(hover).z,'#16263d',true)
@@ -7186,6 +7657,7 @@ function launch(){
  const resort=RESORT.build(scene,H,L.obstacles),finishZone=FINISH.build(scene,M,L.obstacles);
  const parkArt=buildParkArt(scene,H,PARK,L.obstacles);buildRails(scene,H,PARK);
  CLIFFS.build(scene,H);
+ const yamTown=buildYamTown(scene,H,L.obstacles);
  const race=raceStart(A),timer=makeRunTimer();
  const parkApproach=ROUTES.runs.find(r=>r.name==='SWF');
  const actors=[makeRider(false),makeRider(true)],fx=effects(scene,M,A,p),sound=makeAudio(L.obstacles);
@@ -7693,7 +8165,7 @@ function launch(){
      renderer.render(room.scene,room.camera);return
    }
    const {x,y,z,angle:a}=p,menu=mode==='home',lifting=mode==='lift',portrait=camera.aspect<=.8;
-   M.update(x,z);F.update(x,z);L.update(gameTime,x,z);resort(x,z);finishZone(x,z);parkArt(x,z);slides.draw(dt);
+   M.update(x,z);F.update(x,z);L.update(gameTime,x,z);resort(x,z);finishZone(x,z);parkArt(x,z);yamTown(x,z);slides.draw(dt);
    const finishing=modal==='finish',first=!menu&&!finishing&&cam===1&&!action.falling;
    actors[0].pushPhase=!finishing&&planted()?stroke:-1;
    actors.forEach((r,i)=>{
