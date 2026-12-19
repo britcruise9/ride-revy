@@ -886,6 +886,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 </dl></div>
 <p class="touchHint">Open <b>Grabs</b> before takeoff, then tap a grab in the air.</p>
 <p><b>Revy Park</b> is under the Stoke Chair. Turn left onto SWF from Stoke Summit. Ride straight up a jump to launch or onto a rail to slide. Jump to pop off.</p>
+<p>Cliff bands sit off the expert runs around Gracias Ridge, Discipline, Greely Bowl, Vertigo Ridge and Kill The Banker. Ride off a lip to drop, then land in the powder below. Hitting a rock face from below slows and turns you along the wall.</p>
 <p>Tap the trophy for trick scores or the flag for race times. The finish line is at 500 m.</p>
 </div>
 </div></section>
@@ -3283,6 +3284,229 @@ function makeSlides(scene,M,p,action,notify,random=Math.random){
 
 </script>
 <script>
+/* Huckable cliff bands and rock drops on Mount Mackenzie's expert terrain.
+   Offsets reshape the shared heightfield. Rock faces, snow cornices and
+   ledges are merged meshes so the lips stay readable without extra draw calls. */
+const CLIFFS=(()=>{
+ const {sin,cos,abs,min,max,hypot,atan2,floor}=Math;
+ const sat=x=>min(1,max(0,x)), ease=t=>t*t*(3-2*t);
+ const specs=[
+  {name:'Gracias Ridge',x:2496,z:-812,half:24,drop:6.6,cornice:.95,face:2.8,run:26},
+  {name:'Discipline',x:2364,z:-888,half:20,drop:5.8,cornice:.86,face:2.6,run:24},
+  {name:'Powder Assault',x:2402,z:-1268,half:10,drop:4.6,cornice:.7,face:2.3,run:20},
+  {name:'Greely Bowl',x:2718,z:-1004,half:26,drop:7.4,cornice:1.02,face:3.0,run:28},
+  {name:'Greely Bowl',x:2574,z:-928,half:8,drop:3.7,cornice:.62,face:2.1,run:18},
+  {name:'Vertigo Ridge',x:1694,z:-1008,half:19,drop:6.0,cornice:.88,face:2.7,run:24},
+  {name:'Metal Health',x:1476,z:-1016,half:17,drop:5.3,cornice:.8,face:2.5,run:23},
+  {name:'Mania',x:2156,z:-868,half:16,drop:4.9,cornice:.74,face:2.4,run:22},
+  {name:'Kill The Banker',x:-912,z:-48,half:18,drop:5.5,cornice:.82,face:2.5,run:23},
+  {name:'Separate Reality',x:2086,z:-1034,half:15,drop:6.3,cornice:.92,face:2.7,run:25},
+  {name:'North Bowl',x:2294,z:-688,half:9,drop:3.5,cornice:.58,face:2.0,run:17},
+  {name:'Greely Trail',x:2792,z:-1168,half:14,drop:5.1,cornice:.76,face:2.4,run:22}
+ ];
+ const cliffs=[];
+ let flight=null,cool=0,baseHeight=null;
+ function paved(x,z){
+  if(x>250&&x<1030&&z<-330&&z>-570)return true;
+  for(const r of ROUTES.runs){
+   if(r.learn||r.park||r.difficulty==='green'||r.difficulty==='blue'){
+    for(let i=1;i<r.points.length;i++){
+     const [x1,z1]=r.points[i-1],[x2,z2]=r.points[i],dx=x2-x1,dz=z2-z1;
+     const t=sat(((x-x1)*dx+(z-z1)*dz)/(dx*dx+dz*dz||1));
+     if(hypot(x-x1-t*dx,z-z1-t*dz)<34)return true
+    }
+   }
+  }
+  return false
+ }
+ function prepare(sample){
+  baseHeight=sample;cliffs.length=0;
+  for(const s of specs){
+   if(paved(s.x,s.z))continue;
+   const e=6,gx=(sample(s.x+e,s.z)-sample(s.x-e,s.z))/(2*e),gz=(sample(s.x,s.z+e)-sample(s.x,s.z-e))/(2*e);
+   let dx=-gx,dz=-gz,len=hypot(dx,dz);
+   if(len<.04){dx=0;dz=1;len=1}
+   dx/=len;dz/=len;
+   const ux=dz,uz=-dx;
+   cliffs.push({...s,dx,dz,ux,uz,lip:sample(s.x,s.z)+s.cornice})
+  }
+ }
+ function local(c,x,z){
+  return {along:(x-c.x)*c.ux+(z-c.z)*c.uz,across:(x-c.x)*c.dx+(z-c.z)*c.dz}
+ }
+ function nearest(x,z){
+  let best=null,score=1e9;
+  for(const c of cliffs){
+   const {along,across}=local(c,x,z);
+   if(abs(along)>c.half+8||across<-12||across>c.run+6)continue;
+   const d=hypot(max(0,abs(along)-c.half),across<0?-across:max(0,across-c.run));
+   if(d<score){score=d;best=c}
+  }
+  return best
+ }
+ function offset(x,z){
+  let raise=0,drop=0;
+  for(const c of cliffs){
+   const {along,across}=local(c,x,z);
+   if(abs(along)>c.half+6||across<-10||across>c.run+3)continue;
+   const end=1-ease(sat((abs(along)-(c.half-2))/8));
+   if(end<=0)continue;
+   if(across<0){
+    const t=ease(sat((across+11)/11));
+    raise=max(raise,c.cornice*t*end)
+   }else if(across<c.face){
+    const t=across/c.face;
+    const h=c.cornice*(1-t)-c.drop*ease(t);
+    if(h>=0)raise=max(raise,h*end);else drop=min(drop,h*end)
+   }else if(across<c.face+8){
+    drop=min(drop,-c.drop*end)
+   }else{
+    const t=ease(sat((across-c.face-8)/(c.run-c.face-8)));
+    drop=min(drop,-c.drop*(1-t)*end)
+   }
+  }
+  return raise+drop
+ }
+ function covers(x,z){
+  for(const c of cliffs){
+   const {along,across}=local(c,x,z);
+   if(abs(along)<c.half+5&&across>-8&&across<c.run+4)return true
+  }
+  return false
+ }
+ function ride(p,fromX,fromZ,prevH,H,action){
+  if(p.rail||action.falling||p.air>.04||p.speed<2.3)return;
+  const c=nearest(fromX,fromZ)||nearest(p.x,p.z);
+  if(!c)return;
+  const a=local(c,fromX,fromZ),b=local(c,p.x,p.z);
+  if(b.across<a.across-.04||abs(b.along)>c.half+2.2)return;
+  const crossed=a.across<=.85&&b.across>.25;
+  const drop=prevH-H(p.x,p.z);
+  if(!crossed&&drop<.9)return;
+  const fall=max(drop,crossed?c.drop*.78:drop);
+  p.air=max(.12,fall);
+  p.vy=max(.7,min(2.8,.55+p.speed*.05));
+  flight={drop:fall,apex:p.air,name:c.name,speed:p.speed}
+ }
+ function block(p,fromX,fromZ,H,action){
+  if(p.rail||flight)return false;
+  const c=nearest(p.x,p.z)||nearest(fromX,fromZ);
+  if(!c)return false;
+  const now=local(c,p.x,p.z),prev=local(c,fromX,fromZ);
+  // Only stop riders climbing into the wall from the landing side.
+  if(now.across>=prev.across-.02||prev.across<c.face*.45)return false;
+  if(abs(now.along)>c.half+1.6)return false;
+  if(p.air>.45&&p.y>c.lip-.25)return false;
+  const out=c.face+.7;
+  p.x=c.x+c.ux*now.along+c.dx*out;
+  p.z=c.z+c.uz*now.along+c.dz*out;
+  const tx=c.ux,tz=c.uz,heading=sin(p.angle)*tx-cos(p.angle)*tz;
+  const side=heading>=0?1:-1;
+  p.angle=atan2(tx*side,-tz*side);
+  if(cool<=0&&!action.falling){
+   p.speed*=max(.34,.8-p.speed*.016);
+   cool=.55
+  }else p.speed*=.88;
+  if(p.air>0&&p.y<H(p.x,p.z)+.25){p.air=0;p.vy=0}
+  p.y=H(p.x,p.z)+p.air+(p.slide||0)+.038;
+  return true
+ }
+ function land(p,action){
+  if(!flight)return;
+  const drop=max(flight.drop,flight.apex);
+  flight=null;
+  if(action.falling||drop<1.6)return;
+  const metres=drop.toFixed(1);
+  const points=Math.round(110+drop*34+min(90,p.speed*3.2));
+  action.grind('CLIFF DROP!  ·  '+metres+' m',points)
+ }
+ function tick(dt){cool=max(0,cool-dt);if(flight)flight.apex=max(flight.apex,flight.apex)}
+ function noteAir(air){if(flight)flight.apex=max(flight.apex,air)}
+ function build(scene,H){
+  const T=THREE,rockP=[],rockC=[],snowP=[],snowC=[];
+  const hash=(x,z)=>{
+   const n=Math.sin(x*12.9898+z*78.233)*43758.5453;
+   return n-floor(n)
+  };
+  function tri(pos,col,a,b,c,rgb){
+   pos.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+   for(let i=0;i<3;i++)col.push(rgb[0],rgb[1],rgb[2])
+  }
+  function quad(pos,col,a,b,c,d,rgb){tri(pos,col,a,b,c,rgb);tri(pos,col,a,c,d,rgb)}
+  function granite(n,v){
+   const strata=.5+.5*sin(v*9.4+n*3.1);
+   const shade=.22+n*.14+strata*.1;
+   return [.16+shade*.38,.165+shade*.36,.18+shade*.34]
+  }
+  for(const c of cliffs){
+   const cols=max(12,Math.round(c.half*2/1.7)),rows=8;
+   const grid=[];
+   for(let i=0;i<=cols;i++){
+    const along=-c.half+2*c.half*i/cols,row=[];
+     const wave=sin(i*.55+c.x*.01)*.08;
+    for(let j=0;j<=rows;j++){
+     const v=j/rows,across=c.face*v;
+     const n=hash(c.x+along*.2,c.z+j);
+     const bulge=(n-.5)*.05+wave*(1-v);
+     const x=c.x+c.ux*along+c.dx*(across+.42+bulge);
+     const z=c.z+c.uz*along+c.dz*(across+.42+bulge);
+     const y=H(c.x+c.ux*along+c.dx*across,c.z+c.uz*along+c.dz*across)+(j===rows?-.45:.06);
+     row.push([x,y,z,n])
+    }
+    grid.push(row)
+   }
+   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+    const a=grid[i][j],b=grid[i+1][j],d=grid[i][j+1],e=grid[i+1][j+1];
+    quad(rockP,rockC,a,b,e,d,granite((a[3]+e[3])*.5,j/rows))
+   }
+   // Snow cornice sitting on the lip and overhanging the rock.
+   for(let i=0;i<cols;i++){
+    const a0=grid[i][0],b0=grid[i+1][0];
+    const backA=[a0[0]-c.dx*1.1,a0[1]+.16,a0[2]-c.dz*1.1];
+    const backB=[b0[0]-c.dx*1.1,b0[1]+.16,b0[2]-c.dz*1.1];
+    const lipA=[a0[0]-c.dx*.05,a0[1]+.28,a0[2]-c.dz*.05];
+    const lipB=[b0[0]-c.dx*.05,b0[1]+.28,b0[2]-c.dz*.05];
+    quad(snowP,snowC,backA,backB,lipB,lipA,[.95,.97,1])
+   }
+   // Occasional snow ledges on the face.
+   for(let i=1;i<cols-1;i+=4){
+    const ledge=grid[i][3],next=grid[i+1][3];
+    if(ledge[3]<.4)continue;
+    const a=[ledge[0]+c.dx*.1,ledge[1]+.06,ledge[2]+c.dz*.1];
+    const b=[next[0]+c.dx*.1,next[1]+.06,next[2]+c.dz*.1];
+    const d=[a[0]+c.dx*.34,a[1]-.03,a[2]+c.dz*.34];
+    const e=[b[0]+c.dx*.34,b[1]-.03,b[2]+c.dz*.34];
+    quad(snowP,snowC,a,b,e,d,[.9,.94,.98])
+   }
+  }
+  function mesh(pos,col,mat){
+   if(!pos.length)return;
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+   g.computeVertexNormals();
+   const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;scene.add(m)
+  }
+  mesh(rockP,rockC,new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide}));
+  mesh(snowP,snowC,new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide}));
+ }
+ function freeCamera(eye){
+  for(const c of cliffs){
+   const along=(eye.x-c.x)*c.ux+(eye.z-c.z)*c.uz;
+   const across=(eye.x-c.x)*c.dx+(eye.z-c.z)*c.dz;
+   if(abs(along)>c.half+1.5||across<-.4||across>c.face+.8)continue;
+   if(eye.y>c.lip+.6)continue;
+   const out=c.face+1.15;
+   eye.x=c.x+c.ux*along+c.dx*out;
+   eye.z=c.z+c.uz*along+c.dz*out;
+   eye.y=max(eye.y,c.lip-c.drop+1.4)
+  }
+ }
+ return {prepare,offset,covers,ride,block,land,tick,noteAir,build,freeCamera,get list(){return cliffs}}
+})();
+
+</script>
+<script>
 /* Shared metric terrain and trail raster. X east, Z south, Y elevation ASL. */
 function makeMountain(scene) {
   const T=THREE, {lifts,runs}=ROUTES, N=1537, S=4, X=-3072, Z=-4096,
@@ -3385,12 +3609,16 @@ function makeMountain(scene) {
     mask[k*4]=255*sat(.5-paths[k]/34);
     mask[k*4+1]=canopy[k];
   }
+  CLIFFS.prepare((x,z)=>{
+    const y=field(heights,x,z,NaN);
+    return Number.isFinite(y)?y:DEM.height(x,z)
+  });
   const tex=new T.DataTexture(mask,N,N,T.RGBAFormat);
   tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
-  const clearance=(x,z)=>field(paths,x,z,60),cover=(x,z)=>field(canopy,x,z,0)/255;
+  const clearance=(x,z)=>field(paths,x,z,60),cover=(x,z)=>CLIFFS.covers(x,z)?0:field(canopy,x,z,0)/255;
   function height(x,z){
     const y=field(heights,x,z,NaN);
-    return Number.isFinite(y)?y+PARK.offset(x,z):DEM.height(x,z)
+    return Number.isFinite(y)?y+PARK.offset(x,z)+CLIFFS.offset(x,z):DEM.height(x,z)
   }
   // A coarse, fixed sky-visibility map brings out dark gullies, high ridges
   // and shelves. It is sampled from whichever DEM supplied the playable hill.
@@ -6928,6 +7156,7 @@ function launch(){
  const A=makeAtlas(M,p,select),F=buildForest(scene,H,M.cover,M.clearance),L=buildLifts(scene,ROUTES.lifts,H);
  const resort=RESORT.build(scene,H,L.obstacles),finishZone=FINISH.build(scene,M,L.obstacles);
  const parkArt=buildParkArt(scene,H,PARK,L.obstacles);buildRails(scene,H,PARK);
+ CLIFFS.build(scene,H);
  const race=raceStart(A),timer=makeRunTimer();
  const parkApproach=ROUTES.runs.find(r=>r.name==='SWF');
  const actors=[makeRider(false),makeRider(true)],fx=effects(scene,M,A,p),sound=makeAudio(L.obstacles);
@@ -7380,12 +7609,16 @@ function launch(){
    }
    if(action.contact(p.x,p.z,x-p.x,z-p.z,turn))overrideTime=action.falling?1.43:.67;
    PARK.ride(p,fromX,fromZ,dt,action);
+   CLIFFS.ride(p,fromX,fromZ,h,H,action);
+   CLIFFS.block(p,fromX,fromZ,H,action);
    p.railTurn=damp(p.railTurn,p.rail?1:0,dt*13);
    if(p.air>0)p.air+=PARK.offset(fromX,fromZ)-PARK.offset(p.x,p.z);
    p.air+=p.vy*dt;p.vy-=9.81*dt;
-   if(p.air<=0){p.air=0;p.vy=0;action.finish()}
+   CLIFFS.noteAir(p.air);
+   if(p.air<=0){p.air=0;p.vy=0;action.finish();CLIFFS.land(p,action)}
    const ground=H(p.x,p.z);
    p.y=ground+p.air+p.slide+.038;
+   CLIFFS.tick(dt);
    slides.tick(dt,weather.depth,course?.park||course?.learn||course?.visit);
    const result=timer.move(clockStep,hypot(p.x-fromX,p.z-fromZ,ground-h),h,ground);
    if(result)finishRun(result);else standOnBelt()
@@ -7473,6 +7706,7 @@ function launch(){
      fov=(first?76:cam===2?66:59)+v*.27;
      eye.set(x-back*dx,y+(first?1.53*size:cam===2?4.55:1.12+.89*size)-(first?0:min(p.air*.39,.9))-camPitch*back*.85,z-back*dz);
      eye.y=max(eye.y,H(eye.x,eye.z)+1.22*size);
+     CLIFFS.freeCamera(eye);
      let look=first?14:cam===2?4:2.5;
      aim.set(x+dx*look,y+(first?1.1:.98)*size-min(p.air*.25,.6)+camPitch*look,z+dz*look)
    }
@@ -7515,7 +7749,7 @@ function launch(){
  }
  $('quality').textContent=(DEM.modelled?'Modeled slopes':'Terrain tiles')+' · '+(CANOPY.worldCover?'ESA forest cover':'Estimated forest');
  $('sourceStatus').textContent='In use now · '+$('quality').textContent;
- $('dataText').textContent=(DEM.note||'')+' '+(CANOPY.note||'')+' Individual trees, piste widths, gates, buildings, lift equipment, park features and snow slides are simulated. Lift rides are accelerated.';
+ $('dataText').textContent=(DEM.note||'')+' '+(CANOPY.note||'')+' Individual trees, piste widths, gates, buildings, lift equipment, park features, cliff bands and snow slides are simulated. Lift rides are accelerated.';
  $('dataRefs').innerHTML='Runs from <a href="https://openskidata.org/#license" target="_blank" rel="noopener">OpenSkiData / OpenSkiMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. '+(ROUTES.note||'')+" Additional data from Skimap.org, Who’s On First and © Mapterhorn."+(CANOPY.worldCover?' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">WorldCover license</a>.':'');
  window.addEventListener('resize',resize);resize();
  home();render(.016);if(incoming())previewStart();$('load').hidden=true;requestAnimationFrame(step);
