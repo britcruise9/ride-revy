@@ -886,7 +886,7 @@ h1{font-size:min(20vw,11vh);margin-left:4vw}#selection{width:calc(100vw - 2 * va
 <div><dt id="hintKeyO"></dt><dd><kbd>O</kbd></dd></div>
 </dl></div>
 <p class="touchHint">Open <b>Grabs</b> before takeoff, then tap a grab in the air.</p>
-<p><b>Revy Park</b> is under the Stoke Chair. Turn left onto SWF from Stoke Summit. Ride straight up a jump to launch or onto a rail to slide. Jump to pop off.</p>
+<p><b>Revy Park</b> is under the Stoke Chair. Turn left onto SWF from Stoke Summit. Ride straight up a jump to launch or onto a rail to slide. Jump to pop off. The <b>Masterpiste Gallery</b> is the groomed art corridor beside Gnome Zone, on the outer side of the park.</p>
 <p>Cliff bands sit off the expert runs around Gracias Ridge, Discipline, Greely Bowl, Vertigo Ridge and Kill The Banker. Ride off a lip to drop, then land in the powder below. Hitting a rock face from below slows and turns you along the wall.</p>
 <p><b>Yam Town</b> is a gladed pocket beside mid Devil's Club. Drop in at Yam Town · Devil's Club and ski the Turbo Bambi cut-outs back onto the trail.</p>
 <p>Tap the trophy for trick scores or the flag for race times. The finish line is at 500 m.</p>
@@ -1033,6 +1033,7 @@ function sharedStart(hash,atlas,race){
    case 'park':return atlas.parks[0];
    case 'rails':return atlas.parks[1];
    case 'gnome':return atlas.parks[2];
+   case 'gallery':case 'masterpiste':return atlas.gallery;
    case 'little-bit':return atlas.learners.find(q=>q.r.carpet==='Little Bit');
    default:return null
  }
@@ -2063,6 +2064,562 @@ const PARK=(()=>{
    }`;
  return {angle,span,routes,features,entry,offset,railY,ride,point,distance,side,ink,paint}
 })();
+
+</script>
+<script>
+// Masterpiste Gallery — ROAM ski-through art run beside Gnome Zone.
+// Shares the park's (d,s) frame: d metres downhill, s metres to the rider's right.
+const GALLERY=(()=>{
+ const s=67,from=-16,to=642,half=7.4;
+ const merge=PARK.point(708,6);
+ const route={
+   name:'Masterpiste Gallery',difficulty:'green',gallery:true,s,
+   info:'Ski-through art gallery · 22 framed masterpieces',
+   points:[PARK.point(from,s),PARK.point(to,s),merge]
+ };
+ const links=[
+   {points:[PARK.point(2,44),PARK.point(18,s)]},
+   {points:[PARK.point(to,s),merge]}
+ ];
+ function entry(p){
+   const d=PARK.distance(p.x,p.z);
+   if(d<from-10||d>to+28||Math.cos(p.angle-PARK.angle)<.7)return;
+   return Math.abs(PARK.side(p.x,p.z)-s)<12?route:null
+ }
+ function onLink(d,u,d0,s0,d1,s1,pad){
+   if(d<d0-8||d>d1+8)return false;
+   const t=Math.max(0,Math.min(1,(d-d0)/Math.max(1,d1-d0))),line=s0+(s1-s0)*t;
+   return Math.abs(u-line)<pad
+ }
+ function clears(x,z){
+   const d=PARK.distance(x,z),u=PARK.side(x,z);
+   if(d>-22&&d<656&&u>53.5&&u<83.5)return true;
+   // Keep the Gnome Zone spur open so riders can turn into the gallery.
+   if(onLink(d,u,2,44,18,s,8))return true;
+   // Clear the diagonal back onto the lower park and The Last Spike.
+   if(onLink(d,u,to,s,708,6,11))return true;
+   return false
+ }
+ function contains(x,z){
+   const d=PARK.distance(x,z),u=PARK.side(x,z);
+   if(d>-24&&d<656&&u>50&&u<88)return true;
+   return onLink(d,u,to,s,708,6,14)
+ }
+ return {s,from,to,half,route,links,entry,clears,contains,point:PARK.point}
+})();
+
+function buildGalleryArt(scene,H,GALLERY,obstacles=[]){
+ const T=THREE,{sin,cos,PI,min}=Math;
+ const bark=0x5c4334,needle=0x1d3d32,needle2=0x274a3a,snow=0xf4fbff,gold=0xc9a24a,goldDark=0x8a6a28,
+       wood=0x8a5a32,post=0xb07a42,rope=0xc42828;
+ const pieces=GALLERY.pieces;
+ const atlas=paintGalleryAtlas(pieces);
+ const plaque=paintPlaqueAtlas(pieces);
+ const signTex=paintEntranceSign();
+ // The corridor sees the plane's front, which otherwise draws the canvas mirrored.
+ signTex.wrapS=T.RepeatWrapping;signTex.repeat.x=-1;signTex.offset.x=1;
+ const artMat=new T.MeshBasicMaterial({map:atlas,side:T.DoubleSide});
+ const plaqueMat=new T.MeshBasicMaterial({map:plaque,side:T.DoubleSide});
+ const signMat=new T.MeshBasicMaterial({map:signTex,side:T.DoubleSide});
+ const solid=new T.MeshLambertMaterial({vertexColors:true});
+ const cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,10),cone=new T.ConeGeometry(1,1,9),
+       ball=new T.SphereGeometry(1,8,6);
+ const color=new T.Color(),v=new T.Vector3(),n=new T.Vector3(),rotation=new T.Euler(),
+       mat=new T.Matrix4(),norm=new T.Matrix3(),quat=new T.Quaternion(),scale=new T.Vector3();
+ const batch=()=>({pos:[],idx:[],rgb:[],normal:[],uv:[]});
+ let body=batch(),art=batch(),tags=batch();
+ const origin=PARK.point(0,0);
+ function ground(d,s){return H(...PARK.point(d,s))}
+ function shape(g,x,y,z,w,h,b,c,roll=0,yaw=0,pitch=0){
+   const a=g.attributes,off=body.pos.length/3;
+   quat.setFromEuler(rotation.set(pitch,yaw,roll,'YXZ'));
+   mat.compose(v.set(x,y,z),quat,scale.set(w,h,b));norm.getNormalMatrix(mat);
+   color.setHex(c);
+   for(let i=0;i<a.position.count;i++){
+     v.fromBufferAttribute(a.position,i).applyMatrix4(mat);
+     n.fromBufferAttribute(a.normal,i).applyMatrix3(norm).normalize();
+     body.pos.push(v.x,v.y,v.z);body.normal.push(n.x,n.y,n.z);
+     body.rgb.push(color.r,color.g,color.b)
+   }
+   for(const j of g.index.array)body.idx.push(off+j)
+ }
+ const box=(...a)=>shape(cube,...a);
+ function quad(target,corners,uv){
+   const k=target.pos.length/3;
+   for(const p of corners)target.pos.push(...p);
+   target.uv.push(...uv);target.idx.push(k,k+1,k+2,k,k+2,k+3)
+ }
+ function mount(data,material){
+   const g=new T.BufferGeometry();
+   for(const [name,a,k] of [['position',data.pos,3],['normal',data.normal,3],['color',data.rgb,3],['uv',data.uv,2]])
+     if(a.length)g.setAttribute(name,new T.Float32BufferAttribute(a,k));
+   g.setIndex(data.idx);
+   const mesh=new T.Mesh(g,material);
+   mesh.castShadow=mesh.receiveShadow=material===solid;
+   return mesh
+ }
+ const sections=[];
+ function finishSection(from,to){
+   const group=new T.Group();
+   group.name='Masterpiste Gallery · '+Math.round(from)+' m';
+   group.position.set(origin[0],0,origin[1]);group.rotation.y=-PARK.angle;
+   group.add(mount(body,solid),mount(art,artMat),mount(tags,plaqueMat));
+   if(from<20){
+     const treeS=GALLERY.s-9.05,y=ground(7.2,treeS);
+     // Hang the board on the corridor face of the entrance trunk, facing
+     // uphill so the ransom-note lettering and left-pointing ski stay readable.
+     const nx=.86,nz=.51,len=Math.hypot(nx,nz),fx=nx/len,fz=nz/len;
+     const yaw=Math.atan2(fx,fz),sx=treeS+.98,sz=-6.72,boardY=y+3.28;
+    const backing=new T.Mesh(new T.BoxGeometry(4.15,1.86,.08),new T.MeshLambertMaterial({color:0xf3efe6}));
+    backing.position.set(sx,boardY,sz);backing.rotation.y=yaw;group.add(backing);
+    const board=new T.Mesh(new T.PlaneGeometry(3.96,1.68),signMat);
+    board.position.set(sx+fx*.05,boardY,sz+fz*.05);
+    board.rotation.y=yaw;group.add(board);
+    const skiMat=new T.MeshLambertMaterial({color:0xd4232a});
+    const ski=new T.Mesh(new T.BoxGeometry(3.55,.14,.07),skiMat);
+    ski.position.set(sx+fx*.09,boardY+.04,sz+fz*.09);
+    ski.rotation.y=yaw;ski.rotation.z=-.42;group.add(ski);
+    const tip=new T.Mesh(new T.ConeGeometry(.10,.42,7),skiMat);
+    const rx=Math.cos(yaw),rz=-Math.sin(yaw);
+    tip.position.set(sx+fx*.09+rx*1.66,boardY+.04-.66,sz+fz*.09+rz*1.66);
+    tip.rotation.z=-(Math.PI/2+.42);tip.rotation.y=yaw;group.add(tip)
+   }
+   body=batch();art=batch();tags=batch();
+   group.visible=false;scene.add(group);
+   sections.push([group,...PARK.point((from+to)/2,GALLERY.s)])
+ }
+ function spruce(d,s,h,seed,bare=3.05){
+   const y=ground(d,s),lean=((seed*17)%7-3)*.01,rad=.30+h*.014;
+   // Bare trunk up to the hanging height, then overlapping snowy boughs.
+   shape(cyl,s,y+h*.46,-d,rad,h*.92,rad,bark,0,0,lean);
+   const layers=7,top=h-.35;
+   for(let i=0;i<layers;i++){
+     const f=i/(layers-1),yy=y+bare+f*(top-bare),r=(1.85-f*1.22)*(.42+.048*h),hh=1.72-f*.42;
+     shape(cone,s,yy,-d,r,hh,r,i%2?needle:needle2,0,seed+i,lean*.35);
+     shape(cone,s,yy+hh*.22,-d,r*1.04,.34+r*.06,r*1.04,snow,0,seed+i);
+   }
+   shape(ball,s,y+h*.98,-d,.28,.22,.28,snow);
+   shape(ball,s,y+.1,-d,.7,.18,.7,snow);
+   const [wx,wz]=PARK.point(d,s);
+   obstacles.push({kind:'tree',x:wx,z:wz,height:h,radius:.36})
+ }
+ function frameOnTree(piece,d,side){
+   const sTree=GALLERY.s+side*9.05,y=ground(d,sTree),dir=-side;
+   const goldFrame=piece.frame!=='wood';
+   const fw=piece.wide?1.92:1.64,fh=piece.wide?1.46:1.98,depth=.11;
+   // Sit the frame on the corridor face of the trunk and tilt it uphill
+   // so the canvas stays readable while riding through.
+   const nx=dir,nz=.58,len=Math.hypot(nx,nz),fx=nx/len,fz=nz/len;
+   const rx=fz,rz=-fx,yaw=Math.atan2(fx,fz);
+   const rad=.30+(piece.entrance?15.8:13.6)*.014;
+   const cx=sTree+dir*(rad+.12),cy=y+1.88,cz=-d+.12;
+   box(cx,cy,cz,fw+.36,fh+.36,depth,goldFrame?gold:wood,0,yaw);
+   box(cx+fx*.012,cy,cz+fz*.012,fw+.22,fh+.22,depth*.72,0xf4f0e6,0,yaw);
+   box(cx+fx*.02,cy,cz+fz*.02,fw+.07,fh+.07,depth*.56,goldFrame?goldDark:0x5c3a22,0,yaw);
+   const hw=fw/2,hh=fh/2,ox=cx+fx*(depth*.5+.024),oz=cz+fz*(depth*.5+.024);
+   const corner=(across,up)=>[ox+across*rx,cy+up,oz+across*rz];
+   const u0=piece.u,v0=piece.v,u1=piece.u+piece.uw,v1=piece.v+piece.vh;
+   quad(art,[corner(-hw,-hh),corner(hw,-hh),corner(hw,hh),corner(-hw,hh)],[u0,v0,u1,v0,u1,v1,u0,v1]);
+   const py=cy-fh/2-.42,pw=1.52,ph=.46;
+   box(cx+fx*.05,py,cz+fz*.05,pw+.08,ph+.07,.045,0xf7f4ea,0,yaw);
+   const puv=piece.plaque;
+   const tag=(across,up)=>[cx+fx*.08+across*rx,py+up,cz+fz*.08+across*rz];
+   quad(tags,[tag(-pw/2,-ph/2),tag(pw/2,-ph/2),tag(pw/2,ph/2),tag(-pw/2,ph/2)],[puv[0],puv[1],puv[2],puv[1],puv[2],puv[3],puv[0],puv[3]])
+ }
+ function ropeRun(d0,d1,side){
+   const s=GALLERY.s+side*6.58,step=6.4,n=Math.max(1,Math.round((d1-d0)/step));
+   for(let i=0;i<=n;i++){
+     const d=d0+(d1-d0)*i/n,y=ground(d,s);
+     shape(cyl,s,y+.62,-d,.05,1.24,.05,post);
+     shape(ball,s,y+1.26,-d,.06,.06,.06,0x3a2a1c);
+     if(i===n)break;
+     const d2=d0+(d1-d0)*(i+1)/n,y2=ground(d2,s);
+     const segs=6;
+     for(let k=0;k<segs;k++){
+       const t0=k/segs,t1=(k+1)/segs,sag=t=>.18*sin(PI*t);
+       const yA=y+(y2-y)*t0+1.02-sag(t0),yB=y+(y2-y)*t1+1.02-sag(t1);
+       const zA=-d-(d2-d)*t0,zB=-d-(d2-d)*t1;
+       const len=Math.hypot(d2-d,yB-yA)/segs+.03;
+       // Pitch the rope so each segment follows the slope and the sag.
+       shape(cube,s,(yA+yB)/2,(zA+zB)/2,.046,.046,len,rope,0,0,Math.atan2(yB-yA,d2-d))
+     }
+   }
+ }
+ // Entrance tree: sign above, Le Reve below, matching the real trailhead photos.
+ spruce(7.2,GALLERY.s-9.05,15.8,1.7,4.85);
+ frameOnTree(pieces[3],7.35,-1);
+ const bounds=[0,170,340,510,GALLERY.to+8];
+ for(let b=1;b<bounds.length;b++){
+   const lo=bounds[b-1],hi=bounds[b];
+   for(let d=lo+16;d<hi-8;d+=13.5){
+     for(const side of [-1,1]){
+       // Leave the entrance tree and its sign a clear sightline from the drop.
+       if(d<28)continue;
+       if(pieces.some(p=>p.side===side&&Math.abs(p.d-d)<7))continue;
+       const jitter=((d*13+side*7)%5)-2;
+       spruce(d+jitter*.15,GALLERY.s+side*(9.05+((d+side)&1)*.28),11.4+((d*3+side)&7)*.38,d+side);
+       spruce(d+6.4,GALLERY.s+side*(11.55+((d+2)&1)*.35),12.9+((d+side)&5)*.42,d*1.3);
+     }
+   }
+   for(const piece of pieces){
+     if(piece.d<lo||piece.d>=hi||piece.entrance)continue;
+     spruce(piece.d,GALLERY.s+piece.side*9.05,13.6,piece.d);
+     frameOnTree(piece,piece.d,piece.side)
+   }
+   for(const [a,c] of [[lo+10,min(hi-6,lo+78)],[lo+96,min(hi-4,lo+150)]])
+     if(c>a+8){ropeRun(a,c,-1);ropeRun(a+3,c-2,1)}
+   finishSection(lo,hi)
+ }
+ return function update(x,z){
+   for(const [group,u,v] of sections)group.visible=(x-u)**2+(z-v)**2<520**2
+ }
+}
+
+function galleryPieces(){
+ const titles=[
+   ['Mona Skisa','Leonardo Da Vinski','gold'],
+   ['Selfski','Vincent Van Snow','gold'],
+   ['Blue Nudeski','Henri MaPiste','wood'],
+   ['Le Reve Le Stoke','Pablo PaCatski','gold',true],
+   ['Self Portrait in a Velvet Snowboard','Skida Kahlo','gold'],
+   ['The Scream','Edvard Munch','gold'],
+   ['Pixel Selfski','Vincent Van Snow','wood'],
+   ['Woman in Pink','A. Modigliski','gold'],
+   ['Mackenzie Light','Lawren Snowharris','gold',false,true],
+   ['Starry Powder Night','Vincent Van Snow','gold'],
+   ['Girl with a Pearl Goggle','Johannes Vermeer','gold'],
+   ['Persistence of Powder','Salvador Dali','wood'],
+   ['American Gothic Skiers','Grant Wood','wood'],
+   ['The Great Powder Wave','Katsushika Hokusai','gold',false,true],
+   ['Water Lilies, Last Spike','Claude Monet','gold',false,true],
+   ['Birth of a Boarder','Sandro Botticelli','gold'],
+   ['The Night Patrol','Rembrandt Van Ride','gold',false,true],
+   ['Sunflowers in a Boot','Vincent Van Snow','gold'],
+   ['Stoke Cocoa','Andy Warhol','wood'],
+   ['The Kiss, Après','Gustav Klimt','gold'],
+   ['Avy Dogs Playing Poker','Cassius Coolidge','wood',false,true],
+   ["Whistler's Boarder",'James McNeill Whistler','gold']
+ ];
+ const pieces=[];
+ for(let i=0;i<titles.length;i++){
+   const [title,artist,frame,entrance,wide]=titles[i];
+   const col=i%5,row=(i/5)|0,cw=2048/5,ch=2048/5;
+   pieces.push({
+     title,artist,frame,wide:!!wide,entrance:!!entrance,
+     d:entrance?8.15:34+i*27.2,
+     side:entrance?-1:(i%2?1:-1),
+     u:(col*cw+10)/2048,v:1-(row*ch+ch-10)/2048,uw:(cw-20)/2048,vh:(ch-20)/2048,
+     plaque:[0,0,1,1]
+   })
+ }
+ return pieces
+}
+GALLERY.pieces=galleryPieces();
+
+function paintGalleryAtlas(pieces){
+ const c=document.createElement('canvas');c.width=2048;c.height=2048;
+ const g=c.getContext('2d');
+ g.fillStyle='#1a120c';g.fillRect(0,0,2048,2048);
+ pieces.forEach((p,i)=>{
+   const col=i%5,row=(i/5)|0,cw=2048/5,ch=2048/5,x=col*cw+10,y=row*ch+10,w=cw-20,h=ch-20;
+   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+   paintMasterpiece(g,p.title,x,y,w,h,i);
+   grain(g,x,y,w,h);
+   g.restore()
+ });
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ return t
+}
+function paintPlaqueAtlas(pieces){
+ const c=document.createElement('canvas');c.width=2048;c.height=1280;
+ const g=c.getContext('2d');
+ g.fillStyle='#f4f0e6';g.fillRect(0,0,2048,1280);
+ pieces.forEach((p,i)=>{
+   const col=i%5,row=(i/5)|0,x=col*409.6,y=row*256;
+   g.fillStyle='#fbf8f1';g.fillRect(x+10,y+28,390,200);
+   g.strokeStyle='#cfc6b6';g.lineWidth=4;g.strokeRect(x+10,y+28,390,200);
+   g.fillStyle='#1b2430';g.textAlign='center';g.textBaseline='middle';
+   g.font='700 42px Georgia, serif';
+   if(g.measureText(p.title).width>360){
+     const words=p.title.split(' '),mid=Math.ceil(words.length/2);
+     g.fillText(words.slice(0,mid).join(' '),x+205,y+88,360);
+     g.fillText(words.slice(mid).join(' '),x+205,y+132,360);
+     g.font='italic 30px Georgia, serif';g.fillStyle='#3d4a58';g.fillText(p.artist,x+205,y+182,360)
+   }else{
+     g.fillText(p.title,x+205,y+104,360);
+     g.font='italic 32px Georgia, serif';g.fillStyle='#3d4a58';g.fillText(p.artist,x+205,y+162,360)
+   }
+ });
+ pieces.forEach((p,i)=>{
+   const col=i%5,row=(i/5)|0;
+   p.plaque=[(col*409.6+10)/2048,1-(row*256+228)/1280,(col*409.6+400)/2048,1-(row*256+28)/1280]
+ });
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+ return t
+}
+function paintEntranceSign(){
+ const c=document.createElement('canvas');c.width=1024;c.height=480;
+ const g=c.getContext('2d');
+ g.fillStyle='#f7f4ee';g.fillRect(0,0,1024,480);
+ g.strokeStyle='#d9d3c8';g.lineWidth=10;g.strokeRect(8,8,1008,464);
+ const top='maSTerPiSTe',bot='GaLLeRy';
+ ransomLine(g,top,512,158,86);
+ ransomLine(g,bot,512,318,96);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ return t
+}
+function ransomLine(g,text,cx,cy,size){
+ const palette=['#1a1a1a','#c0392b','#1f4e79','#1e7a46','#6c3483','#b9770e','#922b21','#1a5276'];
+ g.textAlign='center';g.textBaseline='middle';
+ const widths=[...text].map(ch=>{g.font='900 '+size+'px "Arial Black", Impact, sans-serif';return g.measureText(ch).width+10});
+ let x=cx-widths.reduce((a,b)=>a+b,0)/2;
+ [...text].forEach((ch,i)=>{
+   const w=widths[i],h=size*1.05,rot=((i*17)%9-4)*.035;
+   g.save();g.translate(x+w/2,cy);g.rotate(rot);
+   g.fillStyle=palette[i%palette.length];g.fillRect(-w/2,-h/2,w-4,h);
+   g.fillStyle=i%3===0?'#f4f0e6':'#fff';
+   g.font='900 '+(ch===ch.toUpperCase()?size:size*.86)+'px "Arial Black", Impact, sans-serif';
+   g.fillText(ch,0,4);g.restore();
+   x+=w
+ })
+}
+function grain(g,x,y,w,h){
+ const img=g.getImageData(x,y,w,h),d=img.data;
+ for(let i=0;i<d.length;i+=4){
+   const n=((i*13)%17)-8;
+   d[i]=Math.max(0,Math.min(255,d[i]+n));
+   d[i+1]=Math.max(0,Math.min(255,d[i+1]+n));
+   d[i+2]=Math.max(0,Math.min(255,d[i+2]+n*.6))
+ }
+ g.putImageData(img,x,y)
+}
+function paintMasterpiece(g,title,x,y,w,h,i){
+ const fill=(c,a,b,c2,d)=>{g.fillStyle=c;g.fillRect(x+a,y+b,c2,d)};
+ const oval=(c,cx,cy,rx,ry,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x+cx,y+cy,rx,ry,rot,0,Math.PI*2);g.fill()};
+ const stroke=(c,lw)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round'};
+ const poly=(c,pts)=>{g.fillStyle=c;g.beginPath();pts.forEach(([px,py],n)=>n?g.lineTo(x+px,y+py):g.moveTo(x+px,y+py));g.closePath();g.fill()};
+ if(title==='Mona Skisa'){
+   fill('#6d7d58',0,0,w,h);fill('#9bb4c4',0,0,w,h*.46);
+   g.fillStyle='#7d97a6';g.beginPath();g.moveTo(x,y+h*.42);g.lineTo(x+w*.16,y+h*.20);g.lineTo(x+w*.32,y+h*.38);g.lineTo(x+w*.50,y+h*.16);g.lineTo(x+w*.68,y+h*.36);g.lineTo(x+w*.86,y+h*.18);g.lineTo(x+w,y+h*.34);g.lineTo(x+w,y+h*.50);g.lineTo(x,y+h*.50);g.fill();
+   fill('#c5d5c0',0,h*.44,w,h*.08);
+   fill('#3e4a34',0,h*.68,w,h*.32);
+   fill('#2c3a28',w*.04,h*.62,w*.16,h*.28);fill('#2c3a28',w*.80,h*.60,w*.16,h*.30);
+   g.fillStyle='#2a2118';g.beginPath();g.moveTo(x+w*.22,y+h*.30);g.quadraticCurveTo(x+w*.14,y+h*.70,x+w*.30,y+h*.84);g.lineTo(x+w*.70,y+h*.84);g.quadraticCurveTo(x+w*.86,y+h*.70,x+w*.78,y+h*.30);g.quadraticCurveTo(x+w*.50,y+h*.10,x+w*.22,y+h*.30);g.fill();
+   oval('#e6c4a0',w/2,h*.46,w*.17,h*.21);
+   oval('#d7b08a',w/2,h*.52,w*.12,h*.14);
+   fill('#1a2430',w*.33,h*.30,w*.34,h*.055);
+   fill('#8fd0ea',w*.35,h*.312,w*.12,h*.028);fill('#8fd0ea',w*.53,h*.312,w*.12,h*.028);
+   fill('#243018',w*.488,h*.308,w*.024,h*.036);
+   oval('#3b2a22',w*.435,h*.455,4.5,3);oval('#3b2a22',w*.565,h*.455,4.5,3);
+   stroke('#8a5a42',2.2);g.beginPath();g.arc(x+w/2,y+h*.545,15,.2,Math.PI-.2);g.stroke();
+   fill('#3a2a22',w*.26,h*.68,w*.48,h*.20);
+   oval('#e0bc96',w*.40,h*.80,24,13,.4);oval('#e0bc96',w*.60,h*.80,24,13,-.4);
+   fill('#1f6f4a',w*.08,h*.86,w*.08,h*.08);fill('#c0392b',w*.84,h*.84,w*.08,h*.10)
+ }else if(title==='Selfski'){
+   fill('#1a4f8c',0,0,w,h);
+   for(let k=0;k<38;k++){stroke(k%2?'#f4d03f':'#7ec8f0',6);g.beginPath();g.arc(x+w*.50,y+h*.46,14+k*8,k*.18,Math.PI*1.75+k*.18);g.stroke()}
+   oval('#e2b48a',w*.50,h*.50,w*.19,h*.24);
+   g.fillStyle='#b03a2e';g.beginPath();g.moveTo(x+w*.32,y+h*.58);g.quadraticCurveTo(x+w*.50,y+h*.96,x+w*.68,y+h*.58);g.quadraticCurveTo(x+w*.50,y+h*.70,x+w*.32,y+h*.58);g.fill();
+   fill('#c0392b',w*.30,h*.20,w*.40,h*.10);fill('#922b21',w*.32,h*.29,w*.36,h*.03);
+   oval('#f4efe4',w*.68,h*.46,w*.07,h*.10);
+   oval('#1c2830',w*.43,h*.46,7,5);oval('#1c2830',w*.57,h*.46,7,5);
+   stroke('#1c2830',2.6);g.beginPath();g.moveTo(x+w*.45,y+h*.58);g.quadraticCurveTo(x+w*.50,y+h*.61,x+w*.55,y+h*.58);g.stroke();
+   fill('#1a5276',w*.20,h*.78,w*.60,h*.18);
+   fill('#8fd0ea',w*.28,h*.84,w*.18,h*.04);fill('#8fd0ea',w*.54,h*.84,w*.18,h*.04)
+ }else if(title==='Blue Nudeski'){
+   fill('#f3eee4',0,0,w,h);
+   // Matisse cut-out: reclining blue figure, one arm folded behind the head, ski boots on.
+   g.fillStyle='#1c6fbe';g.beginPath();
+   g.moveTo(x+w*.16,y+h*.58);
+   g.bezierCurveTo(x+w*.08,y+h*.46,x+w*.14,y+h*.34,x+w*.28,y+h*.38);
+   g.bezierCurveTo(x+w*.30,y+h*.24,x+w*.42,y+h*.16,x+w*.54,y+h*.24);
+   g.quadraticCurveTo(x+w*.62,y+h*.14,x+w*.74,y+h*.22);
+   g.bezierCurveTo(x+w*.86,y+h*.16,x+w*.92,y+h*.30,x+w*.80,y+h*.36);
+   g.bezierCurveTo(x+w*.94,y+h*.42,x+w*.90,y+h*.56,x+w*.74,y+h*.58);
+   g.bezierCurveTo(x+w*.70,y+h*.72,x+w*.52,y+h*.78,x+w*.38,y+h*.68);
+   g.bezierCurveTo(x+w*.30,y+h*.80,x+w*.14,y+h*.74,x+w*.16,y+h*.58);
+   g.closePath();g.fill();
+   oval('#1760a8',w*.78,h*.28,w*.08,h*.09);
+   g.fillStyle='#155896';g.beginPath();g.moveTo(x+w*.58,y+h*.22);g.quadraticCurveTo(x+w*.70,y+h*.10,x+w*.82,y+h*.24);g.quadraticCurveTo(x+w*.70,y+h*.20,x+w*.58,y+h*.28);g.fill();
+   stroke('#f3eee4',5);g.beginPath();g.moveTo(x+w*.28,y+h*.46);g.quadraticCurveTo(x+w*.46,y+h*.38,x+w*.64,y+h*.48);g.stroke();
+   stroke('#d4e6f6',3.2);g.beginPath();g.moveTo(x+w*.34,y+h*.58);g.quadraticCurveTo(x+w*.50,y+h*.66,x+w*.66,y+h*.56);g.stroke();
+   fill('#12487c',w*.20,h*.76,w*.18,h*.07);fill('#12487c',w*.50,h*.78,w*.18,h*.07);
+   fill('#0e2f55',w*.16,h*.88,w*.30,h*.026);fill('#0e2f55',w*.50,h*.88,w*.30,h*.026);
+   fill('#8fd0ea',w*.20,h*.868,w*.08,h*.012);fill('#8fd0ea',w*.54,h*.868,w*.08,h*.012)
+ }else if(title==='Le Reve Le Stoke'){
+   fill('#1a4e88',0,0,w,h);
+   for(let r=0;r<9;r++)for(let c=0;c<7;c++)oval((r+c)%2?'#2d6aaa':'#215992',w*(.08+c*.14),h*(.05+r*.07),7,7);
+   fill('#a32020',w*.00,h*.34,w*.34,h*.58);
+   fill('#7c1414',w*.00,h*.34,w*.06,h*.58);
+   oval('#c43333',w*.16,h*.36,w*.16,h*.08);
+   g.fillStyle='#6a3a8c';g.beginPath();
+   g.moveTo(x+w*.30,y+h*.48);g.quadraticCurveTo(x+w*.22,y+h*.80,x+w*.48,y+h*.86);
+   g.lineTo(x+w*.92,y+h*.74);g.quadraticCurveTo(x+w*.98,y+h*.50,x+w*.72,y+h*.44);g.closePath();g.fill();
+   fill('#f4f0e6',w*.34,h*.56,w*.28,h*.08);
+   oval('#f3d2b0',w*.66,h*.60,14,10);
+   oval('#f0c43a',w*.36,h*.30,w*.16,h*.20,-.35);
+   oval('#f6f1e6',w*.56,h*.28,w*.15,h*.19,.28);
+   oval('#c9a227',w*.32,h*.16,w*.12,h*.07);
+   stroke('#2c2118',2.8);
+   g.beginPath();g.moveTo(x+w*.30,y+h*.30);g.quadraticCurveTo(x+w*.36,y+h*.34,x+w*.43,y+h*.29);g.stroke();
+   g.beginPath();g.moveTo(x+w*.52,y+h*.28);g.quadraticCurveTo(x+w*.58,y+h*.32,x+w*.65,y+h*.27);g.stroke();
+   g.fillStyle='#e08a2a';g.beginPath();g.moveTo(x+w*.26,y+h*.34);g.lineTo(x+w*.40,y+h*.38);g.lineTo(x+w*.28,y+h*.43);g.closePath();g.fill();
+   g.fillStyle='#e7c2a4';g.beginPath();g.moveTo(x+w*.62,y+h*.32);g.lineTo(x+w*.74,y+h*.36);g.lineTo(x+w*.62,y+h*.41);g.closePath();g.fill();
+   fill('#8d99a6',w*.58,h*.68,w*.28,h*.10);
+   fill('#1f4e79',w*.14,h*.88,w*.32,h*.030);fill('#f4fbff',w*.12,h*.912,w*.36,h*.016);
+   fill('#1f4e79',w*.52,h*.88,w*.32,h*.030);fill('#f4fbff',w*.50,h*.912,w*.36,h*.016)
+ }else if(title==='Self Portrait in a Velvet Snowboard'){
+   fill('#4a2040',0,0,w,h);fill('#2e1428',0,h*.74,w,h*.26);
+   for(let k=0;k<13;k++)oval(k%2?'#e74c3c':'#f7dc6f',w*.12+k*w*.064,h*.14,13,11);
+   oval('#1a120c',w*.50,h*.26,w*.24,h*.11);
+   oval('#e8c4a0',w*.50,h*.44,w*.17,h*.21);
+   fill('#1a120c',w*.36,h*.355,w*.28,h*.022);
+   oval('#1c2830',w*.43,h*.43,6,5);oval('#1c2830',w*.57,h*.43,6,5);
+   stroke('#6b3a2a',2);g.beginPath();g.moveTo(x+w*.46,y+h*.55);g.lineTo(x+w*.54,y+h*.55);g.stroke();
+   fill('#7b241c',w*.46,h*.50,w*.08,h*.028);
+   fill('#1f4e79',w*.18,h*.66,w*.64,h*.20);
+   fill('#f4fbff',w*.26,h*.73,w*.48,h*.032);fill('#c0392b',w*.47,h*.67,w*.06,h*.10);
+   oval('#f4d03f',w*.24,h*.77,7,7);oval('#f4d03f',w*.76,h*.77,7,7)
+ }else if(title==='The Scream'){
+   const sky=g.createLinearGradient(x,y,x,y+h*.55);sky.addColorStop(0,'#f6c445');sky.addColorStop(.45,'#e67e22');sky.addColorStop(1,'#c0392b');
+   g.fillStyle=sky;g.fillRect(x,y,w,h*.55);
+   for(let k=0;k<9;k++){stroke(k%2?'#f8d56b':'#d35400',11);g.beginPath();g.moveTo(x,y+8+k*16);g.bezierCurveTo(x+w*.30,y-10+k*16,x+w*.64,y+28+k*16,x+w,y+6+k*16);g.stroke()}
+   fill('#1a5276',0,h*.46,w,h*.20);
+   fill('#163044',0,h*.62,w,h*.38);
+   stroke('#d4b15a',16);g.beginPath();g.moveTo(x+4,y+h*.90);g.lineTo(x+w-4,y+h*.52);g.stroke();
+   stroke('#f7ecc4',4);g.beginPath();g.moveTo(x+4,y+h*.86);g.lineTo(x+w-4,y+h*.48);g.stroke();
+   fill('#1c2830',w*.18,h*.56,w*.045,h*.16);fill('#1c2830',w*.76,h*.54,w*.045,h*.18);
+   oval('#1c2830',w*.20,h*.54,7,8);oval('#1c2830',w*.78,h*.52,7,8);
+   g.fillStyle='#1a2330';g.beginPath();g.moveTo(x+w*.36,y+h*.58);g.quadraticCurveTo(x+w*.50,y+h*.52,x+w*.64,y+h*.58);g.lineTo(x+w*.72,y+h*.98);g.lineTo(x+w*.28,y+h*.98);g.closePath();g.fill();
+   oval('#f0d2ae',w*.50,h*.40,w*.105,h*.145);
+   oval('#f0d2ae',w*.355,h*.42,12,18);oval('#f0d2ae',w*.645,h*.42,12,18);
+   oval('#1c2830',w*.455,h*.37,5,8);oval('#1c2830',w*.545,h*.37,5,8);
+   oval('#1c2830',w*.50,h*.48,7,11);
+   stroke('#c9a27a',2);g.beginPath();g.moveTo(x+w*.42,y+h*.34);g.quadraticCurveTo(x+w*.50,y+h*.30,x+w*.58,y+h*.34);g.stroke()
+ }else if(title==='Pixel Selfski'){
+   fill('#3aa7b8',0,0,w,h);
+   const px=Math.max(14,Math.floor(w/18)),ox=x+(w-10*px)/2,oy=y+h*.10;
+   const cells=[
+     '0033333300','0332222330','3221111223','3211111123','3214411423',
+     '3211111123','3221551223','0322112230','0033333300','0011111100',
+     '0111111110','0111111110'
+   ];
+   const pal=['#3aa7b8','#f0d2a8','#6b3a22','#1f4e79','#1c2830','#c0392b'];
+   cells.forEach((row,r)=>[...row].forEach((ch,c)=>{g.fillStyle=pal[+ch];g.fillRect(ox+c*px,oy+r*px,px-1,px-1)}));
+   fill('#1a5276',w*.14,h*.82,w*.72,h*.10)
+ }else if(title==='Woman in Pink'){
+   fill('#f6d5cc',0,0,w,h);fill('#f8e8f0',0,h*.62,w,h*.38);
+   oval('#f0c2a0',w/2,h*.40,w*.18,h*.22);fill('#e91e63',w*.24,h*.60,w*.52,h*.28);
+   oval('#1c2830',w*.43,h*.38,7,8);oval('#1c2830',w*.57,h*.38,7,8);
+   fill('#6d4c41',w*.34,h*.18,w*.32,h*.12);
+   fill('#1a5276',w*.30,h*.28,w*.40,h*.04);fill('#8fd0ea',w*.34,h*.29,w*.12,h*.025);fill('#8fd0ea',w*.54,h*.29,w*.12,h*.025);
+   stroke('#c47a6a',3);g.beginPath();g.arc(x+w/2,y+h*.50,14,.15,Math.PI-.15);g.stroke()
+ }else if(title==='Mackenzie Light'){
+   fill('#7eb0d4',0,0,w,h*.40);fill('#eef6fb',0,h*.40,w,h*.60);
+   g.fillStyle='#d5e4ef';g.beginPath();g.moveTo(x,y+h*.48);g.lineTo(x+w*.20,y+h*.18);g.lineTo(x+w*.38,y+h*.44);g.lineTo(x+w*.60,y+h*.14);g.lineTo(x+w*.78,y+h*.40);g.lineTo(x+w,y+h*.22);g.lineTo(x+w,y+h*.54);g.lineTo(x,y+h*.54);g.fill();
+   fill('#f7fbfe',0,h*.50,w,h*.08);
+   fill('#c0392b',w*.38,h*.58,w*.20,h*.09);fill('#5d6d7e',w*.36,h*.54,w*.24,h*.03);
+   fill('#f4fbff',0,h*.78,w,h*.22);
+   fill('#1a5276',w*.16,h*.68,w*.04,h*.12);fill('#1a5276',w*.78,h*.66,w*.04,h*.13);
+   fill('#c0392b',w*.15,h*.66,w*.06,h*.03);fill('#c0392b',w*.77,h*.64,w*.06,h*.03)
+ }else if(title==='Starry Powder Night'){
+   fill('#0b1744',0,0,w,h);
+   for(let k=0;k<56;k++){g.fillStyle=k%3?'#f7dc6f':'#f4fbff';g.beginPath();g.arc(x+14+(k*47)%(w-20),y+12+(k*29)%(h*.50),2+(k%3),0,Math.PI*2);g.fill()}
+   stroke('#f4d03f',7);for(let k=0;k<7;k++){g.beginPath();g.arc(x+w*.70,y+h*.18,14+k*13,.2,Math.PI*1.8);g.stroke()}
+   oval('#f7dc6f',w*.22,h*.16,16,16);
+   fill('#1b2631',0,h*.64,w,h*.36);fill('#eaf4fb',0,h*.76,w,h*.24);
+   poly('#243444',[[w*.16,h*.70],[w*.22,h*.52],[w*.30,h*.70]]);
+   poly('#243444',[[w*.54,h*.68],[w*.64,h*.48],[w*.74,h*.68]]);
+   fill('#1a5276',w*.40,h*.70,w*.05,h*.12)
+ }else if(title==='Girl with a Pearl Goggle'){
+   fill('#1c2833',0,0,w,h);oval('#e8c4a0',w*.50,h*.48,w*.20,h*.24);
+   fill('#1a5276',w*.28,h*.18,w*.44,h*.14);fill('#5dade2',w*.32,h*.30,w*.36,h*.05);
+   fill('#8fd0ea',w*.34,h*.31,w*.12,h*.03);fill('#8fd0ea',w*.54,h*.31,w*.12,h*.03);
+   oval('#f4fbff',w*.70,h*.58,14,17);oval('#d6eaf8',w*.68,h*.55,5,6);
+   oval('#1c2830',w*.42,h*.46,7,5);oval('#1c2830',w*.56,h*.46,7,5);
+   stroke('#c9a57c',2);g.beginPath();g.arc(x+w*.5,y+h*.58,14,.2,Math.PI-.2);g.stroke();
+   fill('#6c3483',w*.30,h*.70,w*.40,h*.16)
+ }else if(title==='Persistence of Powder'){
+   fill('#d4ac6e',0,0,w,h);fill('#85c1e9',0,0,w,h*.36);
+   fill('#c0392b',w*.10,h*.62,w*.18,h*.22);
+   oval('#f4d03f',w*.36,h*.52,w*.22,h*.07);oval('#f4d03f',w*.70,h*.60,w*.16,h*.06);
+   stroke('#1c2830',3);g.beginPath();g.moveTo(x+w*.36,y+h*.52);g.lineTo(x+w*.36,y+h*.40);g.stroke();
+   g.beginPath();g.arc(x+w*.36,y+h*.38,8,0,Math.PI*2);g.stroke();
+   fill('#1a5276',w*.24,h*.82,w*.16,h*.03);fill('#1a5276',w*.58,h*.82,w*.16,h*.03);
+   fill('#f4fbff',0,h*.88,w,h*.12)
+ }else if(title==='American Gothic Skiers'){
+   fill('#d5dbdb',0,0,w,h);fill('#f4fbff',0,h*.74,w,h*.26);
+   fill('#f7f1e3',w*.24,h*.14,w*.52,h*.56);
+   fill('#7f8c8d',w*.46,h*.16,w*.08,h*.18);
+   oval('#e8c4a0',w*.40,h*.36,26,32);oval('#e8c4a0',w*.62,h*.38,24,30);
+   fill('#1a5276',w*.32,h*.26,w*.16,h*.04);fill('#1a5276',w*.54,h*.28,w*.16,h*.04);
+   fill('#2c3e50',w*.32,h*.50,40,h*.26);fill('#7b241c',w*.54,h*.52,40,h*.24);
+   stroke('#1c2830',4);g.beginPath();g.moveTo(x+w*.40,y+h*.46);g.lineTo(x+w*.40,y+h*.88);g.moveTo(x+w*.62,y+h*.48);g.lineTo(x+w*.62,y+h*.88);g.stroke();
+   fill('#1a5276',w*.26,h*.88,w*.18,h*.03);fill('#1a5276',w*.56,h*.88,w*.18,h*.03)
+ }else if(title==='The Great Powder Wave'){
+   fill('#f4efe4',0,0,w,h);fill('#1a5276',0,h*.58,w,h*.42);
+   g.fillStyle='#f4fbff';g.beginPath();g.moveTo(x,y+h*.78);g.quadraticCurveTo(x+w*.22,y+h*.08,x+w*.50,y+h*.42);g.quadraticCurveTo(x+w*.70,y+h*.78,x+w,y+h*.52);g.lineTo(x+w,y+h);g.lineTo(x,y+h);g.fill();
+   g.fillStyle='#d6eaf8';g.beginPath();g.moveTo(x+w*.18,y+h*.46);g.quadraticCurveTo(x+w*.34,y+h*.22,x+w*.48,y+h*.48);g.fill();
+   fill('#1a5276',w*.62,h*.34,w*.05,h*.16);fill('#c0392b',w*.58,h*.30,w*.10,h*.05);
+   fill('#f4fbff',w*.20,h*.70,w*.28,h*.04)
+ }else if(title==='Water Lilies, Last Spike'){
+   fill('#1a6b5c',0,0,w,h);fill('#148f77',0,h*.55,w,h*.45);
+   for(let k=0;k<22;k++)oval(k%2?'#f5b7b1':'#f9e79f',28+(k*53)%(w-40),36+(k*37)%(h-40),28,16);
+   for(let k=0;k<8;k++)oval('#82e0aa',40+(k*61)%(w-50),50+(k*43)%(h-50),18,10);
+   stroke('#d5f5e3',3);g.beginPath();g.moveTo(x+20,y+h*.74);g.quadraticCurveTo(x+w/2,y+h*.52,x+w-20,y+h*.78);g.stroke()
+ }else if(title==='Birth of a Boarder'){
+   fill('#85c1e9',0,0,w,h);fill('#f4fbff',0,h*.70,w,h*.30);
+   oval('#f8d7b0',w*.62,h*.28,w*.18,h*.10);
+   oval('#f5cba7',w/2,h*.34,w*.11,h*.12);
+   fill('#f5cba7',w*.44,h*.44,w*.12,h*.22);
+   fill('#f4d03f',w*.30,h*.22,w*.40,h*.06);
+   fill('#1a5276',w*.22,h*.78,w*.56,h*.05);fill('#f4fbff',w*.26,h*.84,w*.48,h*.03);
+   oval('#f5cba7',w*.34,h*.50,12,18);oval('#f5cba7',w*.66,h*.48,12,18)
+ }else if(title==='The Night Patrol'){
+   fill('#1c2833',0,0,w,h);fill('#f4d03f',w*.32,h*.12,w*.36,h*.16);
+   fill('#f7dc6f',w*.38,h*.16,w*.24,h*.08);
+   for(let k=0;k<5;k++){oval('#e8c4a0',w*.16+k*w*.16,h*.46,22,26);fill(k%2?'#922b21':'#1a5276',w*.10+k*w*.16,h*.58,36,h*.24);fill('#1a5276',w*.12+k*w*.16,h*.38,28,10)}
+   fill('#c0392b',w*.08,h*.84,w*.84,h*.04)
+ }else if(title==='Sunflowers in a Boot'){
+   fill('#f4d03f',0,0,w,h);fill('#f7dc6f',0,0,w,h*.18);
+   for(let k=0;k<6;k++){const cx=w*.22+(k%3)*w*.28,cy=h*.24+((k/3)|0)*h*.26;oval('#f39c12',cx,cy,w*.11,h*.10);oval('#6e2c00',cx,cy,w*.045,h*.04)}
+   fill('#5d3a1a',w*.36,h*.68,w*.28,h*.22);fill('#3e2723',w*.34,h*.86,w*.32,h*.06);
+   fill('#1a5276',w*.40,h*.72,w*.20,h*.04)
+ }else if(title==='Stoke Cocoa'){
+   fill('#f4f6f7',0,0,w,h);fill('#c0392b',w*.24,h*.14,w*.52,h*.70);
+   fill('#922b21',w*.24,h*.14,w*.52,h*.08);
+   g.fillStyle='#f4f6f7';g.font='900 '+Math.round(w*.13)+'px Arial';g.textAlign='center';g.textBaseline='middle';
+   g.fillText('STOKE',x+w/2,y+h*.44);g.font='700 '+Math.round(w*.08)+'px Arial';g.fillText('COCOA',x+w/2,y+h*.60);
+   oval('#f4fbff',w*.50,h*.78,w*.10,h*.04)
+ }else if(title==='The Kiss, Après'){
+   fill('#d4ac0d',0,0,w,h);
+   for(let k=0;k<48;k++){g.fillStyle=k%2?'#f9e79f':'#b7950b';g.fillRect(x+(k*37)%w,y+(k*53)%h,18,18)}
+   oval('#e8c4a0',w*.38,h*.36,w*.12,h*.14);oval('#e8c4a0',w*.62,h*.38,w*.11,h*.13);
+   fill('#6c3483',w*.26,h*.52,w*.48,h*.30);
+   fill('#f4d03f',w*.30,h*.56,w*.16,h*.08);fill('#f4d03f',w*.54,h*.56,w*.16,h*.08)
+ }else if(title==='Avy Dogs Playing Poker'){
+   fill('#3e2723',0,0,w,h);fill('#5d4037',0,h*.62,w,h*.38);
+   fill('#1b5e20',w*.08,h*.48,w*.84,h*.28);
+   const dogs=[['#c9a27a',.22],['#8d6e63',.40],['#efe6d6',.58],['#6d4c41',.76]];
+   dogs.forEach(([fur,px],n)=>{
+     oval(fur,w*px,h*.40,w*.09,h*.12);
+     oval('#3e2723',w*px,h*.34,w*.07,h*.05);
+     fill(n%2?'#c0392b':'#1a5276',w*(px-.07),h*.50,w*.14,h*.16);
+     oval('#1c2830',w*(px-.03),h*.39,4,3);oval('#1c2830',w*(px+.03),h*.39,4,3);
+     fill('#f4fbff',w*(px-.05),h*.58,w*.04,h*.06)
+   });
+   fill('#f4d03f',w*.30,h*.70,w*.10,h*.04);fill('#f4d03f',w*.56,h*.70,w*.10,h*.04)
+ }else{
+   fill('#2c3e50',0,0,w,h);fill('#1c2833',0,h*.70,w,h*.30);
+   oval('#d5c4a1',w*.50,h*.42,w*.16,h*.22);
+   fill('#1a1a1a',w*.34,h*.16,w*.32,h*.16);
+   fill('#c0392b',w*.30,h*.30,w*.40,h*.035);
+   fill('#8fd0ea',w*.36,h*.305,w*.10,h*.02);fill('#8fd0ea',w*.54,h*.305,w*.10,h*.02);
+   oval('#1c2830',w*.44,h*.42,5,4);oval('#1c2830',w*.56,h*.42,5,4);
+   fill('#1a252f',w*.28,h*.62,w*.44,h*.22);
+   fill('#1a5276',w*.22,h*.86,w*.56,h*.035);fill('#f4fbff',w*.26,h*.895,w*.48,h*.018)
+ }
+}
 
 </script>
 
@@ -3714,6 +4271,7 @@ function makeSlides(scene,M,p,action,notify,random=Math.random){
      const period=clock;clock=0;
      const {x,z}=p;
      if(PARK.distance(x,z)>-35&&PARK.distance(x,z)<720&&Math.abs(PARK.side(x,z))<64)return;
+     if(GALLERY.contains(x,z))return;
      const {dx,dz,degrees}=gradient(x,z),rate=slideRate(degrees,M.clearance(x,z),depth);
      if(!rate||random()>=1-Math.exp(-period*rate))return;
      const flank=(random()<.5?-1:1)*10;
@@ -4002,7 +4560,7 @@ function makeMountain(scene) {
       }
     }
   }
-  for(const r of [...runs,...lifts,...PARK.routes]) {
+  for(const r of [...runs,...lifts,...PARK.routes,GALLERY.route,...GALLERY.links]) {
     let L=0;
     r.dist=[0];
     for(let i=1;i<r.points.length;i++){
@@ -4015,6 +4573,8 @@ function makeMountain(scene) {
     if(r.type){line(r.points[0],r.points[0],33);line(r.points.at(-1),r.points.at(-1),31)}
   }
   line(PARK.point(-22,6),PARK.point(690,6),52);
+  line(PARK.point(-18,GALLERY.s),PARK.point(GALLERY.to,GALLERY.s),9.4);
+  line(PARK.point(2,44),PARK.point(18,GALLERY.s),8.2);
   for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){
     const x=X+i*S,z=Z+j*S;
     heights[k]=DEM.height(x,z);
@@ -5054,7 +5614,7 @@ function makeMountain(scene) {
     for(let i=0;i<100;i++) {
       const x=cx*grid+(i%10+.07+r()*.86)*step,
             z=cz*grid+(Math.floor(i/10)+.07+r()*.86)*step;
-      if(r()>=cover(x,z)*.96||clearance(x,z)<=.55)continue;
+      if(r()>=cover(x,z)*.96||clearance(x,z)<=.55||GALLERY.clears(x,z))continue;
       const y=height(x,z);
       if(!Number.isFinite(y))continue;
       const age=r(), f=clamp((y-1580)/520);
@@ -6102,7 +6662,7 @@ function effects(scene,M,A,p){
  }
  const t=A.stoke;
  const right=2.53,forward=5.85;
- sign([['Critical Path',0,'blue'],['SWF · Revy Park',-.6,'black'],['Snow Rodeo',-1,'black'],['The Last Spike',-1,'green']],t.x+sin(t.angle)*forward+cos(t.angle)*right,t.z-cos(t.angle)*forward+sin(t.angle)*right,t.angle-.31);
+ sign([['Critical Path',0,'blue'],['SWF · Revy Park',-.6,'black'],['Art Gallery · Masterpiste',.7,'green'],['Snow Rodeo',-1,'black'],['The Last Spike',-1,'green']],t.x+sin(t.angle)*forward+cos(t.angle)*right,t.z-cos(t.angle)*forward+sin(t.angle)*right,t.angle-.31);
  for(const item of A.places){
    if(item.group!=='Trails'||item.r.length<290||signs.some(r=>hypot(r.position.x-item.x,r.position.z-item.z)<98))continue;
    const a=item.angle,off=item.difficulty==='blue'?14:item.difficulty==='green'?7:10;
@@ -6110,7 +6670,7 @@ function effects(scene,M,A,p){
  }
  function guides(r,d){
    for(const root of signs)root.visible=hypot(root.position.x-p.x,root.position.z-p.z)<220;
-   gates.length=0;posts.count=flags.count=0;if(!r||r.type||r.visit||r.learn||r.park||r.yamTown)return;
+   gates.length=0;posts.count=flags.count=0;if(!r||r.type||r.visit||r.learn||r.park||r.yamTown||r.gallery)return;
    let n=0,step=r.difficulty==='green'?32:43;
    for(let i=max(0,Math.floor((d-45)/step)*step);i<min(r.length-2,d+580);i+=step){
      let [x,z]=A.at(r,i),[u,v]=A.at(r,i+2),a=Math.atan2(u-x,z-v);
@@ -6825,6 +7385,7 @@ function makeAtlas(M,player,pick){
     featured.push({name:"Yam Town · Devil's Club",x:YAMTOWN.start.x,z:YAMTOWN.start.z,angle:YAMTOWN.start.angle,r:YAMTOWN.route,d:0,difficulty:'blue',alt:M.height(YAMTOWN.start.x,YAMTOWN.start.z),search:'yam town yams turbo bambi roam art installation devil club glade find you',info:'ROAM · The Yams Will Find You'});
   }
   const parks=PARK.routes.map(r=>({...start(r),info:r.info,search:'revy trick terrain park freestyle jumps rails stoke'}));
+  const gallery={...start(GALLERY.route),info:GALLERY.route.info,search:'art gallery masterpiste roam paintings stoke gnome tasty glades'};
   const parkPin=$('parkPin');
   const learners=RESORT.practice.map(r=>({...start(r),search:'bunny hills beginner learning area practice magic carpet kids '+(r.carpet==='Cupcake'?'zone upper gondola':'mid mountain')}));
   const sites=RESORT.buildings.map(b=>{
@@ -6845,7 +7406,7 @@ function makeAtlas(M,player,pick){
     const group=tracks.filter(b=>b.name===a.name);
     if(group.length>1) a.label=a.name+' · '+(group.indexOf(a)+1);
   }
-  for(const [group,list] of [['Drop points',featured],['Trick park · Stoke Chair',parks],['Bunny hills',learners],['Lodges & school',sites],['Ride a lift',boarding],['Trails',tracks]]){
+  for(const [group,list] of [['Drop points',featured],['Trick park · Stoke Chair',[...parks,gallery]],['Bunny hills',learners],['Lodges & school',sites],['Ride a lift',boarding],['Trails',tracks]]){
     for(let s of list){s.group=group;places.push(s)}
   }
   function raster(){
@@ -6868,6 +7429,7 @@ function makeAtlas(M,player,pick){
     for(const r of runs)stroke(r,colors[r.difficulty],mini?4.2:2.15);
     for(const r of PARK.routes)stroke(r,'white',mini?8:5.5);
     for(const r of PARK.routes)stroke(r,'#db591b',mini?5:3.2);
+    stroke(GALLERY.route,'white',mini?7:4.6);stroke(GALLERY.route,'#d4a017',mini?4.4:2.6);
     g.setLineDash([7/ratio,3/ratio]);
     for(const r of lifts)stroke(r,colors.lift,mini?5:3);
     g.setLineDash([]);
@@ -6982,6 +7544,7 @@ function makeAtlas(M,player,pick){
     }
     if(zoom>1.35)for(const item of tracks)label(item.name,...at(item.r,item.r.length*.45),colors[item.difficulty]);
     if(typeof YAMTOWN!=='undefined')label('Yam Town',YAMTOWN.start.x,YAMTOWN.start.z,'#c45a2a');
+    label('Masterpiste Gallery',GALLERY.route.points[0][0],GALLERY.route.points[0][1],'#8a6a28');
     for(const p of icons)marker(p);
     dot(c,...pos(player.x,player.z),player.angle,1);
     if(hover&&hover!==selected&&(!hover.r?.park||parkPin.hidden))label(hover.name,anchor(hover).x,anchor(hover).z,'#16263d',true)
@@ -7033,6 +7596,8 @@ function makeAtlas(M,player,pick){
     if(closest)return closest;
     const park=near(u,v,PARK.routes);
     if(park.dist<min(10,max(5,4/scale))&&park.dist<n.dist)return parks.find(q=>q.r===park.r);
+    const art=near(u,v,[GALLERY.route]);
+    if(art.dist<min(10,max(5,4/scale))&&art.dist<n.dist)return gallery;
     if(M.height(u,v)<FINISH.alt)return featured[4];
     if(n.dist<max(18,7/scale))return start(n.r,n.r.name||'Connector',min(n.d,max(0,n.r.length-10)));
     if(u< -2460||u>2910||v< -3320||v>1390||n.dist>250)return null;
@@ -7072,7 +7637,7 @@ function makeAtlas(M,player,pick){
   };
   $('filter').oninput=list;$('travel').onclick=()=>pick(selected);
   function open(initial){zoom=1;center=[200,-940];$('filter').value='';hover=null;list();choose(initial,local(initial))}
-  return {stoke,spike:{upper,mid,low,junction,turn:upper.dist[upper.points.indexOf(junction)]},open,mini,near,start,at,draw,boarding,places,raster,tour,summitTour:featured[1],sites,learners,parks}
+  return {stoke,spike:{upper,mid,low,junction,turn:upper.dist[upper.points.indexOf(junction)]},open,mini,near,start,at,draw,boarding,places,raster,tour,summitTour:featured[1],sites,learners,parks,gallery}
 }
 
 </script>
@@ -7658,6 +8223,7 @@ function launch(){
  const parkArt=buildParkArt(scene,H,PARK,L.obstacles);buildRails(scene,H,PARK);
  CLIFFS.build(scene,H);
  const yamTown=buildYamTown(scene,H,L.obstacles);
+ const galleryArt=buildGalleryArt(scene,H,GALLERY,L.obstacles);
  const race=raceStart(A),timer=makeRunTimer();
  const parkApproach=ROUTES.runs.find(r=>r.name==='SWF');
  const actors=[makeRider(false),makeRider(true)],fx=effects(scene,M,A,p),sound=makeAudio(L.obstacles);
@@ -7765,7 +8331,7 @@ function launch(){
      $('helpBody').focus({preventScroll:true})
    }
    if(id==='leaderboard')scores.show(ranking);
-   if(id==='atlas')A.open(mode==='ski'&&course?.park?A.parks.find(q=>q.r===course):start);
+   if(id==='atlas')A.open(mode==='ski'&&course?.gallery?A.gallery:mode==='ski'&&course?.park?A.parks.find(q=>q.r===course):start);
    if(id==='outfit')previewGear();
    else if(id==='finish')render(0);
    syncImmersion(mode,modal)
@@ -7840,6 +8406,11 @@ function launch(){
  }
  function begin(s=start){
    open();mode='ski';start=s;timer.reset(s,H(s.x,s.z));locate(s);p.speed=4.8;topSpeed=0;edgeTip=0;
+   if(s.r?.gallery){
+     p.speed=7.2;
+     notify('Masterpiste Gallery · Ski through the framed masterpieces',4.5);
+     return
+   }
    if(s.r?.park){
      p.speed=s.r.s===37?7:10;
      notify(s.r.s===15?'Line up with a rail to slide · Jump to pop off':touch?'Tap 360 three times off the lip · Add a grab':'Tap Z three times off the lip · Add J, K or L to grab',5);
@@ -7863,7 +8434,7 @@ function launch(){
  }
  window.addEventListener('hashchange',previewStart);
  function shareStart(button,finished){
-   const slug=['race','last-spike','critical-path','ripper','park','rails','gnome','little-bit'].find(k=>sharedStart('#run='+k,A,race)===start);
+   const slug=['race','last-spike','critical-path','ripper','park','rails','gnome','gallery','masterpiste','little-bit'].find(k=>sharedStart('#run='+k,A,race)===start);
    const challenge=finished&&timer.eligible;
    const text=challenge?'I made it down Revelstoke in '+$('finalTime').textContent+'. Can you beat my time?':
      finished?'I scored '+action.score+' points on Ride Revy. Can you beat my run?':'Ski or snowboard Mount Mackenzie for free in Ride Revy.';
@@ -8044,7 +8615,7 @@ function launch(){
    if(overrideTime&&course===A.stoke.r&&along<260&&parkApproach&&
       A.near(p.x,p.z,[parkApproach]).dist<13)course=parkApproach;
    // Join the park from the piste without resetting the rider, score or clock.
-   course=PARK.entry(p)||course;
+   course=GALLERY.entry(p)||PARK.entry(p)||course;
    if(course){
      const n=A.near(p.x,p.z,[course]);along=n.d;
      // Preserve the green route across junctions shared with faster trails.
@@ -8150,7 +8721,7 @@ function launch(){
      $('enterOutpost').textContent=(touch?'':'F  ·  ')+'Enter Outpost';
      $('prompt').hidden=nearLift<0;
      if(nearLift>=0)$('prompt').textContent=(touch?'':'E  ·  ')+'Ride '+ROUTES.lifts[nearLift].name;
-     $('loc').textContent=r?.park?r.name.replace('Revy Park · ',''):r?r.name||'Connector':M.cover(p.x,p.z)>.4?'Glades':'Open terrain';
+     $('loc').textContent=r?.gallery?'Masterpiste Gallery':r?.park?r.name.replace('Revy Park · ',''):r?r.name||'Connector':M.cover(p.x,p.z)>.4?'Glades':'Open terrain';
      $('rating').className='dot '+(r?.difficulty||'wild');
      $('alt').textContent=round(p.y).toLocaleString('en-US')+' m';
      $('tip').hidden=tipUntil<gameTime||nearLift>=0||atOutpost();
@@ -8165,7 +8736,7 @@ function launch(){
      renderer.render(room.scene,room.camera);return
    }
    const {x,y,z,angle:a}=p,menu=mode==='home',lifting=mode==='lift',portrait=camera.aspect<=.8;
-   M.update(x,z);F.update(x,z);L.update(gameTime,x,z);resort(x,z);finishZone(x,z);parkArt(x,z);yamTown(x,z);slides.draw(dt);
+   M.update(x,z);F.update(x,z);L.update(gameTime,x,z);resort(x,z);finishZone(x,z);parkArt(x,z);yamTown(x,z);galleryArt(x,z);slides.draw(dt);
    const finishing=modal==='finish',first=!menu&&!finishing&&cam===1&&!action.falling;
    actors[0].pushPhase=!finishing&&planted()?stroke:-1;
    actors.forEach((r,i)=>{
@@ -8251,7 +8822,7 @@ function launch(){
  }
  $('quality').textContent=(DEM.modelled?'Modeled slopes':'Terrain tiles')+' · '+(CANOPY.worldCover?'ESA forest cover':'Estimated forest');
  $('sourceStatus').textContent='In use now · '+$('quality').textContent;
- $('dataText').textContent=(DEM.note||'')+' '+(CANOPY.note||'')+' Individual trees, piste widths, gates, buildings, lift equipment, park features, cliff bands and snow slides are simulated. Lift rides are accelerated.';
+ $('dataText').textContent=(DEM.note||'')+' '+(CANOPY.note||'')+' Individual trees, piste widths, gates, buildings, lift equipment, park features, the Masterpiste Gallery, cliff bands and snow slides are simulated. Lift rides are accelerated.';
  $('dataRefs').innerHTML='Runs from <a href="https://openskidata.org/#license" target="_blank" rel="noopener">OpenSkiData / OpenSkiMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. '+(ROUTES.note||'')+" Additional data from Skimap.org, Who’s On First and © Mapterhorn."+(CANOPY.worldCover?' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">WorldCover license</a>.':'');
  window.addEventListener('resize',resize);resize();
  home();render(.016);if(incoming())previewStart();$('load').hidden=true;requestAnimationFrame(step);
